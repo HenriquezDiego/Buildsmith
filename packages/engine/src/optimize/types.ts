@@ -1,0 +1,44 @@
+import type { BuildLoadout, RandomPins, WeaponKind } from "../domain/types.js";
+import type { AggregatedSkill } from "../skills/aggregate.js";
+
+export type SkillTarget = {
+  skillId: number;
+  weight: number;
+};
+
+export type OptimizeMode = "ideal" | "pinned";
+
+export type OptimizeRequest = {
+  weaponKind: WeaponKind;
+  /** Optional fixed weapon; otherwise best bow/etc. is searched. */
+  weaponId?: number;
+  targets: readonly SkillTarget[];
+  mode: OptimizeMode;
+  pins?: RandomPins;
+  /** Candidates kept per armor slot before enumeration. Default 10. */
+  beamPerSlot?: number;
+  /** How many builds to return. Default 5. */
+  topN?: number;
+};
+
+export type ScoredBuild = {
+  build: BuildLoadout;
+  score: number;
+  skills: AggregatedSkill[];
+};
+
+export type MarginalGain = {
+  pin: "charm" | "gogma";
+  scoreWithPin: number;
+  scoreWithoutPin: number;
+  delta: number;
+  bestWithoutPin: ScoredBuild;
+};
+
+export type OptimizeResult = {
+  mode: OptimizeMode;
+  /** Ranking is skill-weighted, not expected damage (ADR 0006). */
+  objective: "weighted-skills";
+  builds: ScoredBuild[];
+  marginal?: MarginalGain[];
+};

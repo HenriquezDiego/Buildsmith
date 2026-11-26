@@ -20,6 +20,8 @@ export type {
   CharmDef,
 } from "./catalog/types.js";
 export { maxSkillLevel } from "./catalog/types.js";
+export { catalogFromSnapshot } from "./catalog/from-snapshot.js";
+export type { MhdbSnapshotLike } from "./catalog/from-snapshot.js";
 
 export { aggregateSkills } from "./skills/aggregate.js";
 export type { AggregatedSkill } from "./skills/aggregate.js";
@@ -31,3 +33,13 @@ export type { BuildIssue, BuildValidationResult } from "./validation/build.js";
 
 export { scoreExpectedDamage } from "./damage/expected.js";
 export type { ExpectedDamageResult } from "./damage/expected.js";
+
+export { optimizeBuild } from "./optimize/optimize.js";
+export type {
+  SkillTarget,
+  OptimizeMode,
+  OptimizeRequest,
+  OptimizeResult,
+  ScoredBuild,
+  MarginalGain,
+} from "./optimize/types.js";

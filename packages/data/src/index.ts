@@ -27,3 +27,4 @@ export { ArmorSchema } from "./schemas/armor.js";
 export { DecorationSchema } from "./schemas/decoration.js";
 export { CharmSchema } from "./schemas/charm.js";
 export { MonsterSchema } from "./schemas/monster.js";
+export { toEngineCatalog } from "./map/to-engine-catalog.js";

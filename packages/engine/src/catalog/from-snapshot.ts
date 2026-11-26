@@ -1,0 +1,150 @@
+import type {
+  ArmorDef,
+  CharmDef,
+  DecorationDef,
+  EquipmentCatalog,
+  SkillDef,
+  WeaponDef,
+} from "./types.js";
+import type { ArmorSlot, SkillKind, WeaponKind } from "../domain/types.js";
+
+/** Duck-typed mhdb snapshot fields the mapper needs (avoids hard dep on Zod). */
+export type MhdbSnapshotLike = {
+  skills: ReadonlyArray<{
+    id: number;
+    name: string;
+    kind: string;
+    ranks: ReadonlyArray<{
+      level: number;
+      setPiecesRequired?: number | null | undefined;
+    }>;
+  }>;
+  weapons: ReadonlyArray<{
+    id: number;
+    name: string;
+    kind: string;
+    slots: readonly number[];
+    skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
+  }>;
+  armor: ReadonlyArray<{
+    id: number;
+    name: string;
+    kind: string;
+    slots: readonly number[];
+    skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
+    armorSet?: { id: number } | null;
+  }>;
+  decorations: ReadonlyArray<{
+    id: number;
+    name: string;
+    slot: number;
+    kind: "weapon" | "armor";
+    skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
+  }>;
+  charms: ReadonlyArray<{
+    id: number;
+    random?: boolean;
+    ranks: ReadonlyArray<{
+      name: string;
+      level: number;
+      skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
+      // slots not always present on charm ranks in API
+    }>;
+  }>;
+};
+
+function asSkillKind(kind: string): SkillKind {
+  if (kind === "armor" || kind === "weapon" || kind === "set" || kind === "group") {
+    return kind;
+  }
+  throw new Error(`unknown skill kind: ${kind}`);
+}
+
+function asWeaponKind(kind: string): WeaponKind {
+  return kind as WeaponKind;
+}
+
+function asArmorSlot(kind: string): ArmorSlot {
+  return kind as ArmorSlot;
+}
+
+/**
+ * Maps an mhdb-shaped snapshot into the engine catalog.
+ * Source: wilds.mhdb.io field shapes (consulted 2026-11-26).
+ */
+export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalog {
+  const skills = new Map<number, SkillDef>();
+  for (const s of snapshot.skills) {
+    skills.set(s.id, {
+      id: s.id,
+      name: s.name,
+      kind: asSkillKind(s.kind),
+      ranks: s.ranks.map((r) => ({
+        level: r.level,
+        setPiecesRequired: r.setPiecesRequired ?? null,
+      })),
+    });
+  }
+
+  const weapons = new Map<number, WeaponDef>();
+  for (const w of snapshot.weapons) {
+    weapons.set(w.id, {
+      id: w.id,
+      name: w.name,
+      kind: asWeaponKind(w.kind),
+      slots: w.slots,
+      skills: w.skills.map((g) => ({
+        skillId: g.skill.id,
+        level: g.level,
+      })),
+    });
+  }
+
+  const armor = new Map<number, ArmorDef>();
+  for (const a of snapshot.armor) {
+    armor.set(a.id, {
+      id: a.id,
+      name: a.name,
+      kind: asArmorSlot(a.kind),
+      slots: a.slots,
+      skills: a.skills.map((g) => ({
+        skillId: g.skill.id,
+        level: g.level,
+      })),
+      armorSetId: a.armorSet?.id ?? null,
+    });
+  }
+
+  const decorations = new Map<number, DecorationDef>();
+  for (const d of snapshot.decorations) {
+    decorations.set(d.id, {
+      id: d.id,
+      name: d.name,
+      slot: d.slot,
+      kind: d.kind,
+      skills: d.skills.map((g) => ({
+        skillId: g.skill.id,
+        level: g.level,
+      })),
+    });
+  }
+
+  const charms = new Map<number, CharmDef>();
+  for (const c of snapshot.charms) {
+    const best =
+      [...c.ranks].sort((a, b) => b.level - a.level)[0] ?? c.ranks[0];
+    charms.set(c.id, {
+      id: c.id,
+      name: best?.name ?? `Charm ${c.id}`,
+      random: c.random === true,
+      skills:
+        best?.skills.map((g) => ({
+          skillId: g.skill.id,
+          level: g.level,
+        })) ?? [],
+      slots: [],
+    });
+  }
+
+  return { skills, weapons, armor, decorations, charms };
+}
