@@ -17,12 +17,22 @@ export type JewelView = {
   skillLabel: string;
 };
 
+/** Innate skill on a weapon / armor / charm piece (before decorations). */
+export type PieceSkillView = {
+  skillId: number;
+  name: string;
+  level: number;
+  kind: string;
+};
+
 export type SlotView = {
   key: string;
   labelKey: string;
   name: string;
   slots: number[];
   filled: number[];
+  /** Skills built into the piece (not from jewels). */
+  innateSkills: PieceSkillView[];
   jewels: JewelView[];
 };
 
@@ -89,6 +99,21 @@ function jewelsFor(
   });
 }
 
+function innateSkillsFor(
+  grants: readonly { skillId: number; level: number }[],
+  catalog: EquipmentCatalog,
+): PieceSkillView[] {
+  return grants.map((g) => {
+    const def = catalog.skills.get(g.skillId);
+    return {
+      skillId: g.skillId,
+      name: def?.name ?? `#${g.skillId}`,
+      level: g.level,
+      kind: def?.kind ?? "unknown",
+    };
+  });
+}
+
 export function buildEquipmentRows(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
@@ -107,6 +132,7 @@ export function buildEquipmentRows(
       name: weapon?.name ?? `#${b.weaponId}`,
       slots: [...(weapon?.slots ?? [])],
       filled: weaponFilled,
+      innateSkills: innateSkillsFor(weapon?.skills ?? [], catalog),
       jewels: jewelsFor(weaponFilled, catalog),
     },
   ];
@@ -126,9 +152,18 @@ export function buildEquipmentRows(
       name: piece?.name ?? "—",
       slots,
       filled,
+      innateSkills: innateSkillsFor(piece?.skills ?? [], catalog),
       jewels: jewelsFor(filled, catalog),
     });
   }
+
+  const charmGrants = (() => {
+    if (b.pins?.charm) return b.pins.charm.skills;
+    if (b.charmId !== undefined) {
+      return catalog.charms.get(b.charmId)?.skills ?? [];
+    }
+    return [];
+  })();
 
   const charmName = (() => {
     if (b.pins?.charm) return "RNG Charm (pinned)";
@@ -144,6 +179,7 @@ export function buildEquipmentRows(
     name: charmName,
     slots: b.pins?.charm ? [...b.pins.charm.slots] : [],
     filled: [],
+    innateSkills: innateSkillsFor(charmGrants, catalog),
     jewels: [],
   });
 

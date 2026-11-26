@@ -4,7 +4,6 @@ import type { ScoredBuild } from "@buildsmith/engine";
 import {
   buildEquipmentRows,
   buildGogmaView,
-  buildJewelList,
   buildSkillBars,
   buildStatusView,
 } from "../lib/loadout-view";
@@ -31,11 +30,6 @@ const loadoutOpts = computed(() => ({
 const rows = computed(() => {
   if (!props.build || !catalog.catalog) return [];
   return buildEquipmentRows(props.build, catalog.catalog, loadoutOpts.value);
-});
-
-const jewels = computed(() => {
-  if (!props.build || !catalog.catalog) return [];
-  return buildJewelList(props.build, catalog.catalog, loadoutOpts.value);
 });
 
 const skills = computed(() => {
@@ -115,81 +109,97 @@ const gogmaOdds = computed(() => {
         <h4 class="mb-2 font-display text-xs tracking-[0.2em] text-gold-400 uppercase">
           {{ $t("loadout.equipment") }}
         </h4>
-        <ul>
+        <ul class="divide-y divide-ink-700/50">
           <li
             v-for="row in rows"
             :key="row.key"
-            class="loadout-equip-row grid grid-cols-[2rem_1fr_auto] items-center gap-2 py-2"
+            class="loadout-equip-row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 py-3"
           >
             <span
-              class="slot-glyph flex h-8 w-8 items-center justify-center border border-ink-600/80 bg-ink-950/80"
+              class="slot-glyph mt-0.5 flex h-8 w-8 items-center justify-center border border-ink-600/80 bg-ink-950/80"
               aria-hidden="true"
               :data-slot="row.key"
             />
-            <div class="min-w-0">
-              <p class="text-[10px] uppercase tracking-[0.14em] text-bone-300">
-                {{ $t(row.labelKey) }}
-              </p>
-              <p class="truncate text-sm text-bone-50">
-                {{ row.name }}
-              </p>
+            <div class="min-w-0 space-y-2">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.16em] text-bone-300">
+                  {{ $t(row.labelKey) }}
+                </p>
+                <p class="truncate text-[15px] leading-snug text-bone-50">
+                  {{ row.name }}
+                </p>
+              </div>
+
               <template v-if="row.key === 'weapon' && gogma">
-                <p class="mt-0.5 truncate text-[10px] text-gold-400">
-                  {{ $t("loadout.gogmaSet") }}: {{ gogma.setName }}
-                  <span class="text-bone-300">Lv {{ gogma.setLevel }}</span>
-                </p>
-                <p class="truncate text-[10px] text-gold-400">
-                  {{ $t("loadout.gogmaGroup") }}: {{ gogma.groupName }}
-                  <span class="text-bone-300">Lv {{ gogma.groupLevel }}</span>
-                </p>
-                <p class="text-[9px] text-bone-300">
-                  {{ $t("loadout.gogmaPieceHint") }}
-                </p>
+                <div class="space-y-0.5 rounded-sm bg-ink-950/50 px-2 py-1.5">
+                  <p class="truncate text-[11px] text-gold-400">
+                    {{ gogma.setName }}
+                    <span class="tabular-nums text-bone-300">Lv {{ gogma.setLevel }}</span>
+                  </p>
+                  <p class="truncate text-[11px] text-gold-400">
+                    {{ gogma.groupName }}
+                    <span class="tabular-nums text-bone-300">Lv {{ gogma.groupLevel }}</span>
+                  </p>
+                </div>
               </template>
-              <ul
-                v-if="row.jewels.length"
-                class="mt-1 space-y-0.5"
+
+              <div
+                v-if="row.innateSkills.length"
+                class="space-y-1"
               >
-                <li
-                  v-for="(j, ji) in row.jewels"
-                  :key="`${row.key}-${j.id}-${ji}`"
-                  class="truncate text-[10px] text-bone-300"
-                >
-                  <span class="text-gold-500">[{{ j.slot }}]</span>
-                  {{ j.name }}
-                  <span
-                    v-if="j.skillLabel"
-                    class="text-bone-300/80"
-                  >· {{ j.skillLabel }}</span>
-                </li>
-              </ul>
+                <p class="text-[9px] uppercase tracking-[0.18em] text-bone-300/90">
+                  {{ $t("loadout.pieceSkills") }}
+                </p>
+                <ul class="space-y-1">
+                  <li
+                    v-for="sk in row.innateSkills"
+                    :key="`${row.key}-innate-${sk.skillId}`"
+                    class="piece-skill-row text-[12px] leading-tight text-bone-100"
+                  >
+                    <span
+                      v-if="sk.kind === 'set' || sk.kind === 'group'"
+                      class="mr-1 inline-block rounded-sm bg-gold-600/20 px-1 py-px text-[9px] uppercase tracking-wide text-gold-400"
+                    >{{ sk.kind }}</span>
+                    <span>{{ sk.name }}</span>
+                    <span class="ml-1.5 tabular-nums font-medium text-ember-400">
+                      Lv {{ sk.level }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div
+                v-if="row.jewels.length"
+                class="space-y-1"
+              >
+                <p class="text-[9px] uppercase tracking-[0.18em] text-gold-500/90">
+                  {{ $t("loadout.decorations") }}
+                </p>
+                <ul class="space-y-1">
+                  <li
+                    v-for="(j, ji) in row.jewels"
+                    :key="`${row.key}-${j.id}-${ji}`"
+                    class="piece-gem-row grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-1.5 text-[11px] leading-snug text-bone-300"
+                  >
+                    <span class="tabular-nums text-gold-500">[{{ j.slot }}]</span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-bone-100">{{ j.name }}</span>
+                      <span
+                        v-if="j.skillLabel"
+                        class="block truncate text-bone-300/85"
+                      >{{ j.skillLabel }}</span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
             </div>
             <DecorationSlots
+              class="mt-1"
               :slots="row.slots"
               :filled="row.filled"
             />
           </li>
         </ul>
-
-        <div
-          v-if="jewels.length"
-          class="mt-3 border-t border-ink-700/60 pt-3"
-        >
-          <h5 class="mb-1.5 text-[10px] uppercase tracking-[0.18em] text-gold-500">
-            {{ $t("loadout.decorations") }}
-            <span class="text-bone-300">({{ jewels.length }})</span>
-          </h5>
-          <ul class="max-h-40 space-y-0.5 overflow-y-auto text-[11px] text-bone-100">
-            <li
-              v-for="(j, ji) in jewels"
-              :key="`all-${j.id}-${ji}`"
-              class="flex justify-between gap-2 border-b border-ink-800/80 py-0.5 last:border-0"
-            >
-              <span class="min-w-0 truncate">{{ j.name }}</span>
-              <span class="shrink-0 text-bone-300">{{ j.skillLabel }}</span>
-            </li>
-          </ul>
-        </div>
       </section>
 
       <!-- Skills -->
