@@ -26,6 +26,7 @@ export type MhdbSnapshotLike = {
     slots: readonly number[];
     skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
     series?: { id: number } | null;
+    rarity?: number;
   }>;
   armor: ReadonlyArray<{
     id: number;
@@ -91,7 +92,7 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
   const weapons = new Map<number, WeaponDef>();
   for (const w of snapshot.weapons) {
     const seriesId = w.series?.id ?? null;
-    weapons.set(w.id, {
+    const weapon: WeaponDef = {
       id: w.id,
       name: w.name,
       kind: asWeaponKind(w.kind),
@@ -102,7 +103,9 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
       })),
       isArtian: w.series == null,
       seriesId,
-    });
+    };
+    if (w.rarity !== undefined) weapon.rarity = w.rarity;
+    weapons.set(w.id, weapon);
   }
 
   const armor = new Map<number, ArmorDef>();

@@ -41,8 +41,9 @@ function resolveSetGroupLevel(
  * - Normal skills: sum levels from weapon, armor, decorations, charm/pins; clamp to max rank.
  * - Set/group on armor: count pieces granting that skill; unlock highest rank with
  *   `setPiecesRequired <= count` (mhdb shape, consulted 2026-11-26).
- * - Gogma pins: treat rolled set/group as fully unlocked at max rank.
- *   Tag: NO VERIFICADO — exact in-game threshold for weapon-innate set/group not in mhdb.
+ * - Gogma Artian pins: weapon counts as **+1 piece** toward the rolled set skill and
+ *   +1 toward the rolled group skill (community/wiki consensus; not a full auto-unlock).
+ *   Sources: monsterhunterwiki.org Gogma Artian; r/MHWilds threads 2025-12.
  */
 export function aggregateSkills(
   build: BuildLoadout,
@@ -92,6 +93,12 @@ export function aggregateSkills(
     }
   }
 
+  // Gogma Artian: weapon contributes one piece to set + one to group (not full unlock).
+  if (build.pins?.gogma) {
+    addPiece(setPieceCounts, build.pins.gogma.setSkillId);
+    addPiece(setPieceCounts, build.pins.gogma.groupSkillId);
+  }
+
   const out: AggregatedSkill[] = [];
 
   for (const [skillId, rawLevel] of levelSums) {
@@ -112,25 +119,6 @@ export function aggregateSkills(
     const active = resolveSetGroupLevel(def, pieces);
     if (active > 0) {
       out.push({ skillId, level: active, kind: def.kind });
-    }
-  }
-
-  // Gogma: NO VERIFICADO — assume pinned set/group skills activate at max rank.
-  if (build.pins?.gogma) {
-    for (const skillId of [
-      build.pins.gogma.setSkillId,
-      build.pins.gogma.groupSkillId,
-    ]) {
-      const def = catalog.skills.get(skillId);
-      if (!def) continue;
-      const level = maxSkillLevel(def);
-      const existing = out.findIndex((s) => s.skillId === skillId);
-      if (existing >= 0) {
-        const row = out[existing];
-        if (row && row.level < level) row.level = level;
-      } else {
-        out.push({ skillId, level, kind: def.kind });
-      }
     }
   }
 

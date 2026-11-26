@@ -28,6 +28,8 @@ export type WeaponDef = {
   /** mhdb `series == null` → Artian / Gogma line. */
   isArtian: boolean;
   seriesId?: number | null;
+  /** mhdb rarity — used to prefer final-form Artian/Gogma (rarity ≥ 8). */
+  rarity?: number;
 };
 
 export type ArmorDef = {

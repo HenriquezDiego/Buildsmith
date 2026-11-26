@@ -6,6 +6,12 @@ import type {
 } from "../domain/types.js";
 import { ARMOR_SLOTS } from "../domain/types.js";
 import { estimateBuildDifficulty } from "../rng/difficulty.js";
+import {
+  estimateGogmaPairScore,
+  gogmaArmorPieceBonus,
+  pickTopGogmaPairs,
+  type GogmaPair,
+} from "../rng/gogma-pool.js";
 import { applyTranscendence } from "../rng/transcendence.js";
 import { aggregateSkills } from "../skills/aggregate.js";
 import { validateBuild } from "../validation/build.js";
@@ -18,6 +24,9 @@ import type {
   ScoredBuild,
   SkillTarget,
 } from "./types.js";
+
+/** Final-form Artian / Gogma weapons in mhdb (Calamitous Angel, etc.). */
+const ARTIAN_FINAL_RARITY = 8;
 
 function pieceTargetScore(
   grants: readonly { skillId: number; level: number }[],
@@ -99,10 +108,15 @@ function evaluate(
   return { build, skills, score: scoreSkills(skills, targets) };
 }
 
+/**
+ * Rank armor per slot by target skills + slots, biased toward pieces that
+ * complete a Gogma set/group when the weapon already counts as +1 piece.
+ */
 function topArmorBySlot(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   beam: number,
+  gogma?: GogmaPair,
 ): Record<ArmorSlot, number[]> {
   const out = {} as Record<ArmorSlot, number[]>;
   for (const slot of ARMOR_SLOTS) {
@@ -112,7 +126,8 @@ function topArmorBySlot(
         id: a.id,
         score:
           pieceTargetScore(a.skills, targets, catalog) +
-          a.slots.reduce((n, s) => n + s, 0) * 0.01,
+          a.slots.reduce((n, s) => n + s, 0) * 0.01 +
+          gogmaArmorPieceBonus(a.skills, gogma),
       }))
       .sort((a, b) => b.score - a.score)
       .slice(0, beam)
@@ -147,17 +162,66 @@ function candidateWeapons(
   request: OptimizeRequest,
 ): number[] {
   if (request.weaponId !== undefined) return [request.weaponId];
+  const exclude =
+    request.gogmaRng?.excludeNameSubstrings ?? ([] as readonly string[]);
+  const gogmaBoost =
+    request.mode === "ideal"
+      ? estimateGogmaPairScore(catalog, request.targets, exclude)
+      : 0;
+
   return [...catalog.weapons.values()]
     .filter((w) => w.kind === request.weaponKind)
-    .map((w) => ({
-      id: w.id,
-      score:
+    .filter((w) => {
+      if (!w.isArtian) return true;
+      if (request.mode === "ideal") {
+        return (w.rarity ?? 0) >= ARTIAN_FINAL_RARITY;
+      }
+      return true;
+    })
+    .map((w) => {
+      let score =
         pieceTargetScore(w.skills, request.targets, catalog) +
-        w.slots.reduce((n, s) => n + s, 0) * 0.01,
-    }))
+        w.slots.reduce((n, s) => n + s, 0) * 0.01;
+      if (w.isArtian && request.mode === "ideal") {
+        score += gogmaBoost;
+      }
+      return { id: w.id, score };
+    })
     .sort((a, b) => b.score - a.score)
     .slice(0, Math.max(3, request.beamPerSlot ?? 10))
     .map((w) => w.id);
+}
+
+/**
+ * Gogma pairs to evaluate for a weapon.
+ * Ideal Artian: top activatable pairs. Pinned: user pin only. Else: none.
+ */
+function gogmaCandidatesForWeapon(
+  weaponId: number,
+  catalog: EquipmentCatalog,
+  request: OptimizeRequest,
+): Array<GogmaPair | undefined> {
+  if (request.mode === "pinned") {
+    return [request.pins?.gogma];
+  }
+
+  if (request.pins?.gogma) {
+    return [request.pins.gogma];
+  }
+
+  const weapon = catalog.weapons.get(weaponId);
+  if (request.mode !== "ideal" || !weapon?.isArtian) {
+    return [undefined];
+  }
+
+  const pairs = pickTopGogmaPairs(
+    catalog,
+    request.targets,
+    request.gogmaRng?.excludeNameSubstrings ?? [],
+    2,
+    2,
+  );
+  return pairs.length > 0 ? pairs : [undefined];
 }
 
 function candidateCharms(
@@ -198,49 +262,80 @@ export function optimizeBuild(
 
   const beam = request.beamPerSlot ?? 10;
   const topN = request.topN ?? 5;
-  const armors = cartesianArmor(
-    topArmorBySlot(workingCatalog, request.targets, beam),
-  );
   const weapons = candidateWeapons(workingCatalog, request);
   const charms = candidateCharms(workingCatalog, request);
 
   const scored: ScoredBuild[] = [];
 
   for (const weaponId of weapons) {
-    for (const armor of armors) {
-      for (const charmId of charms) {
-        const partial: {
-          weaponId: number;
-          armor: Partial<Record<ArmorSlot, number>>;
-          charmId?: number;
-          pins?: RandomPins;
-        } = { weaponId, armor };
-        if (charmId !== undefined) partial.charmId = charmId;
-        if (request.mode === "pinned" && request.pins) {
-          partial.pins = request.pins;
-          if (request.pins.charm) delete partial.charmId;
-        }
+    const gogmaOptions = gogmaCandidatesForWeapon(
+      weaponId,
+      workingCatalog,
+      request,
+    );
 
-        const build = fillBuildDecorations(
-          partial,
+    for (const gogma of gogmaOptions) {
+      const armors = cartesianArmor(
+        topArmorBySlot(
           workingCatalog,
           request.targets,
-        );
-        const row = evaluate(build, workingCatalog, request.targets);
-        if (row) {
-          const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =
-            {
-              assumeTranscendence: request.assumeTranscendence === true,
-              transcendenceApplied: transcendence.applied,
-            };
-          if (request.gogmaRng) difficultyOpts.gogma = request.gogmaRng;
-          if (request.charmRng) difficultyOpts.charm = request.charmRng;
-          row.difficulty = estimateBuildDifficulty(
-            build,
+          beam,
+          gogma,
+        ),
+      );
+
+      for (const armor of armors) {
+        for (const charmId of charms) {
+          const partial: {
+            weaponId: number;
+            armor: Partial<Record<ArmorSlot, number>>;
+            charmId?: number;
+            pins?: RandomPins;
+          } = { weaponId, armor };
+          if (charmId !== undefined) partial.charmId = charmId;
+
+          const pins: RandomPins = {};
+          if (request.mode === "pinned" && request.pins?.charm) {
+            pins.charm = request.pins.charm;
+            delete partial.charmId;
+          }
+          if (gogma) {
+            pins.gogma = gogma;
+          }
+          if (pins.charm || pins.gogma) {
+            partial.pins = pins;
+          }
+
+          const build = fillBuildDecorations(
+            partial,
             workingCatalog,
-            difficultyOpts,
+            request.targets,
           );
-          scored.push(row);
+          const row = evaluate(build, workingCatalog, request.targets);
+          if (row) {
+            // Soft bonus: prefer builds that actually activate Gogma set/group.
+            if (gogma) {
+              const setRow = row.skills.find((s) => s.skillId === gogma.setSkillId);
+              const groupRow = row.skills.find(
+                (s) => s.skillId === gogma.groupSkillId,
+              );
+              row.score += (setRow?.level ?? 0) * 0.25 + (groupRow?.level ?? 0) * 0.25;
+            }
+
+            const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =
+              {
+                assumeTranscendence: request.assumeTranscendence === true,
+                transcendenceApplied: transcendence.applied,
+              };
+            if (request.gogmaRng) difficultyOpts.gogma = request.gogmaRng;
+            if (request.charmRng) difficultyOpts.charm = request.charmRng;
+            row.difficulty = estimateBuildDifficulty(
+              build,
+              workingCatalog,
+              difficultyOpts,
+            );
+            scored.push(row);
+          }
         }
       }
     }

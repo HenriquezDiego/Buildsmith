@@ -38,6 +38,82 @@ describe("optimizeBuild", () => {
     expect(result.builds[0]?.build.pins?.charm).toBeDefined();
     expect(result.marginal?.some((m) => m.pin === "charm")).toBe(true);
   });
+
+  it("ideal Artian picks activatable Gogma pair and matching armor pieces", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      weaponId: 3,
+      mode: "ideal",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 1,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: {
+          tag: "NO_VERIFICADO",
+          source: "test",
+        },
+      },
+    });
+    const build = result.builds[0]?.build;
+    expect(build?.weaponId).toBe(3);
+    // Prefer set/group that armor can complete (100/200), not orphan 101/201.
+    expect(build?.pins?.gogma).toEqual({
+      setSkillId: 100,
+      groupSkillId: 200,
+    });
+    // Weapon + matching armor unlocks set 100 (Lv1 at 2pcs, Lv2 at 4pcs).
+    expect(
+      result.builds[0]?.skills.find((s) => s.skillId === 100)?.level ?? 0,
+    ).toBeGreaterThanOrEqual(1);
+    const armorIds = Object.values(build?.armor ?? {});
+    const matchingSetPieces = armorIds.filter((id) =>
+      catalog.armor.get(id!)?.skills.some((g) => g.skillId === 100),
+    );
+    expect(matchingSetPieces.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("ideal mode does not use early-rarity Artian candidates", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      mode: "ideal",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 5,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    expect(result.builds.every((b) => b.build.weaponId !== 2)).toBe(true);
+  });
+
+  it("pinned mode keeps user Gogma pins and does not re-roll", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      weaponId: 3,
+      mode: "pinned",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 1,
+      pins: {
+        gogma: { setSkillId: 100, groupSkillId: 200 },
+      },
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    expect(result.builds[0]?.build.pins?.gogma).toEqual({
+      setSkillId: 100,
+      groupSkillId: 200,
+    });
+  });
 });
 
 describe("catalogFromSnapshot", () => {

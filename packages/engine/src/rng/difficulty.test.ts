@@ -58,7 +58,7 @@ describe("resolveGogmaPoolSizes", () => {
       groupPoolSize: 15,
       attribution: { tag: "NO_VERIFICADO", source: "x" },
     });
-    expect(pools.setPoolSize).toBe(1);
-    expect(pools.groupPoolSize).toBe(1);
+    expect(pools.setPoolSize).toBe(3);
+    expect(pools.groupPoolSize).toBe(2);
   });
 });

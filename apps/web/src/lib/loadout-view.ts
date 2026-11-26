@@ -14,6 +14,13 @@ export type SlotView = {
   filled: number[];
 };
 
+export type GogmaView = {
+  setName: string;
+  groupName: string;
+  setLevel: number;
+  groupLevel: number;
+};
+
 export type SkillBarView = {
   skillId: number;
   name: string;
@@ -93,6 +100,23 @@ export function buildEquipmentRows(
   });
 
   return rows;
+}
+
+export function buildGogmaView(
+  scored: ScoredBuild,
+  catalog: EquipmentCatalog,
+): GogmaView | null {
+  const g = scored.build.pins?.gogma;
+  if (!g) return null;
+  return {
+    setName: catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`,
+    groupName:
+      catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`,
+    setLevel:
+      scored.skills.find((s) => s.skillId === g.setSkillId)?.level ?? 0,
+    groupLevel:
+      scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0,
+  };
 }
 
 export function buildSkillBars(

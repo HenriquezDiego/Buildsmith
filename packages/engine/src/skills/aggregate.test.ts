@@ -65,4 +65,46 @@ describe("aggregateSkills", () => {
     );
     expect(rows.find((r) => r.skillId === 72)?.level).toBe(2);
   });
+
+  it("counts Gogma weapon as +1 set/group piece (not full unlock)", () => {
+    // Set 100 needs 2 pieces for Lv1 — weapon alone is not enough.
+    const weaponOnly = aggregateSkills(
+      {
+        weaponId: 3,
+        armor: {},
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: { gogma: { setSkillId: 100, groupSkillId: 200 } },
+      },
+      catalog,
+    );
+    expect(weaponOnly.find((r) => r.skillId === 100)).toBeUndefined();
+    expect(weaponOnly.find((r) => r.skillId === 200)).toBeUndefined();
+
+    // Weapon + 1 armor with set 100 → 2 pieces → Lv1.
+    const withOne = aggregateSkills(
+      {
+        weaponId: 3,
+        armor: { head: 10 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: { gogma: { setSkillId: 100, groupSkillId: 200 } },
+      },
+      catalog,
+    );
+    expect(withOne.find((r) => r.skillId === 100)?.level).toBe(1);
+
+    // Group 200 needs 3 pieces: weapon + 2 armor → Lv1.
+    const withGroup = aggregateSkills(
+      {
+        weaponId: 3,
+        armor: { arms: 12, waist: 13 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: { gogma: { setSkillId: 100, groupSkillId: 200 } },
+      },
+      catalog,
+    );
+    expect(withGroup.find((r) => r.skillId === 200)?.level).toBe(1);
+  });
 });

@@ -65,5 +65,15 @@ export type {
   GogmaPoolConfig,
   CharmTierConfig,
 } from "./rng/difficulty.js";
+export {
+  listGogmaSkillPool,
+  pickBestGogmaPair,
+  pickTopGogmaPairs,
+  estimateGogmaPairScore,
+  scoreGogmaSkillActivability,
+  gogmaArmorPieceBonus,
+  armorSlotsCoveringSkill,
+} from "./rng/gogma-pool.js";
+export type { GogmaSkillPool, GogmaPair } from "./rng/gogma-pool.js";
 export { applyTranscendence } from "./rng/transcendence.js";
 export type { TranscendenceEntry } from "./rng/transcendence.js";

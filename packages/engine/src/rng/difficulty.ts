@@ -1,5 +1,6 @@
 import type { EquipmentCatalog } from "../catalog/types.js";
 import type { BuildLoadout } from "../domain/types.js";
+import { listGogmaSkillPool } from "./gogma-pool.js";
 
 export type RngAttribution = {
   tag: "NO_VERIFICADO" | "VERIFIED";
@@ -54,18 +55,13 @@ export function resolveGogmaPoolSizes(
   catalog: EquipmentCatalog,
   config: GogmaPoolConfig,
 ): { setPoolSize: number; groupPoolSize: number } {
-  const exclude = (config.excludeNameSubstrings ?? []).map((s) =>
-    s.toLowerCase(),
+  const { sets, groups } = listGogmaSkillPool(
+    catalog,
+    config.excludeNameSubstrings ?? [],
   );
-  const filtered = [...catalog.skills.values()].filter((s) => {
-    const n = s.name.toLowerCase();
-    return !exclude.some((x) => n.includes(x));
-  });
-  const setCount = filtered.filter((s) => s.kind === "set").length;
-  const groupCount = filtered.filter((s) => s.kind === "group").length;
   return {
-    setPoolSize: setCount > 0 ? setCount : config.setPoolSize,
-    groupPoolSize: groupCount > 0 ? groupCount : config.groupPoolSize,
+    setPoolSize: sets.length > 0 ? sets.length : config.setPoolSize,
+    groupPoolSize: groups.length > 0 ? groups.length : config.groupPoolSize,
   };
 }
 

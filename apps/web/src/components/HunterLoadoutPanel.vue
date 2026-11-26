@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { ScoredBuild } from "@buildsmith/engine";
 import {
   buildEquipmentRows,
+  buildGogmaView,
   buildSkillBars,
   buildStatusView,
 } from "../lib/loadout-view";
@@ -35,6 +36,11 @@ const skills = computed(() => {
 const status = computed(() => {
   if (!props.build || !catalog.catalog) return null;
   return buildStatusView(props.build, catalog.catalog, catalog.snapshot);
+});
+
+const gogma = computed(() => {
+  if (!props.build || !catalog.catalog) return null;
+  return buildGogmaView(props.build, catalog.catalog);
 });
 
 const gogmaOdds = computed(() => {
@@ -115,6 +121,19 @@ const gogmaOdds = computed(() => {
               <p class="truncate text-sm text-bone-50">
                 {{ row.name }}
               </p>
+              <template v-if="row.key === 'weapon' && gogma">
+                <p class="mt-0.5 truncate text-[10px] text-gold-400">
+                  {{ $t("loadout.gogmaSet") }}: {{ gogma.setName }}
+                  <span class="text-bone-300">Lv {{ gogma.setLevel }}</span>
+                </p>
+                <p class="truncate text-[10px] text-gold-400">
+                  {{ $t("loadout.gogmaGroup") }}: {{ gogma.groupName }}
+                  <span class="text-bone-300">Lv {{ gogma.groupLevel }}</span>
+                </p>
+                <p class="text-[9px] text-bone-300">
+                  {{ $t("loadout.gogmaPieceHint") }}
+                </p>
+              </template>
             </div>
             <DecorationSlots
               :slots="row.slots"

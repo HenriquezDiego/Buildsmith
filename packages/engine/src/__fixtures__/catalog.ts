@@ -57,6 +57,36 @@ export function makeTestCatalog(): EquipmentCatalog {
         ranks: [{ level: 1, setPiecesRequired: 3 }],
       },
     ],
+    [
+      101,
+      {
+        id: 101,
+        name: "Target Set Bonus",
+        kind: "set" as const,
+        ranks: [
+          { level: 1, setPiecesRequired: 2 },
+          { level: 2, setPiecesRequired: 4 },
+        ],
+      },
+    ],
+    [
+      201,
+      {
+        id: 201,
+        name: "Target Group",
+        kind: "group" as const,
+        ranks: [{ level: 1, setPiecesRequired: 3 }],
+      },
+    ],
+    [
+      102,
+      {
+        id: 102,
+        name: "Festival Set",
+        kind: "set" as const,
+        ranks: [{ level: 1, setPiecesRequired: 2 }],
+      },
+    ],
   ]);
 
   const weapons = new Map([
@@ -70,6 +100,33 @@ export function makeTestCatalog(): EquipmentCatalog {
         skills: [{ skillId: 3, level: 1 }],
         isArtian: false,
         seriesId: 1,
+        rarity: 8,
+      },
+    ],
+    [
+      2,
+      {
+        id: 2,
+        name: "Artian Early",
+        kind: "bow" as const,
+        slots: [2, 2, 2],
+        skills: [],
+        isArtian: true,
+        seriesId: null,
+        rarity: 6,
+      },
+    ],
+    [
+      3,
+      {
+        id: 3,
+        name: "Gogma Artian Bow",
+        kind: "bow" as const,
+        slots: [3, 3, 3],
+        skills: [],
+        isArtian: true,
+        seriesId: null,
+        rarity: 8,
       },
     ],
   ]);
@@ -110,7 +167,10 @@ export function makeTestCatalog(): EquipmentCatalog {
         name: "Arms A",
         kind: "arms" as const,
         slots: [],
-        skills: [{ skillId: 100, level: 1 }],
+        skills: [
+          { skillId: 100, level: 1 },
+          { skillId: 200, level: 1 },
+        ],
         armorSetId: 1,
       },
     ],
@@ -121,7 +181,24 @@ export function makeTestCatalog(): EquipmentCatalog {
         name: "Waist A",
         kind: "waist" as const,
         slots: [],
-        skills: [{ skillId: 100, level: 1 }],
+        skills: [
+          { skillId: 100, level: 1 },
+          { skillId: 200, level: 1 },
+        ],
+        armorSetId: 1,
+      },
+    ],
+    [
+      14,
+      {
+        id: 14,
+        name: "Legs A",
+        kind: "legs" as const,
+        slots: [1],
+        skills: [
+          { skillId: 100, level: 1 },
+          { skillId: 200, level: 1 },
+        ],
         armorSetId: 1,
       },
     ],
