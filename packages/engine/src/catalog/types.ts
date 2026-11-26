@@ -1,0 +1,72 @@
+import type {
+  ArmorSlot,
+  DecorationSlots,
+  SkillGrant,
+  SkillKind,
+  WeaponKind,
+} from "../domain/types.js";
+
+export type SkillRankDef = {
+  level: number;
+  /** For set/group skills: pieces required to unlock this rank. */
+  setPiecesRequired?: number | null;
+};
+
+export type SkillDef = {
+  id: number;
+  name: string;
+  kind: SkillKind;
+  ranks: readonly SkillRankDef[];
+};
+
+export type WeaponDef = {
+  id: number;
+  name: string;
+  kind: WeaponKind;
+  slots: DecorationSlots;
+  skills: readonly SkillGrant[];
+};
+
+export type ArmorDef = {
+  id: number;
+  name: string;
+  kind: ArmorSlot;
+  slots: DecorationSlots;
+  skills: readonly SkillGrant[];
+  armorSetId?: number | null;
+};
+
+export type DecorationDef = {
+  id: number;
+  name: string;
+  /** Minimum equipment slot size required. */
+  slot: number;
+  kind: "weapon" | "armor";
+  skills: readonly SkillGrant[];
+};
+
+export type CharmDef = {
+  id: number;
+  name: string;
+  random: boolean;
+  /** Fixed charms: skills/slots from the selected rank (highest for now). */
+  skills: readonly SkillGrant[];
+  slots: DecorationSlots;
+};
+
+/** Lean catalog the engine validates against (mapped from mhdb snapshots). */
+export type EquipmentCatalog = {
+  skills: ReadonlyMap<number, SkillDef>;
+  weapons: ReadonlyMap<number, WeaponDef>;
+  armor: ReadonlyMap<number, ArmorDef>;
+  decorations: ReadonlyMap<number, DecorationDef>;
+  charms: ReadonlyMap<number, CharmDef>;
+};
+
+export function maxSkillLevel(skill: SkillDef): number {
+  let max = 0;
+  for (const rank of skill.ranks) {
+    if (rank.level > max) max = rank.level;
+  }
+  return max;
+}

@@ -1,3 +1,33 @@
-export type { WeaponKind, BuildObjectiveKind } from "./domain/types.js";
+export type {
+  WeaponKind,
+  ArmorSlot,
+  SkillKind,
+  BuildObjectiveKind,
+  DecorationSlots,
+  SkillGrant,
+  RandomPins,
+  BuildLoadout,
+} from "./domain/types.js";
+export { ARMOR_SLOTS } from "./domain/types.js";
 export { DAMAGE_SCORE_ENABLED } from "./domain/flags.js";
+
+export type {
+  EquipmentCatalog,
+  SkillDef,
+  WeaponDef,
+  ArmorDef,
+  DecorationDef,
+  CharmDef,
+} from "./catalog/types.js";
+export { maxSkillLevel } from "./catalog/types.js";
+
+export { aggregateSkills } from "./skills/aggregate.js";
+export type { AggregatedSkill } from "./skills/aggregate.js";
+
 export { assertValidEquipmentSlots } from "./validation/equipment.js";
+export type { DecorationPlacement } from "./validation/equipment.js";
+export { validateBuild } from "./validation/build.js";
+export type { BuildIssue, BuildValidationResult } from "./validation/build.js";
+
+export { scoreExpectedDamage } from "./damage/expected.js";
+export type { ExpectedDamageResult } from "./damage/expected.js";

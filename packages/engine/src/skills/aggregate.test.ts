@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { makeTestCatalog } from "../__fixtures__/catalog.js";
+import { aggregateSkills } from "./aggregate.js";
+
+describe("aggregateSkills", () => {
+  const catalog = makeTestCatalog();
+
+  it("sums normal skills and clamps to max rank", () => {
+    const rows = aggregateSkills(
+      {
+        weaponId: 1,
+        armor: { head: 10, chest: 11 },
+        charmId: 70,
+        weaponDecorationIds: [50, 50, 50],
+        armorDecorationIds: {},
+      },
+      catalog,
+    );
+    // weapon Crit Eye 1; armor Attack 1+1; charm Attack 1; three Attack jewels +1 each = Attack 5 capped
+    const attack = rows.find((r) => r.skillId === 72);
+    expect(attack?.level).toBe(5);
+    const crit = rows.find((r) => r.skillId === 3);
+    expect(crit?.level).toBe(1);
+  });
+
+  it("activates set bonus at piece thresholds (mhdb setPiecesRequired shape)", () => {
+    const two = aggregateSkills(
+      {
+        weaponId: 1,
+        armor: { head: 10, chest: 11 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+      },
+      catalog,
+    );
+    expect(two.find((r) => r.skillId === 100)?.level).toBe(1);
+
+    const four = aggregateSkills(
+      {
+        weaponId: 1,
+        armor: { head: 10, chest: 11, arms: 12, waist: 13 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+      },
+      catalog,
+    );
+    expect(four.find((r) => r.skillId === 100)?.level).toBe(2);
+  });
+
+  it("applies pinned RNG charm skills", () => {
+    const rows = aggregateSkills(
+      {
+        weaponId: 1,
+        armor: {},
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: {
+          charm: {
+            skills: [{ skillId: 72, level: 2 }],
+            slots: [1],
+          },
+        },
+      },
+      catalog,
+    );
+    expect(rows.find((r) => r.skillId === 72)?.level).toBe(2);
+  });
+});

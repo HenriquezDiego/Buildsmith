@@ -1,0 +1,196 @@
+import type { EquipmentCatalog } from "../catalog/types.js";
+
+/**
+ * Hand-built catalog mirroring mhdb field shapes (skills, slots, setPiecesRequired).
+ * Not game-balance data — for unit tests only.
+ */
+export function makeTestCatalog(): EquipmentCatalog {
+  const skills = new Map([
+    [
+      72,
+      {
+        id: 72,
+        name: "Attack Boost",
+        kind: "weapon" as const,
+        ranks: [
+          { level: 1 },
+          { level: 2 },
+          { level: 3 },
+          { level: 4 },
+          { level: 5 },
+        ],
+      },
+    ],
+    [
+      3,
+      {
+        id: 3,
+        name: "Critical Eye",
+        kind: "weapon" as const,
+        ranks: [
+          { level: 1 },
+          { level: 2 },
+          { level: 3 },
+          { level: 4 },
+          { level: 5 },
+        ],
+      },
+    ],
+    [
+      100,
+      {
+        id: 100,
+        name: "Test Set Bonus",
+        kind: "set" as const,
+        ranks: [
+          { level: 1, setPiecesRequired: 2 },
+          { level: 2, setPiecesRequired: 4 },
+        ],
+      },
+    ],
+    [
+      200,
+      {
+        id: 200,
+        name: "Test Group",
+        kind: "group" as const,
+        ranks: [{ level: 1, setPiecesRequired: 3 }],
+      },
+    ],
+  ]);
+
+  const weapons = new Map([
+    [
+      1,
+      {
+        id: 1,
+        name: "Test Bow",
+        kind: "bow" as const,
+        slots: [3, 2, 1],
+        skills: [{ skillId: 3, level: 1 }],
+      },
+    ],
+  ]);
+
+  const armor = new Map([
+    [
+      10,
+      {
+        id: 10,
+        name: "Helm A",
+        kind: "head" as const,
+        slots: [1],
+        skills: [
+          { skillId: 72, level: 1 },
+          { skillId: 100, level: 1 },
+        ],
+        armorSetId: 1,
+      },
+    ],
+    [
+      11,
+      {
+        id: 11,
+        name: "Chest A",
+        kind: "chest" as const,
+        slots: [2],
+        skills: [
+          { skillId: 72, level: 1 },
+          { skillId: 100, level: 1 },
+        ],
+        armorSetId: 1,
+      },
+    ],
+    [
+      12,
+      {
+        id: 12,
+        name: "Arms A",
+        kind: "arms" as const,
+        slots: [],
+        skills: [{ skillId: 100, level: 1 }],
+        armorSetId: 1,
+      },
+    ],
+    [
+      13,
+      {
+        id: 13,
+        name: "Waist A",
+        kind: "waist" as const,
+        slots: [],
+        skills: [{ skillId: 100, level: 1 }],
+        armorSetId: 1,
+      },
+    ],
+    [
+      20,
+      {
+        id: 20,
+        name: "Wrong Slot Piece",
+        kind: "legs" as const,
+        slots: [],
+        skills: [],
+        armorSetId: null,
+      },
+    ],
+  ]);
+
+  const decorations = new Map([
+    [
+      50,
+      {
+        id: 50,
+        name: "Attack Jewel [1]",
+        slot: 1,
+        kind: "weapon" as const,
+        skills: [{ skillId: 72, level: 1 }],
+      },
+    ],
+    [
+      51,
+      {
+        id: 51,
+        name: "Attack Jewel [2]",
+        slot: 2,
+        kind: "weapon" as const,
+        skills: [{ skillId: 72, level: 1 }],
+      },
+    ],
+    [
+      60,
+      {
+        id: 60,
+        name: "Tenderizer Jewel [1]",
+        slot: 1,
+        kind: "armor" as const,
+        skills: [{ skillId: 3, level: 1 }],
+      },
+    ],
+  ]);
+
+  const charms = new Map([
+    [
+      70,
+      {
+        id: 70,
+        name: "Attack Charm",
+        random: false,
+        skills: [{ skillId: 72, level: 1 }],
+        slots: [],
+      },
+    ],
+    [
+      71,
+      {
+        id: 71,
+        name: "Unknown Charm",
+        random: true,
+        skills: [],
+        slots: [],
+      },
+    ],
+  ]);
+
+  return { skills, weapons, armor, decorations, charms };
+}
