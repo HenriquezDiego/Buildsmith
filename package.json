@@ -11,7 +11,8 @@
     "dev": "pnpm --filter @buildsmith/web dev",
     "lint": "eslint .",
     "test": "pnpm -r run test",
-    "typecheck": "pnpm -r run typecheck"
+    "typecheck": "pnpm -r run typecheck",
+    "ingest:mhdb": "pnpm --filter @buildsmith/data ingest:mhdb"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "ingest:mhdb": "tsx src/ingest/cli.ts"
+    "ingest:mhdb": "tsx src/ingest/cli.ts",
+    "ingest": "tsx src/ingest/cli.ts"
   },
   "dependencies": {
     "zod": "^3.24.2"

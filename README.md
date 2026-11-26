@@ -20,6 +20,14 @@ pnpm typecheck
 pnpm --filter @buildsmith/web dev
 ```
 
+## Ingest (local cache only)
+
+```bash
+pnpm ingest:mhdb
+```
+
+Writes validated JSON under `.cache/mhdb/<mhdbVersion>/` (gitignored). Do not commit or publish these files (ADR 0001).
+
 ## Notes
 
 - Datos de juego vía API mhdb (sin republicar dumps). Ver `docs/adr/0001-data-source-mhdb-api.md`.

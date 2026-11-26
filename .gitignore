@@ -27,6 +27,7 @@ coverage/
 .eslintcache
 .vite/
 .cache/
+packages/data/.cache/
 
 # Test / tooling
 playwright-report/
