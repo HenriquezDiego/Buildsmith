@@ -13,7 +13,10 @@ export type WeaponPlugin = {
   label: string;
   /** Default hitzone channel for part weighting (bow/LBG/HBG → pierce). */
   damageType: PhysicalDamageType;
-  /** Skill names (mhdb EN) to boost in default targets. */
+  /**
+   * Deprecated for scoring — kept empty.
+   * Skill priorities live in @buildsmith/data WeaponSkillPriority (ADR 0009).
+   */
   preferredSkillNames: readonly string[];
   /** Short note shown in UI (coatings, ammo, etc.). */
   notes: string;

@@ -8,6 +8,10 @@ import type { ElementKey } from "../lib/objectives";
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
 
+const orderedPriorities = computed(() =>
+  [...(builder.skillPriority?.priorities ?? [])].sort((a, b) => a.rank - b.rank),
+);
+
 const monsters = computed(() =>
   (catalog.snapshot?.monsters ?? [])
     .map((m) => ({ id: m.id, name: m.name }))
@@ -104,6 +108,43 @@ watch(
       >
         {{ builder.activePlugin.notes }}
       </p>
+    </div>
+
+    <div
+      v-if="builder.skillPriority"
+      class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-display text-sm tracking-wide text-gold-400 uppercase">
+          {{ $t("bow.skillPriorityTitle") }}
+        </h3>
+        <span class="text-[10px] uppercase tracking-widest text-ember-500">
+          {{ $t("bow.unverified") }}
+          <span
+            v-if="builder.skillPriority.attribution.patch"
+            class="text-bone-300"
+          >· {{ builder.skillPriority.attribution.patch }}</span>
+        </span>
+      </div>
+      <p class="text-xs text-bone-300">
+        {{ $t("bow.skillPriorityHint") }}
+      </p>
+      <ol class="max-h-48 space-y-1 overflow-y-auto text-xs text-bone-100">
+        <li
+          v-for="row in orderedPriorities"
+          :key="`${row.rank}-${row.skillName}`"
+          class="flex items-center justify-between gap-2 border-b border-ink-800/80 py-0.5 last:border-0"
+        >
+          <span class="min-w-0 truncate">
+            <span class="mr-1.5 text-gold-500">{{ row.rank }}.</span>
+            {{ row.skillName }}
+            <span class="text-bone-300/70">· {{ row.role }}</span>
+          </span>
+          <span class="shrink-0 text-bone-300">
+            {{ $t("bow.skillPriorityWeight") }} {{ row.weight }}
+          </span>
+        </li>
+      </ol>
     </div>
 
     <div

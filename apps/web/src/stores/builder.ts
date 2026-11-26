@@ -5,6 +5,7 @@ import {
   GOGMA_RNG_PROFILE,
   TRANSCENDENCE_PROFILE,
   metaProfilesForWeapon,
+  weaponSkillPriorityFor,
   type MetaProfile,
 } from "@buildsmith/data";
 import {
@@ -57,6 +58,9 @@ export const useBuilderStore = defineStore("builder", () => {
   const activePlugin = computed(() => getPlugin(weaponKind.value));
   const metaProfiles = computed(() =>
     metaProfilesForWeapon(weaponKind.value as MetaProfile["weaponKind"]),
+  );
+  const skillPriority = computed(() =>
+    weaponSkillPriorityFor(weaponKind.value as MetaProfile["weaponKind"]),
   );
 
   const hasPins = computed(
@@ -282,6 +286,7 @@ export const useBuilderStore = defineStore("builder", () => {
     plugins,
     activePlugin,
     metaProfiles,
+    skillPriority,
     hasPins,
     farmFirst,
     bestIdeal,

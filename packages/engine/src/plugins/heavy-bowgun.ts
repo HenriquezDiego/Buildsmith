@@ -6,15 +6,7 @@ export const heavyBowgunPlugin: WeaponPlugin = {
   kind: "heavy-bowgun",
   label: "Heavy Bowgun",
   damageType: "pierce",
-  preferredSkillNames: [
-    "Ballistics",
-    "Tetrad Shot",
-    "Opening Shot",
-    "Agitator",
-    "Weakness Exploit",
-    "Burst",
-    "Special Ammo Boost",
-    "Critical Element",
-  ],
+  /** Scoring priorities live in @buildsmith/data WeaponSkillPriority (ADR 0009). */
+  preferredSkillNames: [],
   notes: "Provisional third weapon plugin; ammo not simulated in v1 score.",
 };

@@ -1,6 +1,10 @@
-import type { GameSnapshot, MetaProfile } from "@buildsmith/data";
 import {
-  getPlugin,
+  type GameSnapshot,
+  type MetaProfile,
+  targetsFromWeaponPriority,
+  weaponSkillPriorityFor,
+} from "@buildsmith/data";
+import {
   type EquipmentCatalog,
   type WeaponKind,
 } from "@buildsmith/engine";
@@ -32,9 +36,8 @@ export function findSkillIdByName(
 }
 
 /**
- * Default element/monster targets.
- * Assumes high enrage uptime → Agitator (and WEX/Burst) ahead of Attack Boost.
- * Still NO_VERIFICADO heuristic until damage scoring / cited metas exist.
+ * Default element/monster targets = weapon skill priority baseline
+ * (ADR 0009) + optional Element Attack overlay.
  */
 export function targetsForElement(
   catalog: EquipmentCatalog,
@@ -42,7 +45,6 @@ export function targetsForElement(
   weaponKind: WeaponKind = "bow",
 ): Array<{ skillId: number; weight: number }> {
   const targets: Array<{ skillId: number; weight: number }> = [];
-
   const push = (name: string, weight: number) => {
     const id = findSkillIdByName(catalog, name);
     if (id !== undefined && !targets.some((t) => t.skillId === id)) {
@@ -53,17 +55,12 @@ export function targetsForElement(
   if (element !== "raw") {
     push(ELEMENT_SKILL_NAMES[element], 3);
   }
-  push("Agitator", 2.6);
-  push("Weakness Exploit", 2.4);
-  push("Critical Boost", 2.2);
-  push("Burst", 2);
-  push("Maximum Might", 1.8);
-  push("Critical Eye", 1.5);
-  push("Attack Boost", 1.1);
 
-  const plugin = getPlugin(weaponKind);
-  for (const name of plugin?.preferredSkillNames ?? []) {
-    push(name, 1.2);
+  const profile = weaponSkillPriorityFor(weaponKind);
+  if (profile) {
+    for (const t of targetsFromWeaponPriority(profile)) {
+      push(t.skillName, t.weight);
+    }
   }
   return targets;
 }

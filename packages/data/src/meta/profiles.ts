@@ -1,108 +1,90 @@
 import type { MetaProfile } from "./schema.js";
 import { MetaProfileSchema } from "./schema.js";
+import {
+  targetsFromWeaponPriority,
+  weaponSkillPriorityFor,
+} from "./weapon-priorities.js";
+
+function baselineTargets(
+  weaponKind: MetaProfile["weaponKind"],
+): MetaProfile["targets"] {
+  const base = weaponSkillPriorityFor(weaponKind);
+  if (!base) {
+    throw new Error(`missing weapon skill priority for ${weaponKind}`);
+  }
+  return targetsFromWeaponPriority(base);
+}
+
+function withElementOverlay(
+  weaponKind: MetaProfile["weaponKind"],
+  elementSkill: string,
+  elementWeight: number,
+): MetaProfile["targets"] {
+  const base = baselineTargets(weaponKind).filter(
+    (t) => t.skillName !== elementSkill,
+  );
+  return [{ skillName: elementSkill, weight: elementWeight }, ...base];
+}
 
 /**
- * Curated meta-style skill targets — opinion layer, not game-file data.
- * All entries currently NO_VERIFICADO (community/heuristic starters).
- *
- * Weighting assumes high monster enrage uptime → Agitator ahead of Attack Boost.
+ * Named meta variants — thin overlays on WeaponSkillPriority baselines (ADR 0009).
+ * All entries NO_VERIFICADO; weights come from cited TU4 priority profiles.
  */
 const RAW: MetaProfile[] = [
   {
     id: "bow-element-fire",
-    name: "Bow — Fire skill focus",
+    name: "Bow — Fire (baseline + Fire Attack)",
     weaponKind: "bow",
     description:
-      "Fire Attack plus enrage/crit damage skills; Attack Boost kept lower.",
-    targets: [
-      { skillName: "Fire Attack", weight: 3 },
-      { skillName: "Agitator", weight: 2.6 },
-      { skillName: "Weakness Exploit", weight: 2.4 },
-      { skillName: "Critical Boost", weight: 2.2 },
-      { skillName: "Burst", weight: 2 },
-      { skillName: "Maximum Might", weight: 1.8 },
-      { skillName: "Critical Eye", weight: 1.5 },
-      { skillName: "Attack Boost", weight: 1.1 },
-      { skillName: "Spread/Power Shots", weight: 1.2 },
-      { skillName: "Ballistics", weight: 1 },
-    ],
+      "Bow TU4 priority list with Fire Attack overlaid for elemental hunts.",
+    targets: withElementOverlay("bow", "Fire Attack", 3.0),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "Buildsmith curated starter (not a published meta sheet)",
+      source:
+        "WeaponSkillPriority bow-baseline-tu4 + Fire Attack overlay (community TU4 guides)",
       consultedAt: "2026-11-26",
-      notes:
-        "Assumes frequent enrage; Agitator > Attack Boost. Placeholder until a citable meta sheet is attached.",
+      patch: "TU4",
+      notes: "Uses shared bow priority profile; Fire Attack is the only overlay.",
     },
   },
   {
     id: "bow-raw-crit",
-    name: "Bow — Raw / affinity",
+    name: "Bow — Raw / affinity (baseline)",
     weaponKind: "bow",
-    description:
-      "Raw/crit bow; prioritizes Agitator and WEX over Attack Boost.",
-    targets: [
-      { skillName: "Agitator", weight: 3 },
-      { skillName: "Weakness Exploit", weight: 2.8 },
-      { skillName: "Critical Boost", weight: 2.5 },
-      { skillName: "Burst", weight: 2.2 },
-      { skillName: "Maximum Might", weight: 2 },
-      { skillName: "Critical Eye", weight: 1.8 },
-      { skillName: "Attack Boost", weight: 1.2 },
-      { skillName: "Spread/Power Shots", weight: 1.2 },
-      { skillName: "Ballistics", weight: 1 },
-    ],
+    description: "Straight bow TU4 baseline priorities (no elemental overlay).",
+    targets: baselineTargets("bow"),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "Buildsmith curated starter (not a published meta sheet)",
+      source: "WeaponSkillPriority bow-baseline-tu4",
       consultedAt: "2026-11-26",
-      notes: "Assumes frequent enrage; Agitator > Attack Boost.",
+      patch: "TU4",
     },
   },
   {
     id: "lbg-element-support",
-    name: "LBG — Element / ballistics",
+    name: "LBG — Baseline (ammo / ballistics)",
     weaponKind: "light-bowgun",
-    description: "Light Bowgun skill focus; ammo choice not simulated.",
-    targets: [
-      { skillName: "Ballistics", weight: 3 },
-      { skillName: "Tetrad Shot", weight: 2.4 },
-      { skillName: "Opening Shot", weight: 2.2 },
-      { skillName: "Agitator", weight: 2.2 },
-      { skillName: "Weakness Exploit", weight: 2 },
-      { skillName: "Critical Boost", weight: 1.8 },
-      { skillName: "Burst", weight: 1.6 },
-      { skillName: "Critical Eye", weight: 1.3 },
-      { skillName: "Attack Boost", weight: 1 },
-    ],
+    description: "LBG TU4 baseline; ammo choice not simulated.",
+    targets: baselineTargets("light-bowgun"),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "Buildsmith curated starter (not a published meta sheet)",
+      source: "WeaponSkillPriority lbg-baseline-tu4",
       consultedAt: "2026-11-26",
-      notes:
-        "Ammo/rapid-fire specifics deferred with damage score. Enrage uptime → Agitator > Attack Boost.",
+      patch: "TU4",
+      notes: "Ammo/rapid-fire specifics deferred with damage score.",
     },
   },
   {
     id: "hbg-ballistics",
-    name: "HBG — Ballistics focus (provisional)",
+    name: "HBG — Baseline (provisional)",
     weaponKind: "heavy-bowgun",
-    description: "Provisional third-weapon profile (ADR 0007).",
-    targets: [
-      { skillName: "Ballistics", weight: 3 },
-      { skillName: "Tetrad Shot", weight: 2.4 },
-      { skillName: "Opening Shot", weight: 2.2 },
-      { skillName: "Agitator", weight: 2.2 },
-      { skillName: "Weakness Exploit", weight: 2 },
-      { skillName: "Critical Boost", weight: 1.8 },
-      { skillName: "Burst", weight: 1.6 },
-      { skillName: "Critical Eye", weight: 1.3 },
-      { skillName: "Attack Boost", weight: 1 },
-    ],
+    description: "HBG TU4 baseline (ADR 0007 provisional third weapon).",
+    targets: baselineTargets("heavy-bowgun"),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "Buildsmith curated starter (not a published meta sheet)",
+      source: "WeaponSkillPriority hbg-baseline-tu4",
       consultedAt: "2026-11-26",
-      notes: "Enrage uptime → Agitator > Attack Boost.",
+      patch: "TU4",
     },
   },
 ];

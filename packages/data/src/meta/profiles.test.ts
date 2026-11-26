@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { META_PROFILES, metaProfilesForWeapon } from "./profiles.js";
+import { weaponSkillPriorityFor } from "./weapon-priorities.js";
 
 describe("META_PROFILES", () => {
   it("marks every profile NO_VERIFICADO for now", () => {
@@ -17,14 +18,17 @@ describe("META_PROFILES", () => {
     expect(metaProfilesForWeapon("light-bowgun").length).toBeGreaterThan(0);
   });
 
-  it("weights Agitator above Attack Boost (enrage uptime heuristic)", () => {
+  it("reuses weapon baseline weights (Agitator > Attack Boost)", () => {
     for (const p of META_PROFILES) {
       const agitator = p.targets.find((t) => t.skillName === "Agitator");
       const attack = p.targets.find((t) => t.skillName === "Attack Boost");
       expect(agitator).toBeDefined();
       expect(attack).toBeDefined();
       expect(agitator!.weight).toBeGreaterThan(attack!.weight);
+
+      const base = weaponSkillPriorityFor(p.weaponKind)!;
+      const baseAgitator = base.priorities.find((x) => x.skillName === "Agitator")!;
+      expect(agitator!.weight).toBe(baseAgitator.weight);
     }
   });
 });
-
