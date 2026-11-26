@@ -1,12 +1,13 @@
 import { defineStore } from "pinia";
-import { computed, ref } from "vue";
+import { computed, markRaw, ref, shallowRef } from "vue";
 import type { GameSnapshot } from "@buildsmith/data";
 import type { EquipmentCatalog } from "@buildsmith/engine";
 import { loadCatalog } from "../lib/load-catalog";
 
 export const useCatalogStore = defineStore("catalog", () => {
-  const catalog = ref<EquipmentCatalog | null>(null);
-  const snapshot = ref<GameSnapshot | null>(null);
+  // shallow + markRaw: Maps must not be deeply proxied (optimizer walks them heavily).
+  const catalog = shallowRef<EquipmentCatalog | null>(null);
+  const snapshot = shallowRef<GameSnapshot | null>(null);
   const mhdbVersion = ref<string | null>(null);
   const loading = ref(false);
   const error = ref<string | null>(null);
@@ -20,8 +21,8 @@ export const useCatalogStore = defineStore("catalog", () => {
     error.value = null;
     try {
       const loaded = await loadCatalog({ forceRefresh });
-      catalog.value = loaded.catalog;
-      snapshot.value = loaded.snapshot;
+      catalog.value = markRaw(loaded.catalog);
+      snapshot.value = markRaw(loaded.snapshot);
       mhdbVersion.value = loaded.snapshot.manifest.mhdbVersion;
       fromCache.value = loaded.fromCache;
     } catch (e) {

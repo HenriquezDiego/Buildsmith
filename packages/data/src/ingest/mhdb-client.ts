@@ -33,7 +33,8 @@ export class MhdbClient {
     this.baseUrl = options.baseUrl ?? MHDB_BASE_URL;
     this.locale = options.locale ?? "en";
     this.pageSize = options.pageSize ?? 100;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    // Bind: bare `fetch` as a method loses Window/`this` → Illegal invocation in browsers.
+    this.fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
   }
 
   /** API data revision timestamp (no locale prefix). */

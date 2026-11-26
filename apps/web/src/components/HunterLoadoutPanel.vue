@@ -286,8 +286,8 @@ const gogmaOdds = computed(() => {
             <p v-if="build.difficulty?.usesUnpinnedArtian">
               {{ $t("bow.artianWarning") }}
             </p>
-            <p v-if="build.difficulty?.transcendence">
-              {{ build.difficulty.transcendence.reason }}
+            <p v-if="build.difficulty?.transcendence.assumed">
+              {{ $t("bow.transcendenceUnverified") }}
             </p>
           </div>
         </div>

@@ -150,6 +150,8 @@ export const useBuilderStore = defineStore("builder", () => {
 
     running.value = true;
     runError.value = null;
+    // Let Vue paint "Calculando…" before the sync beam search blocks the thread.
+    await new Promise<void>((r) => setTimeout(r, 0));
     try {
       const targets = resolveTargets();
       if (targets.length === 0) {
@@ -160,7 +162,7 @@ export const useBuilderStore = defineStore("builder", () => {
       const baseReq: OptimizeRequest = {
         weaponKind: weaponKind.value,
         targets,
-        beamPerSlot: 5,
+        beamPerSlot: 4,
         topN: 1,
         mode: "ideal",
         assumeTranscendence: assumeTranscendence.value,
@@ -198,23 +200,25 @@ export const useBuilderStore = defineStore("builder", () => {
         },
       };
 
-      ideal.value = optimizeBuild(catalogStore.catalog, {
+      const cat = catalogStore.catalog;
+      const snap = catalogStore.snapshot;
+
+      ideal.value = optimizeBuild(cat, {
         ...baseReq,
         mode: "ideal",
       });
+      await new Promise<void>((r) => setTimeout(r, 0));
 
-      const reachCat = reachableCatalog(
-        catalogStore.catalog,
-        catalogStore.snapshot,
-      );
+      const reachCat = reachableCatalog(cat, snap);
       reachable.value = optimizeBuild(reachCat, {
         ...baseReq,
         mode: "ideal",
       });
+      await new Promise<void>((r) => setTimeout(r, 0));
 
       const pins = currentPins();
       if (pins) {
-        pinned.value = optimizeBuild(catalogStore.catalog, {
+        pinned.value = optimizeBuild(cat, {
           ...baseReq,
           mode: "pinned",
           pins,
