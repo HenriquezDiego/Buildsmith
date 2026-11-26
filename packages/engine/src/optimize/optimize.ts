@@ -5,6 +5,8 @@ import type {
   RandomPins,
 } from "../domain/types.js";
 import { ARMOR_SLOTS } from "../domain/types.js";
+import { estimateBuildDifficulty } from "../rng/difficulty.js";
+import { applyTranscendence } from "../rng/transcendence.js";
 import { aggregateSkills } from "../skills/aggregate.js";
 import { validateBuild } from "../validation/build.js";
 import { greedyFillDecorations } from "./decorations.js";
@@ -188,13 +190,19 @@ export function optimizeBuild(
     return { mode: request.mode, objective: "weighted-skills", builds: [] };
   }
 
+  const transcendence = applyTranscendence(
+    catalog,
+    request.assumeTranscendence ? (request.transcendenceEntries ?? []) : [],
+  );
+  const workingCatalog = transcendence.catalog;
+
   const beam = request.beamPerSlot ?? 10;
   const topN = request.topN ?? 5;
   const armors = cartesianArmor(
-    topArmorBySlot(catalog, request.targets, beam),
+    topArmorBySlot(workingCatalog, request.targets, beam),
   );
-  const weapons = candidateWeapons(catalog, request);
-  const charms = candidateCharms(catalog, request);
+  const weapons = candidateWeapons(workingCatalog, request);
+  const charms = candidateCharms(workingCatalog, request);
 
   const scored: ScoredBuild[] = [];
 
@@ -213,9 +221,27 @@ export function optimizeBuild(
           if (request.pins.charm) delete partial.charmId;
         }
 
-        const build = fillBuildDecorations(partial, catalog, request.targets);
-        const row = evaluate(build, catalog, request.targets);
-        if (row) scored.push(row);
+        const build = fillBuildDecorations(
+          partial,
+          workingCatalog,
+          request.targets,
+        );
+        const row = evaluate(build, workingCatalog, request.targets);
+        if (row) {
+          const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =
+            {
+              assumeTranscendence: request.assumeTranscendence === true,
+              transcendenceApplied: transcendence.applied,
+            };
+          if (request.gogmaRng) difficultyOpts.gogma = request.gogmaRng;
+          if (request.charmRng) difficultyOpts.charm = request.charmRng;
+          row.difficulty = estimateBuildDifficulty(
+            build,
+            workingCatalog,
+            difficultyOpts,
+          );
+          scored.push(row);
+        }
       }
     }
   }
@@ -230,7 +256,11 @@ export function optimizeBuild(
   };
 
   if (request.mode === "pinned" && request.pins && builds[0]) {
-    result.marginal = computeMarginal(catalog, request, builds[0].score);
+    result.marginal = computeMarginal(
+      workingCatalog,
+      request,
+      builds[0].score,
+    );
   }
 
   return result;
@@ -261,6 +291,14 @@ function marginalRequest(
   if (request.weaponId !== undefined) next.weaponId = request.weaponId;
   if (request.beamPerSlot !== undefined) next.beamPerSlot = request.beamPerSlot;
   if (pins) next.pins = pins;
+  if (request.assumeTranscendence !== undefined) {
+    next.assumeTranscendence = request.assumeTranscendence;
+  }
+  if (request.transcendenceEntries) {
+    next.transcendenceEntries = request.transcendenceEntries;
+  }
+  if (request.gogmaRng) next.gogmaRng = request.gogmaRng;
+  if (request.charmRng) next.charmRng = request.charmRng;
   return next;
 }
 

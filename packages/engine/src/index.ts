@@ -53,3 +53,17 @@ export {
 export { bowPlugin } from "./plugins/bow.js";
 export { lightBowgunPlugin } from "./plugins/light-bowgun.js";
 export { heavyBowgunPlugin } from "./plugins/heavy-bowgun.js";
+
+export {
+  estimateBuildDifficulty,
+  resolveGogmaPoolSizes,
+} from "./rng/difficulty.js";
+export type {
+  BuildDifficulty,
+  GogmaDifficulty,
+  CharmDifficulty,
+  GogmaPoolConfig,
+  CharmTierConfig,
+} from "./rng/difficulty.js";
+export { applyTranscendence } from "./rng/transcendence.js";
+export type { TranscendenceEntry } from "./rng/transcendence.js";

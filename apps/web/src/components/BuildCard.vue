@@ -19,6 +19,12 @@ const weaponName = computed(() => {
   return catalog.catalog.weapons.get(id)?.name ?? `#${id}`;
 });
 
+const isArtian = computed(() => {
+  const id = props.build?.build.weaponId;
+  if (id === undefined || !catalog.catalog) return false;
+  return catalog.catalog.weapons.get(id)?.isArtian === true;
+});
+
 const armorLines = computed(() => {
   const b = props.build?.build;
   if (!b || !catalog.catalog) return [];
@@ -42,6 +48,17 @@ const skillLines = computed(() => {
       name: catalog.catalog?.skills.get(s.skillId)?.name ?? `#${s.skillId}`,
       level: s.level,
     }));
+});
+
+const gogmaOdds = computed(() => {
+  const g = props.build?.difficulty?.gogma;
+  if (!g) return null;
+  return {
+    pct: (g.exactPairProbability * 100).toFixed(2),
+    expected: Math.round(g.expectedRolls),
+    pinned: g.pinned,
+    tag: g.attribution.tag,
+  };
 });
 </script>
 
@@ -79,6 +96,10 @@ const skillLines = computed(() => {
         </p>
         <p class="text-bone-100">
           {{ weaponName }}
+          <span
+            v-if="isArtian"
+            class="ml-2 text-xs text-ember-500"
+          >Artian/Gogma</span>
         </p>
       </div>
       <ul class="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
@@ -100,6 +121,28 @@ const skillLines = computed(() => {
           {{ s.name }} {{ s.level }}
         </li>
       </ul>
+
+      <div
+        v-if="gogmaOdds || build.difficulty?.usesUnpinnedArtian || build.difficulty?.transcendence.assumed"
+        class="space-y-1 border border-ember-600/30 bg-ink-950/60 p-2 text-xs text-bone-300"
+      >
+        <p
+          v-if="gogmaOdds"
+          class="text-bone-100"
+        >
+          Gogma set+group exact:
+          ~{{ gogmaOdds.pct }}%
+          (≈{{ gogmaOdds.expected }} rolls)
+          <span class="text-ember-500">{{ gogmaOdds.tag }}</span>
+          <span v-if="!gogmaOdds.pinned"> — unpinned</span>
+        </p>
+        <p v-if="build.difficulty?.usesUnpinnedArtian">
+          {{ $t('bow.artianWarning') }}
+        </p>
+        <p v-if="build.difficulty?.transcendence">
+          {{ build.difficulty.transcendence.reason }}
+        </p>
+      </div>
     </template>
     <p
       v-else

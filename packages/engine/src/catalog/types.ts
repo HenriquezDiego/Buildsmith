@@ -25,6 +25,9 @@ export type WeaponDef = {
   kind: WeaponKind;
   slots: DecorationSlots;
   skills: readonly SkillGrant[];
+  /** mhdb `series == null` → Artian / Gogma line. */
+  isArtian: boolean;
+  seriesId?: number | null;
 };
 
 export type ArmorDef = {
@@ -34,6 +37,12 @@ export type ArmorDef = {
   slots: DecorationSlots;
   skills: readonly SkillGrant[];
   armorSetId?: number | null;
+  rarity?: number;
+  /**
+   * Post-transcendence slots when a curated row exists.
+   * Absent/undefined ⇒ transcendence data not applied.
+   */
+  transcendenceSlots?: DecorationSlots | null;
 };
 
 export type DecorationDef = {

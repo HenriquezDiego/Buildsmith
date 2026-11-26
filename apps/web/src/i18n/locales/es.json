@@ -41,6 +41,9 @@
     "clearPins": "Limpiar pins",
     "farmTitle": "Qué farmear primero",
     "farmHint": "Ganancia de score de skills al liberar cada pin (mejora marginal).",
-    "farmDelta": "Δ score"
+    "farmDelta": "Δ score",
+    "assumeTranscendence": "Asumir trascendencia de armadura",
+    "assumeTranscendenceHint": "Sin tabla curada en mhdb: no cambia ranuras (NO VERIFICADO / ADR 0008).",
+    "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO."
   }
 }

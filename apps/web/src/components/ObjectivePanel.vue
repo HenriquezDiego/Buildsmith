@@ -242,6 +242,18 @@ watch(
       </p>
     </div>
 
+    <label class="flex cursor-pointer items-start gap-2 text-sm text-bone-300">
+      <input
+        v-model="builder.assumeTranscendence"
+        type="checkbox"
+        class="mt-1 accent-ember-500"
+      >
+      <span>
+        {{ $t("bow.assumeTranscendence") }}
+        <span class="block text-xs text-ember-500">{{ $t("bow.assumeTranscendenceHint") }}</span>
+      </span>
+    </label>
+
     <button
       type="button"
       class="w-full border border-ember-500 bg-ember-600/30 px-4 py-3 font-semibold text-bone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500 disabled:opacity-50"

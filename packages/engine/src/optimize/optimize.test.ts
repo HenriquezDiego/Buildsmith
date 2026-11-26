@@ -58,6 +58,7 @@ describe("catalogFromSnapshot", () => {
           kind: "bow",
           slots: [1],
           skills: [],
+          series: { id: 1 },
         },
       ],
       armor: [

@@ -1,5 +1,11 @@
 import type { BuildLoadout, RandomPins, WeaponKind } from "../domain/types.js";
 import type { AggregatedSkill } from "../skills/aggregate.js";
+import type {
+  BuildDifficulty,
+  CharmTierConfig,
+  GogmaPoolConfig,
+} from "../rng/difficulty.js";
+import type { TranscendenceEntry } from "../rng/transcendence.js";
 
 export type SkillTarget = {
   skillId: number;
@@ -19,12 +25,18 @@ export type OptimizeRequest = {
   beamPerSlot?: number;
   /** How many builds to return. Default 5. */
   topN?: number;
+  /** ADR 0008 — no slot changes unless curated entries provided. */
+  assumeTranscendence?: boolean;
+  transcendenceEntries?: readonly TranscendenceEntry[];
+  gogmaRng?: GogmaPoolConfig;
+  charmRng?: CharmTierConfig;
 };
 
 export type ScoredBuild = {
   build: BuildLoadout;
   score: number;
   skills: AggregatedSkill[];
+  difficulty?: BuildDifficulty;
 };
 
 export type MarginalGain = {

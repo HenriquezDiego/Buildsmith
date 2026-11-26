@@ -25,11 +25,13 @@ export type MhdbSnapshotLike = {
     kind: string;
     slots: readonly number[];
     skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
+    series?: { id: number } | null;
   }>;
   armor: ReadonlyArray<{
     id: number;
     name: string;
     kind: string;
+    rarity?: number;
     slots: readonly number[];
     skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
     armorSet?: { id: number } | null;
@@ -88,6 +90,7 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
 
   const weapons = new Map<number, WeaponDef>();
   for (const w of snapshot.weapons) {
+    const seriesId = w.series?.id ?? null;
     weapons.set(w.id, {
       id: w.id,
       name: w.name,
@@ -97,12 +100,14 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
         skillId: g.skill.id,
         level: g.level,
       })),
+      isArtian: w.series == null,
+      seriesId,
     });
   }
 
   const armor = new Map<number, ArmorDef>();
   for (const a of snapshot.armor) {
-    armor.set(a.id, {
+    const def: ArmorDef = {
       id: a.id,
       name: a.name,
       kind: asArmorSlot(a.kind),
@@ -112,7 +117,10 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
         level: g.level,
       })),
       armorSetId: a.armorSet?.id ?? null,
-    });
+      transcendenceSlots: null,
+    };
+    if (a.rarity !== undefined) def.rarity = a.rarity;
+    armor.set(a.id, def);
   }
 
   const decorations = new Map<number, DecorationDef>();

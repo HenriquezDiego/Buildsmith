@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import {
+  CHARM_RNG_PROFILE,
+  GOGMA_RNG_PROFILE,
+  TRANSCENDENCE_PROFILE,
+} from "./profiles.js";
+
+describe("RNG profiles", () => {
+  it("charm tiers sum to ~1", () => {
+    const sum = CHARM_RNG_PROFILE.tiers.reduce((n, t) => n + t.probability, 0);
+    expect(sum).toBeCloseTo(1, 5);
+    expect(CHARM_RNG_PROFILE.attribution.tag).toBe("NO_VERIFICADO");
+  });
+
+  it("gogma exact-pair odds from pool sizes", () => {
+    expect(GOGMA_RNG_PROFILE.setPoolSize).toBe(21);
+    expect(GOGMA_RNG_PROFILE.groupPoolSize).toBe(15);
+    const p =
+      1 / (GOGMA_RNG_PROFILE.setPoolSize * GOGMA_RNG_PROFILE.groupPoolSize);
+    expect(p).toBeCloseTo(1 / 315, 10);
+  });
+
+  it("transcendence is unavailable without entries", () => {
+    expect(TRANSCENDENCE_PROFILE.available).toBe(false);
+    expect(TRANSCENDENCE_PROFILE.entries).toEqual([]);
+  });
+});

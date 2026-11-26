@@ -25,3 +25,14 @@ export { toEngineCatalog } from "./map/to-engine-catalog.js";
 export { META_PROFILES, metaProfilesForWeapon } from "./meta/profiles.js";
 export { MetaProfileSchema } from "./meta/schema.js";
 export type { MetaProfile } from "./meta/schema.js";
+
+export {
+  CHARM_RNG_PROFILE,
+  GOGMA_RNG_PROFILE,
+  TRANSCENDENCE_PROFILE,
+} from "./rng/profiles.js";
+export type {
+  CharmRngProfile,
+  GogmaRngProfile,
+  TranscendenceProfile,
+} from "./rng/schema.js";

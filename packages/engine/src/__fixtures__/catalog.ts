@@ -68,6 +68,8 @@ export function makeTestCatalog(): EquipmentCatalog {
         kind: "bow" as const,
         slots: [3, 2, 1],
         skills: [{ skillId: 3, level: 1 }],
+        isArtian: false,
+        seriesId: 1,
       },
     ],
   ]);

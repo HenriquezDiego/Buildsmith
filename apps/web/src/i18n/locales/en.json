@@ -41,6 +41,9 @@
     "clearPins": "Clear pins",
     "farmTitle": "What to farm first",
     "farmHint": "Skill-score gain from releasing each pin (marginal improvement).",
-    "farmDelta": "Δ score"
+    "farmDelta": "Δ score",
+    "assumeTranscendence": "Assume armor transcendence",
+    "assumeTranscendenceHint": "No curated mhdb table: slots unchanged (UNVERIFIED / ADR 0008).",
+    "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED."
   }
 }

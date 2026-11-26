@@ -1,11 +1,18 @@
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
-import { metaProfilesForWeapon, type MetaProfile } from "@buildsmith/data";
+import {
+  CHARM_RNG_PROFILE,
+  GOGMA_RNG_PROFILE,
+  TRANSCENDENCE_PROFILE,
+  metaProfilesForWeapon,
+  type MetaProfile,
+} from "@buildsmith/data";
 import {
   enabledPlugins,
   getPlugin,
   optimizeBuild,
   type MarginalGain,
+  type OptimizeRequest,
   type OptimizeResult,
   type RandomPins,
   type ScoredBuild,
@@ -43,6 +50,8 @@ export const useBuilderStore = defineStore("builder", () => {
   const pinned = ref<OptimizeResult | null>(null);
   const running = ref(false);
   const runError = ref<string | null>(null);
+  /** ADR 0008 — does not invent slots while transcendence profile is empty. */
+  const assumeTranscendence = ref(false);
 
   const plugins = computed(() => enabledPlugins());
   const activePlugin = computed(() => getPlugin(weaponKind.value));
@@ -148,11 +157,45 @@ export const useBuilderStore = defineStore("builder", () => {
         return;
       }
 
-      const baseReq = {
+      const baseReq: OptimizeRequest = {
         weaponKind: weaponKind.value,
         targets,
         beamPerSlot: 5,
         topN: 1,
+        mode: "ideal",
+        assumeTranscendence: assumeTranscendence.value,
+        transcendenceEntries: TRANSCENDENCE_PROFILE.entries.map((e) => {
+          const row: {
+            armorId?: number;
+            rarity?: number;
+            slotsAfter?: number[];
+            defenseBonus?: number;
+          } = {};
+          if (e.armorId !== undefined) row.armorId = e.armorId;
+          if (e.rarity !== undefined) row.rarity = e.rarity;
+          if (e.slotsAfter !== undefined) row.slotsAfter = e.slotsAfter;
+          if (e.defenseBonus !== undefined) row.defenseBonus = e.defenseBonus;
+          return row;
+        }),
+        gogmaRng: {
+          setPoolSize: GOGMA_RNG_PROFILE.setPoolSize,
+          groupPoolSize: GOGMA_RNG_PROFILE.groupPoolSize,
+          excludeNameSubstrings: GOGMA_RNG_PROFILE.excludeNameSubstrings,
+          attribution: {
+            tag: GOGMA_RNG_PROFILE.attribution.tag,
+            source: GOGMA_RNG_PROFILE.attribution.source,
+          },
+        },
+        charmRng: {
+          tiers: CHARM_RNG_PROFILE.tiers.map((t) => ({
+            name: t.name,
+            probability: t.probability,
+          })),
+          attribution: {
+            tag: CHARM_RNG_PROFILE.attribution.tag,
+            source: CHARM_RNG_PROFILE.attribution.source,
+          },
+        },
       };
 
       ideal.value = optimizeBuild(catalogStore.catalog, {
@@ -220,6 +263,7 @@ export const useBuilderStore = defineStore("builder", () => {
     pinned,
     running,
     runError,
+    assumeTranscendence,
     plugins,
     activePlugin,
     metaProfiles,
