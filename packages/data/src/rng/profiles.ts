@@ -1,9 +1,12 @@
 import {
+  ArtianReinforcementProfileSchema,
   CharmRngProfileSchema,
   GogmaRngProfileSchema,
   TranscendenceProfileSchema,
+  type ArtianReinforcementProfile,
   type CharmRngProfile,
   type GogmaRngProfile,
+  type ReinforcementBonus,
   type TranscendenceProfile,
 } from "./schema.js";
 
@@ -100,3 +103,151 @@ export const TRANSCENDENCE_PROFILE: TranscendenceProfile =
     },
     available: true,
   });
+
+/**
+ * Gogma Artian reinforcement bonuses (5 slots) — NOT from mhdb.
+ * Values: Monster Hunter Wiki Gogma Artian (TU4).
+ * Ideal kinds: community meta (3 Attack + 2 Element for Bow) with tiers
+ * capped at 2 EX per kind → 2× Attack EX + Attack III + 2× Element EX.
+ */
+export const ARTIAN_REINFORCEMENT_PROFILE: ArtianReinforcementProfile =
+  ArtianReinforcementProfileSchema.parse({
+    id: "artian-reinforcement-v1",
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "https://www.monsterhunterwiki.org/wiki/Gogma_Artian_Weapons_(MHWilds) ; https://mobalytics.gg/mhw/builds/endgame-bow-meta ; https://steamcommunity.com/sharedfiles/filedetails/?id=3435755325 ; https://www.reddit.com/r/MonsterHunterMeta/comments/1q8ytle/what_should_i_build_with_5_atk_rolls_on_gogma/",
+      consultedAt: "2026-11-26",
+      patch: "TU4",
+      notes:
+        "mhdb has no reinforcement payload. Bow ideal kinds 3 Atk + 2 Ele (Mobalytics/Steam/r/MonsterHunterMeta); god tiers 2 Atk EX + Atk III + 2 Ele EX (max 2 EX per kind). Element defaults ≈ Calamitous Angel wiki (40/60).",
+    },
+    slotCount: 5,
+    maxSameKindEx: 2,
+    values: [
+      { kind: "attack", tier: "II", value: 6, unit: "attack" },
+      { kind: "attack", tier: "III", value: 9, unit: "attack" },
+      { kind: "attack", tier: "EX", value: 12, unit: "attack" },
+      { kind: "affinity", tier: "II", value: 6, unit: "affinity-percent" },
+      { kind: "affinity", tier: "III", value: 8, unit: "affinity-percent" },
+      { kind: "affinity", tier: "EX", value: 10, unit: "affinity-percent" },
+      {
+        kind: "sharpness-ammo",
+        tier: "EX",
+        value: 2,
+        unit: "ammo",
+      },
+    ],
+    /** Calamitous Angel (Bow) from wiki element table. */
+    elementDefaults: { II: 40, EX: 60 },
+    idealPresets: [
+      {
+        weaponKind: "bow",
+        focus: "element",
+        bonuses: [
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "III" },
+          { kind: "element", tier: "EX" },
+          { kind: "element", tier: "EX" },
+        ],
+        notes:
+          "3 Attack + 2 Element (Mobalytics/Steam/meta). Tiers: 2× Atk EX + Atk III + 2× Ele EX.",
+      },
+      // Same kinds for raw objective — Affinity-for-Arkveld is a special case, not the default ideal.
+      {
+        weaponKind: "bow",
+        focus: "raw",
+        bonuses: [
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "III" },
+          { kind: "element", tier: "EX" },
+          { kind: "element", tier: "EX" },
+        ],
+        notes: "Same as element ideal (3 Atk + 2 Ele); not Affinity.",
+      },
+      {
+        weaponKind: "light-bowgun",
+        focus: "element",
+        bonuses: [
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "III" },
+          { kind: "sharpness-ammo", tier: "EX" },
+          { kind: "sharpness-ammo", tier: "EX" },
+        ],
+        notes:
+          "LBG often cannot roll Element; 3 Attack + 2 Ammo (community / GameFAQs).",
+      },
+      {
+        weaponKind: "heavy-bowgun",
+        focus: "raw",
+        bonuses: [
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "III" },
+          { kind: "sharpness-ammo", tier: "EX" },
+          { kind: "sharpness-ammo", tier: "EX" },
+        ],
+        notes: "HBG: 3 Attack + 2 Ammo (no Affinity in default ideal).",
+      },
+      {
+        weaponKind: "heavy-bowgun",
+        focus: "element",
+        bonuses: [
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "EX" },
+          { kind: "attack", tier: "III" },
+          { kind: "sharpness-ammo", tier: "EX" },
+          { kind: "sharpness-ammo", tier: "EX" },
+        ],
+        notes: "Same HBG ideal when objective is elemental.",
+      },
+    ],
+    notes:
+      "Ideal mode assumes fully reinforced Gogma Artian (5/5) with the preset above. Amend/reset RNG not simulated.",
+  });
+
+export function idealReinforcementsFor(
+  weaponKind: string,
+  focus: "element" | "raw" = "element",
+  profile: ArtianReinforcementProfile = ARTIAN_REINFORCEMENT_PROFILE,
+): ReinforcementBonus[] {
+  const match =
+    profile.idealPresets.find(
+      (p) => p.weaponKind === weaponKind && p.focus === focus,
+    ) ??
+    profile.idealPresets.find((p) => p.weaponKind === weaponKind) ??
+    profile.idealPresets[0];
+  return match ? [...match.bonuses] : [];
+}
+
+export function reinforcementLabel(bonus: ReinforcementBonus): string {
+  const kindLabel =
+    bonus.kind === "sharpness-ammo"
+      ? "Sharpness/Ammo"
+      : bonus.kind.charAt(0).toUpperCase() + bonus.kind.slice(1);
+  return `${kindLabel} ${bonus.tier}`;
+}
+
+export function reinforcementValue(
+  bonus: ReinforcementBonus,
+  profile: ArtianReinforcementProfile = ARTIAN_REINFORCEMENT_PROFILE,
+): { value: number; unit: string } | null {
+  if (bonus.kind === "element") {
+    const v =
+      bonus.tier === "EX"
+        ? profile.elementDefaults.EX
+        : bonus.tier === "II"
+          ? profile.elementDefaults.II
+          : null;
+    if (v === null) return null;
+    return { value: v, unit: "element" };
+  }
+  const row = profile.values.find(
+    (r) => r.kind === bonus.kind && r.tier === bonus.tier,
+  );
+  if (!row) return null;
+  return { value: row.value, unit: row.unit };
+}

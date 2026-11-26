@@ -1,5 +1,7 @@
 import {
   TRANSCENDENCE_PROFILE,
+  reinforcementLabel,
+  reinforcementValue,
   type GameSnapshot,
 } from "@buildsmith/data";
 import {
@@ -210,6 +212,29 @@ export function buildGogmaView(
     groupLevel:
       scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0,
   };
+}
+
+export type ReinforcementView = {
+  label: string;
+  detail: string | null;
+};
+
+/** Ideal/pinned Gogma Artian reinforcement bonuses under the weapon. */
+export function buildReinforcementViews(
+  scored: ScoredBuild,
+): ReinforcementView[] {
+  const list = scored.build.pins?.reinforcements ?? [];
+  return list.map((b) => {
+    const value = reinforcementValue(b);
+    let detail: string | null = null;
+    if (value) {
+      if (value.unit === "affinity-percent") detail = `+${value.value}%`;
+      else if (value.unit === "ammo") detail = `+${value.value} ammo`;
+      else if (value.unit === "sharpness") detail = `+${value.value} sharpness`;
+      else detail = `+${value.value}`;
+    }
+    return { label: reinforcementLabel(b), detail };
+  });
 }
 
 export function buildSkillBars(

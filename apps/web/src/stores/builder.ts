@@ -4,6 +4,7 @@ import {
   CHARM_RNG_PROFILE,
   GOGMA_RNG_PROFILE,
   TRANSCENDENCE_PROFILE,
+  idealReinforcementsFor,
   metaProfilesForWeapon,
   weaponSkillPriorityFor,
   type MetaProfile,
@@ -165,12 +166,17 @@ export const useBuilderStore = defineStore("builder", () => {
         return;
       }
 
+      // Bow/LBG/HBG ideal reinforcements: prefer element presets (3 Atk + 2 Ele for Bow).
       const baseReq: OptimizeRequest = {
         weaponKind: weaponKind.value,
         targets,
         beamPerSlot: 3,
         topN: 1,
         mode: "ideal",
+        idealReinforcements: idealReinforcementsFor(
+          weaponKind.value,
+          "element",
+        ),
         assumeTranscendence: assumeTranscendence.value,
         transcendenceEntries: TRANSCENDENCE_PROFILE.entries.map((e) => {
           const row: {

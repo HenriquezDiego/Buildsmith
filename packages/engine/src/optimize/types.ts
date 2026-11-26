@@ -35,6 +35,11 @@ export type OptimizeRequest = {
   transcendenceSlotRule?: TranscendenceSlotRule;
   gogmaRng?: GogmaPoolConfig;
   charmRng?: CharmTierConfig;
+  /**
+   * Ideal Artian/Gogma reinforcement set (5 bonuses) from curated profile.
+   * Applied when the chosen weapon is Artian and pins do not already fix them.
+   */
+  idealReinforcements?: readonly import("../domain/types.js").ArtianReinforcement[];
 };
 
 export type ScoredBuild = {

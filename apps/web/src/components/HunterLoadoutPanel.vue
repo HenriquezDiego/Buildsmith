@@ -4,6 +4,7 @@ import type { ScoredBuild } from "@buildsmith/engine";
 import {
   buildEquipmentRows,
   buildGogmaView,
+  buildReinforcementViews,
   buildSkillBars,
   buildStatusView,
 } from "../lib/loadout-view";
@@ -47,6 +48,11 @@ const status = computed(() => {
 const gogma = computed(() => {
   if (!props.build || !catalog.catalog) return null;
   return buildGogmaView(props.build, catalog.catalog);
+});
+
+const reinforcements = computed(() => {
+  if (!props.build) return [];
+  return buildReinforcementViews(props.build);
 });
 
 const gogmaOdds = computed(() => {
@@ -130,16 +136,40 @@ const gogmaOdds = computed(() => {
                 </p>
               </div>
 
-              <template v-if="row.key === 'weapon' && gogma">
-                <div class="space-y-0.5 rounded-sm bg-ink-950/50 px-2 py-1.5">
-                  <p class="truncate text-[11px] text-gold-400">
-                    {{ gogma.setName }}
-                    <span class="tabular-nums text-bone-300">Lv {{ gogma.setLevel }}</span>
-                  </p>
-                  <p class="truncate text-[11px] text-gold-400">
-                    {{ gogma.groupName }}
-                    <span class="tabular-nums text-bone-300">Lv {{ gogma.groupLevel }}</span>
-                  </p>
+              <template v-if="row.key === 'weapon' && (gogma || reinforcements.length)">
+                <div class="space-y-1.5 rounded-sm bg-ink-950/50 px-2 py-1.5">
+                  <template v-if="gogma">
+                    <p class="truncate text-[11px] text-gold-400">
+                      {{ gogma.setName }}
+                      <span class="tabular-nums text-bone-300">Lv {{ gogma.setLevel }}</span>
+                    </p>
+                    <p class="truncate text-[11px] text-gold-400">
+                      {{ gogma.groupName }}
+                      <span class="tabular-nums text-bone-300">Lv {{ gogma.groupLevel }}</span>
+                    </p>
+                  </template>
+                  <div
+                    v-if="reinforcements.length"
+                    class="space-y-1"
+                  >
+                    <p class="text-[9px] uppercase tracking-[0.18em] text-ember-500">
+                      {{ $t("loadout.reinforcements") }}
+                      <span class="text-bone-300">· {{ $t("loadout.unverified") }}</span>
+                    </p>
+                    <ul class="flex flex-wrap gap-1">
+                      <li
+                        v-for="(r, ri) in reinforcements"
+                        :key="`reinf-${ri}`"
+                        class="rounded-sm border border-gold-600/30 bg-ink-900/80 px-1.5 py-0.5 text-[11px] text-bone-100"
+                      >
+                        {{ r.label }}
+                        <span
+                          v-if="r.detail"
+                          class="tabular-nums text-ember-400"
+                        >{{ r.detail }}</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </template>
 

@@ -40,9 +40,15 @@ export type SkillGrant = {
   level: number;
 };
 
+/** Gogma/Artian reinforcement bonus (5 slots when fully reinforced). */
+export type ArtianReinforcement = {
+  kind: "attack" | "affinity" | "element" | "sharpness-ammo";
+  tier: "II" | "III" | "EX";
+};
+
 /**
- * User-fixed RNG pieces (v1: random charm + Gogma Artian skills).
- * See product rules / ADR 0002.
+ * User-fixed RNG pieces (charm, Gogma skills, Artian reinforcements).
+ * See product rules / ADR 0002 / ADR 0010.
  */
 export type RandomPins = {
   charm?: {
@@ -53,6 +59,8 @@ export type RandomPins = {
     setSkillId: number;
     groupSkillId: number;
   };
+  /** Fully reinforced Artian/Gogma weapon bonuses (ideal or pinned). */
+  reinforcements?: readonly ArtianReinforcement[];
 };
 
 export type BuildLoadout = {

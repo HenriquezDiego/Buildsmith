@@ -114,6 +114,33 @@ describe("optimizeBuild", () => {
       groupSkillId: 200,
     });
   });
+
+  it("attaches ideal reinforcements on Artian weapons", () => {
+    const reinforcements = [
+      { kind: "attack" as const, tier: "EX" as const },
+      { kind: "attack" as const, tier: "EX" as const },
+      { kind: "attack" as const, tier: "III" as const },
+      { kind: "element" as const, tier: "EX" as const },
+      { kind: "element" as const, tier: "EX" as const },
+    ];
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      weaponId: 3,
+      mode: "ideal",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 1,
+      idealReinforcements: reinforcements,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    expect(result.builds[0]?.build.pins?.reinforcements).toEqual(
+      reinforcements,
+    );
+  });
 });
 
 describe("catalogFromSnapshot", () => {

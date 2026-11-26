@@ -356,7 +356,18 @@ export function optimizeBuild(
           if (gogma) {
             pins.gogma = gogma;
           }
-          if (pins.charm || pins.gogma) {
+          const weaponDef = workingCatalog.weapons.get(weaponId);
+          const isArtian = weaponDef?.isArtian === true;
+          if (request.pins?.reinforcements) {
+            pins.reinforcements = request.pins.reinforcements;
+          } else if (
+            isArtian &&
+            request.idealReinforcements &&
+            request.idealReinforcements.length > 0
+          ) {
+            pins.reinforcements = request.idealReinforcements;
+          }
+          if (pins.charm || pins.gogma || pins.reinforcements) {
             partial.pins = pins;
           }
 
@@ -452,6 +463,9 @@ function marginalRequest(
   }
   if (request.gogmaRng) next.gogmaRng = request.gogmaRng;
   if (request.charmRng) next.charmRng = request.charmRng;
+  if (request.idealReinforcements) {
+    next.idealReinforcements = request.idealReinforcements;
+  }
   return next;
 }
 

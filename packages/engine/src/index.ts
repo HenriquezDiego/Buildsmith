@@ -5,6 +5,7 @@ export type {
   BuildObjectiveKind,
   DecorationSlots,
   SkillGrant,
+  ArtianReinforcement,
   RandomPins,
   BuildLoadout,
 } from "./domain/types.js";

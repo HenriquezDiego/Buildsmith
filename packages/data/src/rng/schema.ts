@@ -67,6 +67,64 @@ export const TranscendenceProfileSchema = z.object({
   available: z.boolean(),
 });
 
+/** Gogma Artian reinforcement bonus kinds (community / wiki naming). */
+export const ReinforcementKindSchema = z.enum([
+  "attack",
+  "affinity",
+  "element",
+  "sharpness-ammo",
+]);
+
+export const ReinforcementTierSchema = z.enum(["II", "III", "EX"]);
+
+export const ReinforcementBonusSchema = z.object({
+  kind: ReinforcementKindSchema,
+  tier: ReinforcementTierSchema,
+});
+
+export const ReinforcementValueRowSchema = z.object({
+  kind: ReinforcementKindSchema,
+  tier: ReinforcementTierSchema,
+  /**
+   * Flat bonus: attack (unbloated raw), affinity (%), element (flat),
+   * sharpness (points) / ammo (+capacity).
+   */
+  value: z.number(),
+  unit: z.enum(["attack", "affinity-percent", "element", "sharpness", "ammo"]),
+});
+
+export const IdealReinforcementPresetSchema = z.object({
+  weaponKind: z.string().min(1),
+  /** Optional element/raw tag for overlays later. */
+  focus: z.enum(["element", "raw"]).default("element"),
+  bonuses: z.array(ReinforcementBonusSchema).length(5),
+  notes: z.string().optional(),
+});
+
+export const ArtianReinforcementProfileSchema = z.object({
+  id: z.literal("artian-reinforcement-v1"),
+  attribution: UnverifiedSourceSchema,
+  /** Exactly five reinforcement slots on a fully reinforced Artian/Gogma weapon. */
+  slotCount: z.literal(5),
+  /**
+   * Community rule: at most this many bonuses of the same kind at EX.
+   * (Monster Hunter Wiki Gogma Artian — NO VERIFICADO vs game files.)
+   */
+  maxSameKindEx: z.number().int().positive(),
+  values: z.array(ReinforcementValueRowSchema).min(1),
+  /** Element EX/II vary by weapon; default used when weapon-specific row absent. */
+  elementDefaults: z.object({
+    II: z.number(),
+    EX: z.number(),
+  }),
+  idealPresets: z.array(IdealReinforcementPresetSchema).min(1),
+  notes: z.string().optional(),
+});
+
 export type CharmRngProfile = z.infer<typeof CharmRngProfileSchema>;
 export type GogmaRngProfile = z.infer<typeof GogmaRngProfileSchema>;
 export type TranscendenceProfile = z.infer<typeof TranscendenceProfileSchema>;
+export type ReinforcementBonus = z.infer<typeof ReinforcementBonusSchema>;
+export type ArtianReinforcementProfile = z.infer<
+  typeof ArtianReinforcementProfileSchema
+>;

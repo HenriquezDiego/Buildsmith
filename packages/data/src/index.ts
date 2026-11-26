@@ -39,12 +39,18 @@ export type {
 } from "./meta/schema.js";
 
 export {
+  ARTIAN_REINFORCEMENT_PROFILE,
   CHARM_RNG_PROFILE,
   GOGMA_RNG_PROFILE,
   TRANSCENDENCE_PROFILE,
+  idealReinforcementsFor,
+  reinforcementLabel,
+  reinforcementValue,
 } from "./rng/profiles.js";
 export type {
+  ArtianReinforcementProfile,
   CharmRngProfile,
   GogmaRngProfile,
+  ReinforcementBonus,
   TranscendenceProfile,
 } from "./rng/schema.js";
