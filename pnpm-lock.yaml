@@ -32,6 +32,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@buildsmith/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@buildsmith/engine':
         specifier: workspace:*
         version: link:../../packages/engine

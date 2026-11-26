@@ -1,14 +1,8 @@
+/** Browser-safe public API. Node-only ingest/cache live under ./ingest and are not re-exported. */
+
 export { MhdbClient, MHDB_BASE_URL } from "./ingest/mhdb-client.js";
 export type { MhdbLocale } from "./ingest/mhdb-client.js";
 export { parseGameSnapshot } from "./ingest/parse-snapshot.js";
-export {
-  writeSnapshotCache,
-  readSnapshotCache,
-  defaultCacheRoot,
-  versionDirName,
-} from "./ingest/cache.js";
-export { runIngest } from "./ingest/run-ingest.js";
-export type { IngestResult } from "./ingest/run-ingest.js";
 
 export { validateSnapshotIntegrity } from "./integrity/validate-snapshot.js";
 export type {

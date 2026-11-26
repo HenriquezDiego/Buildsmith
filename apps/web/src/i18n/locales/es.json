@@ -1,7 +1,40 @@
 {
   "home": {
-    "headline": "Generador de builds para Monster Hunter Wilds",
+    "headline": "Buildsmith — Bow",
     "damageDeferred": "El cálculo de daño esperado está desactivado hasta tener motion values verificados.",
     "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO."
+  },
+  "bow": {
+    "objectiveTitle": "Objetivo",
+    "weaponFixed": "Arma fija en v1: Bow.",
+    "objectiveMode": "Modo de objetivo",
+    "modeElement": "Por elemento",
+    "modeMonster": "Por monstruo",
+    "monster": "Monstruo",
+    "monsterHint": "Se elige el elemento con mayor debilidad declarada en mhdb (estrellas). Pesos por parte: pendiente de UI; hoy se usa el elemento dominante.",
+    "optimize": "Recalcular builds",
+    "running": "Calculando…",
+    "loadingData": "Cargando datos desde mhdb…",
+    "dataVersion": "Datos mhdb",
+    "scoreNotice": "El ranking usa skills ponderadas (ADR 0006), no DPS.",
+    "tierIdeal": "Ideal teórico",
+    "tierIdealSub": "Sin pins; incluye Artian si el beam lo elige.",
+    "tierReachable": "Alcanzable razonable",
+    "tierReachableSub": "Sin armas Artian/Gogma (series null) ni charms RNG. Umbral de rareza: NO VERIFICADO.",
+    "tierPinned": "Con lo que tengo",
+    "tierPinnedSub": "Resuelve con pins fijos.",
+    "pinnedEmpty": "Fija un talismán o skills Gogma abajo para ver esta tarjeta.",
+    "unverified": "NO VERIFICADO",
+    "pinsTitle": "Fijar lo que tengo",
+    "pinsHint": "Talismán RNG y skills Gogma Artian. Se guarda en este navegador.",
+    "pinCharmSkill": "Skill del talismán",
+    "pinCharmLevel": "Nivel",
+    "pinGogmaSet": "Gogma set skill",
+    "pinGogmaGroup": "Gogma group skill",
+    "none": "Ninguno",
+    "clearPins": "Limpiar pins",
+    "farmTitle": "Qué farmear primero",
+    "farmHint": "Ganancia de score de skills al liberar cada pin (mejora marginal).",
+    "farmDelta": "Δ score"
   }
 }

@@ -1,7 +1,40 @@
 {
   "home": {
-    "headline": "Monster Hunter Wilds build generator",
+    "headline": "Buildsmith — Bow",
     "damageDeferred": "Expected-damage scoring is disabled until verified motion values exist.",
     "rngNotice": "Community RNG rarity profiles are shown as UNVERIFIED (NO VERIFICADO)."
+  },
+  "bow": {
+    "objectiveTitle": "Objective",
+    "weaponFixed": "v1 weapon: Bow.",
+    "objectiveMode": "Objective mode",
+    "modeElement": "By element",
+    "modeMonster": "By monster",
+    "monster": "Monster",
+    "monsterHint": "Picks the highest mhdb elemental weakness stars. Per-part weights UI is pending; dominant element is used today.",
+    "optimize": "Recalculate builds",
+    "running": "Calculating…",
+    "loadingData": "Loading data from mhdb…",
+    "dataVersion": "mhdb data",
+    "scoreNotice": "Ranking uses weighted skills (ADR 0006), not DPS.",
+    "tierIdeal": "Theoretical ideal",
+    "tierIdealSub": "No pins; may include Artian within the beam.",
+    "tierReachable": "Reasonably reachable",
+    "tierReachableSub": "Excludes Artian/Gogma (series null) and RNG charms. Rarity threshold: UNVERIFIED.",
+    "tierPinned": "What I have",
+    "tierPinnedSub": "Solved with fixed pins.",
+    "pinnedEmpty": "Pin a talisman or Gogma skills below to fill this card.",
+    "unverified": "UNVERIFIED",
+    "pinsTitle": "Pin what I have",
+    "pinsHint": "RNG talisman and Gogma Artian skills. Saved in this browser.",
+    "pinCharmSkill": "Talisman skill",
+    "pinCharmLevel": "Level",
+    "pinGogmaSet": "Gogma set skill",
+    "pinGogmaGroup": "Gogma group skill",
+    "none": "None",
+    "clearPins": "Clear pins",
+    "farmTitle": "What to farm first",
+    "farmHint": "Skill-score gain from releasing each pin (marginal improvement).",
+    "farmDelta": "Δ score"
   }
 }

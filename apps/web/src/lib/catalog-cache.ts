@@ -1,0 +1,59 @@
+const DB_NAME = "buildsmith";
+const STORE = "kv";
+const CATALOG_KEY = "mhdb-snapshot-v1";
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error("idb open failed"));
+  });
+}
+
+export async function readCachedSnapshot(): Promise<unknown | null> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readonly");
+    const req = tx.objectStore(STORE).get(CATALOG_KEY);
+    req.onsuccess = () => resolve(req.result ?? null);
+    req.onerror = () => reject(req.error ?? new Error("idb get failed"));
+  });
+}
+
+export async function writeCachedSnapshot(value: unknown): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(value, CATALOG_KEY);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error("idb put failed"));
+  });
+}
+
+const PINS_KEY = "buildsmith.pins.bow";
+
+export type StoredPins = {
+  charmSkills: Array<{ skillId: number; level: number }>;
+  gogmaSetSkillId: number | null;
+  gogmaGroupSkillId: number | null;
+};
+
+export function readStoredPins(): StoredPins | null {
+  try {
+    const raw = localStorage.getItem(PINS_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as StoredPins;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredPins(pins: StoredPins): void {
+  localStorage.setItem(PINS_KEY, JSON.stringify(pins));
+}

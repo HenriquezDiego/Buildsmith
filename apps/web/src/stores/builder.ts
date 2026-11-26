@@ -1,0 +1,186 @@
+import { defineStore } from "pinia";
+import { computed, ref } from "vue";
+import {
+  optimizeBuild,
+  type MarginalGain,
+  type OptimizeResult,
+  type RandomPins,
+  type ScoredBuild,
+} from "@buildsmith/engine";
+import {
+  elementFromMonster,
+  reachableCatalog,
+  targetsForElement,
+  type ElementKey,
+} from "../lib/objectives";
+import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
+import { useCatalogStore } from "./catalog";
+
+export type ObjectiveMode = "element" | "monster";
+
+export const useBuilderStore = defineStore("builder", () => {
+  const objectiveMode = ref<ObjectiveMode>("element");
+  const element = ref<ElementKey>("fire");
+  const monsterId = ref<number | null>(null);
+
+  const pinCharmSkillId = ref<number | null>(null);
+  const pinCharmLevel = ref(1);
+  const pinGogmaSetId = ref<number | null>(null);
+  const pinGogmaGroupId = ref<number | null>(null);
+
+  const ideal = ref<OptimizeResult | null>(null);
+  const reachable = ref<OptimizeResult | null>(null);
+  const pinned = ref<OptimizeResult | null>(null);
+  const running = ref(false);
+  const runError = ref<string | null>(null);
+
+  const hasPins = computed(
+    () =>
+      pinCharmSkillId.value !== null ||
+      (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null),
+  );
+
+  function loadPinsFromStorage(): void {
+    const stored = readStoredPins();
+    if (!stored) return;
+    const first = stored.charmSkills[0];
+    pinCharmSkillId.value = first?.skillId ?? null;
+    pinCharmLevel.value = first?.level ?? 1;
+    pinGogmaSetId.value = stored.gogmaSetSkillId;
+    pinGogmaGroupId.value = stored.gogmaGroupSkillId;
+  }
+
+  function persistPins(): void {
+    writeStoredPins({
+      charmSkills:
+        pinCharmSkillId.value !== null
+          ? [{ skillId: pinCharmSkillId.value, level: pinCharmLevel.value }]
+          : [],
+      gogmaSetSkillId: pinGogmaSetId.value,
+      gogmaGroupSkillId: pinGogmaGroupId.value,
+    });
+  }
+
+  function currentPins(): RandomPins | undefined {
+    const pins: RandomPins = {};
+    if (pinCharmSkillId.value !== null) {
+      pins.charm = {
+        skills: [
+          { skillId: pinCharmSkillId.value, level: pinCharmLevel.value },
+        ],
+        slots: [],
+      };
+    }
+    if (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null) {
+      pins.gogma = {
+        setSkillId: pinGogmaSetId.value,
+        groupSkillId: pinGogmaGroupId.value,
+      };
+    }
+    if (!pins.charm && !pins.gogma) return undefined;
+    return pins;
+  }
+
+  function resolveTargets() {
+    const catalogStore = useCatalogStore();
+    const cat = catalogStore.catalog;
+    const snap = catalogStore.snapshot;
+    if (!cat || !snap) return [];
+
+    if (objectiveMode.value === "monster" && monsterId.value !== null) {
+      const ele = elementFromMonster(snap, monsterId.value);
+      return targetsForElement(cat, ele);
+    }
+    return targetsForElement(cat, element.value);
+  }
+
+  async function runOptimize(): Promise<void> {
+    const catalogStore = useCatalogStore();
+    if (!catalogStore.catalog || !catalogStore.snapshot) return;
+
+    running.value = true;
+    runError.value = null;
+    try {
+      const targets = resolveTargets();
+      if (targets.length === 0) {
+        runError.value = "No skill targets resolved for this objective.";
+        return;
+      }
+
+      const baseReq = {
+        weaponKind: "bow" as const,
+        targets,
+        beamPerSlot: 5,
+        topN: 1,
+      };
+
+      ideal.value = optimizeBuild(catalogStore.catalog, {
+        ...baseReq,
+        mode: "ideal",
+      });
+
+      const reachCat = reachableCatalog(
+        catalogStore.catalog,
+        catalogStore.snapshot,
+      );
+      reachable.value = optimizeBuild(reachCat, {
+        ...baseReq,
+        mode: "ideal",
+      });
+
+      const pins = currentPins();
+      if (pins) {
+        pinned.value = optimizeBuild(catalogStore.catalog, {
+          ...baseReq,
+          mode: "pinned",
+          pins,
+        });
+      } else {
+        pinned.value = {
+          mode: "pinned",
+          objective: "weighted-skills",
+          builds: [],
+        };
+      }
+    } catch (e) {
+      runError.value = e instanceof Error ? e.message : String(e);
+    } finally {
+      running.value = false;
+    }
+  }
+
+  const farmFirst = computed((): MarginalGain[] => {
+    return pinned.value?.marginal ?? [];
+  });
+
+  const bestIdeal = computed((): ScoredBuild | undefined => ideal.value?.builds[0]);
+  const bestReachable = computed(
+    (): ScoredBuild | undefined => reachable.value?.builds[0],
+  );
+  const bestPinned = computed(
+    (): ScoredBuild | undefined => pinned.value?.builds[0],
+  );
+
+  return {
+    objectiveMode,
+    element,
+    monsterId,
+    pinCharmSkillId,
+    pinCharmLevel,
+    pinGogmaSetId,
+    pinGogmaGroupId,
+    ideal,
+    reachable,
+    pinned,
+    running,
+    runError,
+    hasPins,
+    farmFirst,
+    bestIdeal,
+    bestReachable,
+    bestPinned,
+    loadPinsFromStorage,
+    persistPins,
+    runOptimize,
+  };
+});
