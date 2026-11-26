@@ -16,6 +16,8 @@ export type GogmaPair = {
   groupSkillId: number;
 };
 
+export type GogmaPreferenceMap = Readonly<Record<string, number>>;
+
 /** Catalog set/group skills eligible for Gogma rolls (festival/event names filtered). */
 export function listGogmaSkillPool(
   catalog: EquipmentCatalog,
@@ -67,36 +69,58 @@ export function armorSlotsCoveringSkill(
   return n;
 }
 
+export function preferenceWeightFor(
+  skill: SkillDef,
+  preferences: GogmaPreferenceMap | undefined,
+): number {
+  if (!preferences) return 1;
+  return preferences[skill.name] ?? 1;
+}
+
 /**
- * Score a Gogma set/group candidate by activability with weapon counting as +1 piece.
- * Prefer skills that reach higher ranks when armor pieces fill remaining thresholds.
+ * Score a Gogma set/group candidate for ideal ranking.
+ * Meta preference (curated, NO VERIFICADO) dominates; activability is required
+ * so we do not pick rolls that armor cannot complete with weapon as +1 piece.
  */
 export function scoreGogmaSkillActivability(
   catalog: EquipmentCatalog,
   skill: SkillDef,
   targets: readonly SkillTarget[],
+  preferences?: GogmaPreferenceMap,
 ): number {
   const armorSlots = armorSlotsCoveringSkill(catalog, skill.id);
-  // Weapon + up to one piece per slot that offers the skill.
   const maxPieces = Math.min(armorSlots + 1, ARMOR_SLOTS.length + 1);
   const reachableLevel = resolveSetGroupLevel(skill, maxPieces);
   const t = targets.find((x) => x.skillId === skill.id);
   const targetBonus = t ? maxSkillLevel(skill) * t.weight : 0;
-  // Activability dominates so we pick rolls we can actually complete with armor.
-  return reachableLevel * 100 + armorSlots * 10 + targetBonus;
+  const meta = preferenceWeightFor(skill, preferences);
+
+  if (reachableLevel <= 0) {
+    // Keep tiny score so unlisted orphans sort last.
+    return meta * 0.01;
+  }
+
+  // Meta tier first (Gore/Gogmapocalypse ≫ random Fulgur-by-id), then activation depth.
+  return meta * 1000 + reachableLevel * 100 + armorSlots * 10 + targetBonus;
 }
 
-function pickBestByActivability(
+function pickBestByScore(
   skills: readonly SkillDef[],
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
+  preferences?: GogmaPreferenceMap,
 ): SkillDef | null {
   if (skills.length === 0) return null;
   let best = skills[0]!;
-  let bestScore = scoreGogmaSkillActivability(catalog, best, targets);
+  let bestScore = scoreGogmaSkillActivability(
+    catalog,
+    best,
+    targets,
+    preferences,
+  );
   for (let i = 1; i < skills.length; i++) {
     const s = skills[i]!;
-    const sc = scoreGogmaSkillActivability(catalog, s, targets);
+    const sc = scoreGogmaSkillActivability(catalog, s, targets, preferences);
     if (sc > bestScore || (sc === bestScore && s.id < best.id)) {
       best = s;
       bestScore = sc;
@@ -106,23 +130,23 @@ function pickBestByActivability(
 }
 
 /**
- * Best set+group pair for ideal mode: prefer rolls that armor pieces can complete
- * when the Gogma weapon counts as one piece toward each.
+ * Best set+group pair for ideal mode: meta preference × activability.
  */
 export function pickBestGogmaPair(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   excludeNameSubstrings: readonly string[] = [],
+  preferences?: GogmaPreferenceMap,
 ): GogmaPair | null {
   const { sets, groups } = listGogmaSkillPool(catalog, excludeNameSubstrings);
-  const bestSet = pickBestByActivability(sets, catalog, targets);
-  const bestGroup = pickBestByActivability(groups, catalog, targets);
+  const bestSet = pickBestByScore(sets, catalog, targets, preferences);
+  const bestGroup = pickBestByScore(groups, catalog, targets, preferences);
   if (!bestSet || !bestGroup) return null;
   return { setSkillId: bestSet.id, groupSkillId: bestGroup.id };
 }
 
 /**
- * Top Gogma pairs to try in the ideal beam (set × group by activability).
+ * Top Gogma pairs to try in the ideal beam (set × group by meta+activability).
  */
 export function pickTopGogmaPairs(
   catalog: EquipmentCatalog,
@@ -130,12 +154,13 @@ export function pickTopGogmaPairs(
   excludeNameSubstrings: readonly string[] = [],
   topSets = 3,
   topGroups = 2,
+  preferences?: GogmaPreferenceMap,
 ): GogmaPair[] {
   const { sets, groups } = listGogmaSkillPool(catalog, excludeNameSubstrings);
   const rankedSets = [...sets]
     .map((s) => ({
       s,
-      score: scoreGogmaSkillActivability(catalog, s, targets),
+      score: scoreGogmaSkillActivability(catalog, s, targets, preferences),
     }))
     .sort((a, b) => b.score - a.score || a.s.id - b.s.id)
     .slice(0, topSets)
@@ -143,7 +168,7 @@ export function pickTopGogmaPairs(
   const rankedGroups = [...groups]
     .map((s) => ({
       s,
-      score: scoreGogmaSkillActivability(catalog, s, targets),
+      score: scoreGogmaSkillActivability(catalog, s, targets, preferences),
     }))
     .sort((a, b) => b.score - a.score || a.s.id - b.s.id)
     .slice(0, topGroups)
@@ -163,16 +188,42 @@ export function estimateGogmaPairScore(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   excludeNameSubstrings: readonly string[] = [],
+  preferences?: GogmaPreferenceMap,
 ): number {
-  const pair = pickBestGogmaPair(catalog, targets, excludeNameSubstrings);
+  const pair = pickBestGogmaPair(
+    catalog,
+    targets,
+    excludeNameSubstrings,
+    preferences,
+  );
   if (!pair) return 0;
   const set = catalog.skills.get(pair.setSkillId);
   const group = catalog.skills.get(pair.groupSkillId);
   let s = 0;
-  if (set) s += scoreGogmaSkillActivability(catalog, set, targets);
-  if (group) s += scoreGogmaSkillActivability(catalog, group, targets);
-  // Soft bias so final-form Artian (3-3-3) enters the weapon beam.
+  if (set) s += scoreGogmaSkillActivability(catalog, set, targets, preferences);
+  if (group) {
+    s += scoreGogmaSkillActivability(catalog, group, targets, preferences);
+  }
   return s * 0.01 + 0.5;
+}
+
+/** Soft objective bonus once a Gogma set/group is actually activated on a build. */
+export function gogmaActivationScoreBonus(
+  catalog: EquipmentCatalog,
+  gogma: GogmaPair,
+  skills: readonly { skillId: number; level: number }[],
+  preferences?: GogmaPreferenceMap,
+): number {
+  let bonus = 0;
+  for (const key of ["setSkillId", "groupSkillId"] as const) {
+    const id = gogma[key];
+    const def = catalog.skills.get(id);
+    const level = skills.find((s) => s.skillId === id)?.level ?? 0;
+    if (!def || level <= 0) continue;
+    const meta = preferenceWeightFor(def, preferences);
+    bonus += level * (meta * 0.15);
+  }
+  return bonus;
 }
 
 /** Extra armor-piece score when the piece advances a chosen Gogma set/group. */

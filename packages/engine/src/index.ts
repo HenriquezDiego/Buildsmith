@@ -72,8 +72,14 @@ export {
   estimateGogmaPairScore,
   scoreGogmaSkillActivability,
   gogmaArmorPieceBonus,
+  gogmaActivationScoreBonus,
   armorSlotsCoveringSkill,
+  preferenceWeightFor,
 } from "./rng/gogma-pool.js";
-export type { GogmaSkillPool, GogmaPair } from "./rng/gogma-pool.js";
+export type {
+  GogmaSkillPool,
+  GogmaPair,
+  GogmaPreferenceMap,
+} from "./rng/gogma-pool.js";
 export { applyTranscendence } from "./rng/transcendence.js";
 export type { TranscendenceEntry } from "./rng/transcendence.js";

@@ -43,6 +43,8 @@ export type GogmaPoolConfig = {
   setPoolSize: number;
   groupPoolSize: number;
   excludeNameSubstrings?: readonly string[];
+  /** skillName → meta preference weight (NO VERIFICADO curated profile). */
+  skillPreferences?: Readonly<Record<string, number>>;
   attribution: RngAttribution;
 };
 

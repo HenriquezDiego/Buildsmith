@@ -3,6 +3,7 @@ import { makeTestCatalog } from "../__fixtures__/catalog.js";
 import {
   listGogmaSkillPool,
   pickBestGogmaPair,
+  pickTopGogmaPairs,
   scoreGogmaSkillActivability,
 } from "./gogma-pool.js";
 
@@ -20,7 +21,6 @@ describe("gogma pool", () => {
   });
 
   it("prefers set/group rolls that armor can complete with +1 weapon piece", () => {
-    // Skill 100 appears on many armor slots; 101 appears on none.
     const set100 = catalog.skills.get(100)!;
     const set101 = catalog.skills.get(101)!;
     expect(
@@ -30,5 +30,34 @@ describe("gogma pool", () => {
     const pair = pickBestGogmaPair(catalog, [], ["festival"]);
     expect(pair?.setSkillId).toBe(100);
     expect(pair?.groupSkillId).toBe(200);
+  });
+
+  it("ranks curated meta preferences above equal activability", () => {
+    const prefs = {
+      "Target Set Bonus": 12,
+      "Test Set Bonus": 1,
+      "Target Group": 12,
+      "Test Group": 1,
+    };
+    // 101/201 have no armor → unreachable; with prefs still low.
+    // 100/200 are activable; bump 100 via renaming prefs to exact fixture names.
+    const prefsActivatable = {
+      "Test Set Bonus": 12,
+      "Target Set Bonus": 8,
+      "Test Group": 12,
+      "Target Group": 5,
+    };
+    const pair = pickBestGogmaPair(
+      catalog,
+      [],
+      ["festival"],
+      prefsActivatable,
+    );
+    expect(pair).toEqual({ setSkillId: 100, groupSkillId: 200 });
+
+    const top = pickTopGogmaPairs(catalog, [], ["festival"], 2, 2, prefs);
+    expect(top.length).toBeGreaterThan(0);
+    // Unreachable high-meta (101) should not outrank activable 100 without armor.
+    expect(top[0]?.setSkillId).toBe(100);
   });
 });

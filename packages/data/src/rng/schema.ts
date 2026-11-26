@@ -15,6 +15,13 @@ export const CharmRngProfileSchema = z.object({
   notes: z.string().optional(),
 });
 
+export const GogmaSkillPreferenceSchema = z.object({
+  /** Exact mhdb skill name. */
+  skillName: z.string(),
+  /** Higher = preferred for ideal Gogma rolls (meta opinion, not game files). */
+  weight: z.number().positive(),
+});
+
 export const GogmaRngProfileSchema = z.object({
   id: z.literal("gogma-skills-v1"),
   attribution: UnverifiedSourceSchema,
@@ -23,6 +30,11 @@ export const GogmaRngProfileSchema = z.object({
   groupPoolSize: z.number().int().positive(),
   /** If true, exclude skills whose name matches these substrings (festival, etc.). */
   excludeNameSubstrings: z.array(z.string()).default([]),
+  /**
+   * Curated set/group preference for ideal rolls (NO VERIFICADO).
+   * Used so activability tie-breaks do not pick arbitrary low-id skills.
+   */
+  skillPreferences: z.array(GogmaSkillPreferenceSchema).default([]),
   resetSkillCostNote: z.string().optional(),
   notes: z.string().optional(),
 });

@@ -29,23 +29,53 @@ export const CHARM_RNG_PROFILE: CharmRngProfile = CharmRngProfileSchema.parse({
 /**
  * Gogma Artian set+group roll pool sizes from community consensus.
  * Exact skill lists resolved at runtime from catalog set/group skills.
+ * skillPreferences: Game8 Gogmazios weapons guide tiers (NO VERIFICADO).
  */
 export const GOGMA_RNG_PROFILE: GogmaRngProfile = GogmaRngProfileSchema.parse({
   id: "gogma-skills-v1",
   attribution: {
     tag: "NO_VERIFICADO",
-    source:
-      "https://www.monsterhunterwiki.org/wiki/Gogma_Artian_Weapons_(MHWilds)",
+    source: "https://game8.co/games/Monster-Hunter-Wilds/archives/571311",
     consultedAt: "2026-11-26",
     notes:
-      "Pool sizes 21 set / 15 group from community (e.g. r/MonsterHunterMeta); wiki describes independent rolls. Cross-check Steam discussion odds.",
+      "Pool sizes 21/15 from community; preference weights from Game8 Best Set/Group tables. Not mhdb game-file data.",
   },
   setPoolSize: 21,
   groupPoolSize: 15,
   excludeNameSubstrings: ["festival", "seasonal", "event"],
+  skillPreferences: [
+    // S-tier community staples called out by user + Game8 ★★★
+    { skillName: "Gore Magala's Tyranny", weight: 12 },
+    { skillName: "Gogmapocalypse", weight: 12 },
+    { skillName: "Lord's Soul", weight: 12 },
+    // Game8 ★★★ sets
+    { skillName: "Leviathan's Fury", weight: 8 },
+    { skillName: "Seregios's Tenacity", weight: 8 },
+    { skillName: "Jin Dahaad's Revolt", weight: 8 },
+    { skillName: "Fulgur Anjanath's Will", weight: 8 },
+    { skillName: "Ebony Odogaron's Power", weight: 8 },
+    { skillName: "Omega Resonance", weight: 8 },
+    { skillName: "Soul of the Dark Knight", weight: 8 },
+    // Game8 ★★ sets
+    { skillName: "Rey Dau's Voltage", weight: 4 },
+    { skillName: "Nu Udra's Mutiny", weight: 4 },
+    { skillName: "Guardian Arkveld's Vitality", weight: 4 },
+    { skillName: "Arkveld's Hunger", weight: 4 },
+    { skillName: "Zoh Shia's Pulse", weight: 4 },
+    { skillName: "Xu Wu's Vigor", weight: 4 },
+    // Game8 ★ sets
+    { skillName: "Uth Duna's Cover", weight: 2 },
+    { skillName: "Doshaguma's Might", weight: 2 },
+    { skillName: "Mizutsune's Prowess", weight: 2 },
+    // Game8 groups ★★ / ★
+    { skillName: "Lord's Fury", weight: 5 },
+    { skillName: "Fortifying Pelt", weight: 2 },
+    { skillName: "Guardian's Pulse", weight: 2 },
+  ],
   resetSkillCostNote:
     "Skill reset uses Gogma materials (Tarred Devices / related) — exact costs NO VERIFICADO in this profile.",
-  notes: "Exact combo odds ≈ 1/(setPool×groupPool) assuming uniform independent rolls.",
+  notes:
+    "Exact combo odds ≈ 1/(setPool×groupPool) assuming uniform independent rolls. Preference weights are meta opinion for ideal-mode ranking.",
 });
 
 /** No verified transcendence table in mhdb — placeholder profile. */

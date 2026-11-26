@@ -8,6 +8,7 @@ import { ARMOR_SLOTS } from "../domain/types.js";
 import { estimateBuildDifficulty } from "../rng/difficulty.js";
 import {
   estimateGogmaPairScore,
+  gogmaActivationScoreBonus,
   gogmaArmorPieceBonus,
   pickTopGogmaPairs,
   type GogmaPair,
@@ -164,9 +165,10 @@ function candidateWeapons(
   if (request.weaponId !== undefined) return [request.weaponId];
   const exclude =
     request.gogmaRng?.excludeNameSubstrings ?? ([] as readonly string[]);
+  const prefs = request.gogmaRng?.skillPreferences;
   const gogmaBoost =
     request.mode === "ideal"
-      ? estimateGogmaPairScore(catalog, request.targets, exclude)
+      ? estimateGogmaPairScore(catalog, request.targets, exclude, prefs)
       : 0;
 
   return [...catalog.weapons.values()]
@@ -218,8 +220,9 @@ function gogmaCandidatesForWeapon(
     catalog,
     request.targets,
     request.gogmaRng?.excludeNameSubstrings ?? [],
+    3,
     2,
-    2,
+    request.gogmaRng?.skillPreferences,
   );
   return pairs.length > 0 ? pairs : [undefined];
 }
@@ -313,13 +316,14 @@ export function optimizeBuild(
           );
           const row = evaluate(build, workingCatalog, request.targets);
           if (row) {
-            // Soft bonus: prefer builds that actually activate Gogma set/group.
+            // Soft bonus: prefer activating high-meta Gogma set/group rolls.
             if (gogma) {
-              const setRow = row.skills.find((s) => s.skillId === gogma.setSkillId);
-              const groupRow = row.skills.find(
-                (s) => s.skillId === gogma.groupSkillId,
+              row.score += gogmaActivationScoreBonus(
+                workingCatalog,
+                gogma,
+                row.skills,
+                request.gogmaRng?.skillPreferences,
               );
-              row.score += (setRow?.level ?? 0) * 0.25 + (groupRow?.level ?? 0) * 0.25;
             }
 
             const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =

@@ -18,6 +18,10 @@ describe("RNG profiles", () => {
     const p =
       1 / (GOGMA_RNG_PROFILE.setPoolSize * GOGMA_RNG_PROFILE.groupPoolSize);
     expect(p).toBeCloseTo(1 / 315, 10);
+    const names = GOGMA_RNG_PROFILE.skillPreferences.map((s) => s.skillName);
+    expect(names).toContain("Gore Magala's Tyranny");
+    expect(names).toContain("Gogmapocalypse");
+    expect(names).toContain("Lord's Soul");
   });
 
   it("transcendence is unavailable without entries", () => {
