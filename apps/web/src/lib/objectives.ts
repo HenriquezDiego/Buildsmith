@@ -1,5 +1,9 @@
-import type { GameSnapshot } from "@buildsmith/data";
-import type { EquipmentCatalog } from "@buildsmith/engine";
+import type { GameSnapshot, MetaProfile } from "@buildsmith/data";
+import {
+  getPlugin,
+  type EquipmentCatalog,
+  type WeaponKind,
+} from "@buildsmith/engine";
 
 export type ElementKey =
   | "fire"
@@ -30,6 +34,7 @@ export function findSkillIdByName(
 export function targetsForElement(
   catalog: EquipmentCatalog,
   element: ElementKey,
+  weaponKind: WeaponKind = "bow",
 ): Array<{ skillId: number; weight: number }> {
   const attack = findSkillIdByName(catalog, "Attack Boost");
   const crit = findSkillIdByName(catalog, "Critical Eye");
@@ -41,6 +46,26 @@ export function targetsForElement(
   }
   if (attack !== undefined) targets.push({ skillId: attack, weight: 2 });
   if (crit !== undefined) targets.push({ skillId: crit, weight: 1 });
+
+  const plugin = getPlugin(weaponKind);
+  for (const name of plugin?.preferredSkillNames ?? []) {
+    const id = findSkillIdByName(catalog, name);
+    if (id !== undefined && !targets.some((t) => t.skillId === id)) {
+      targets.push({ skillId: id, weight: 1 });
+    }
+  }
+  return targets;
+}
+
+export function targetsFromMetaProfile(
+  catalog: EquipmentCatalog,
+  profile: MetaProfile,
+): Array<{ skillId: number; weight: number }> {
+  const targets: Array<{ skillId: number; weight: number }> = [];
+  for (const t of profile.targets) {
+    const id = findSkillIdByName(catalog, t.skillName);
+    if (id !== undefined) targets.push({ skillId: id, weight: t.weight });
+  }
   return targets;
 }
 
@@ -66,6 +91,31 @@ export function elementFromMonster(
   return best;
 }
 
+export type PartWeight = { partKind: string; weight: number };
+
+/** Default part weights from pierce (or plugin damageType) hitzones, normalized. */
+export function defaultPartWeights(
+  snapshot: GameSnapshot,
+  monsterId: number,
+  damageType: "slash" | "blunt" | "pierce" = "pierce",
+): PartWeight[] {
+  const monster = snapshot.monsters.find((m) => m.id === monsterId);
+  if (!monster) return [];
+  const rows = monster.parts.map((p) => ({
+    partKind: p.kind,
+    weight: Math.max(0, p.multipliers[damageType] ?? 0),
+  }));
+  const sum = rows.reduce((n, r) => n + r.weight, 0);
+  if (sum <= 0) {
+    const even = 1 / Math.max(rows.length, 1);
+    return rows.map((r) => ({ partKind: r.partKind, weight: even }));
+  }
+  return rows.map((r) => ({
+    partKind: r.partKind,
+    weight: Number((r.weight / sum).toFixed(4)),
+  }));
+}
+
 /**
  * "Alcanzable razonable": exclude Artian/Gogma (series null in mhdb) and RNG charms.
  * Rarity threshold itself is NOT applied — marked NO VERIFICADO in UI (ADR 0002).
@@ -75,9 +125,7 @@ export function reachableCatalog(
   snapshot: GameSnapshot,
 ): EquipmentCatalog {
   const excludedWeaponIds = new Set(
-    snapshot.weapons
-      .filter((w) => w.series == null)
-      .map((w) => w.id),
+    snapshot.weapons.filter((w) => w.series == null).map((w) => w.id),
   );
 
   return {

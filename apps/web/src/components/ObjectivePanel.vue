@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
+import type { WeaponKind } from "@buildsmith/engine";
 import { useBuilderStore, type ObjectiveMode } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import type { ElementKey } from "../lib/objectives";
@@ -24,10 +25,37 @@ const elements: Array<{ id: ElementKey; label: string }> = [
 
 function setMode(mode: ObjectiveMode): void {
   builder.objectiveMode = mode;
-  if (mode === "monster" && builder.monsterId === null && monsters.value[0]) {
-    builder.monsterId = monsters.value[0].id;
+  if (mode === "monster") {
+    if (builder.monsterId === null && monsters.value[0]) {
+      builder.monsterId = monsters.value[0].id;
+    }
+    builder.syncPartWeights();
+  }
+  if (mode === "meta" && !builder.metaProfileId && builder.metaProfiles[0]) {
+    builder.metaProfileId = builder.metaProfiles[0].id;
   }
 }
+
+function setWeapon(kind: WeaponKind): void {
+  builder.weaponKind = kind;
+  if (builder.objectiveMode === "meta") {
+    builder.metaProfileId = builder.metaProfiles[0]?.id ?? null;
+  }
+  if (builder.objectiveMode === "monster") builder.syncPartWeights();
+}
+
+watch(
+  () => builder.metaProfiles,
+  (profiles) => {
+    if (
+      builder.objectiveMode === "meta" &&
+      profiles.length > 0 &&
+      !profiles.some((p) => p.id === builder.metaProfileId)
+    ) {
+      builder.metaProfileId = profiles[0]?.id ?? null;
+    }
+  },
+);
 </script>
 
 <template>
@@ -41,9 +69,42 @@ function setMode(mode: ObjectiveMode): void {
     >
       {{ $t("bow.objectiveTitle") }}
     </h2>
-    <p class="text-sm text-bone-300">
-      {{ $t("bow.weaponFixed") }}
-    </p>
+
+    <div>
+      <p class="mb-2 text-sm text-bone-300">
+        {{ $t("bow.weapon") }}
+      </p>
+      <div
+        class="flex flex-wrap gap-2"
+        role="group"
+        :aria-label="$t('bow.weapon')"
+      >
+        <button
+          v-for="plugin in builder.plugins"
+          :key="plugin.kind"
+          type="button"
+          class="border px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+          :class="
+            builder.weaponKind === plugin.kind
+              ? 'border-ember-500 bg-ember-600/20 text-bone-100'
+              : 'border-ink-700 text-bone-300'
+          "
+          @click="setWeapon(plugin.kind)"
+        >
+          {{ plugin.label }}
+          <span
+            v-if="plugin.kind === 'heavy-bowgun'"
+            class="ml-1 text-[10px] uppercase text-ember-500"
+          >{{ $t("bow.provisional") }}</span>
+        </button>
+      </div>
+      <p
+        v-if="builder.activePlugin"
+        class="mt-2 text-xs text-bone-300"
+      >
+        {{ builder.activePlugin.notes }}
+      </p>
+    </div>
 
     <div
       class="flex flex-wrap gap-2"
@@ -74,6 +135,18 @@ function setMode(mode: ObjectiveMode): void {
       >
         {{ $t("bow.modeMonster") }}
       </button>
+      <button
+        type="button"
+        class="border px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+        :class="
+          builder.objectiveMode === 'meta'
+            ? 'border-ember-500 bg-ember-600/20 text-bone-100'
+            : 'border-ink-700 text-bone-300'
+        "
+        @click="setMode('meta')"
+      >
+        {{ $t("bow.modeMeta") }}
+      </button>
     </div>
 
     <div
@@ -96,12 +169,16 @@ function setMode(mode: ObjectiveMode): void {
       </label>
     </div>
 
-    <div v-else>
+    <div
+      v-else-if="builder.objectiveMode === 'monster'"
+      class="space-y-3"
+    >
       <label class="block text-sm text-bone-300">
         {{ $t("bow.monster") }}
         <select
           v-model.number="builder.monsterId"
           class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+          @change="builder.syncPartWeights()"
         >
           <option
             v-for="m in monsters"
@@ -112,8 +189,56 @@ function setMode(mode: ObjectiveMode): void {
           </option>
         </select>
       </label>
-      <p class="mt-2 text-xs text-bone-300">
+      <p class="text-xs text-bone-300">
         {{ $t("bow.monsterHint") }}
+      </p>
+      <div
+        v-if="builder.partWeights.length"
+        class="max-h-40 space-y-1 overflow-y-auto border border-ink-700 p-2 text-xs"
+      >
+        <p class="text-bone-300">
+          {{ $t("bow.partWeights") }}
+          ({{ builder.activePlugin?.damageType ?? "pierce" }})
+        </p>
+        <div
+          v-for="pw in builder.partWeights"
+          :key="pw.partKind"
+          class="flex items-center justify-between gap-2 text-bone-100"
+        >
+          <span class="truncate">{{ pw.partKind }}</span>
+          <input
+            v-model.number="pw.weight"
+            type="number"
+            min="0"
+            max="1"
+            step="0.05"
+            class="w-20 border border-ink-700 bg-ink-950 px-1 py-0.5"
+          >
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-else
+      class="space-y-2"
+    >
+      <label class="block text-sm text-bone-300">
+        {{ $t("bow.metaProfile") }}
+        <select
+          v-model="builder.metaProfileId"
+          class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
+        >
+          <option
+            v-for="p in builder.metaProfiles"
+            :key="p.id"
+            :value="p.id"
+          >
+            {{ p.name }}
+          </option>
+        </select>
+      </label>
+      <p class="text-xs text-ember-500">
+        {{ $t("bow.metaUnverified") }}
       </p>
     </div>
 

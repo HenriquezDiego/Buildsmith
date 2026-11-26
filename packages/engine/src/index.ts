@@ -43,3 +43,13 @@ export type {
   ScoredBuild,
   MarginalGain,
 } from "./optimize/types.js";
+
+export type { WeaponPlugin, WeaponRegistry, PhysicalDamageType } from "./plugins/types.js";
+export {
+  defaultWeaponRegistry,
+  getPlugin,
+  enabledPlugins,
+} from "./plugins/registry.js";
+export { bowPlugin } from "./plugins/bow.js";
+export { lightBowgunPlugin } from "./plugins/light-bowgun.js";
+export { heavyBowgunPlugin } from "./plugins/heavy-bowgun.js";

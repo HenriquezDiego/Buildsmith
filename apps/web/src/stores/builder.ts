@@ -1,27 +1,37 @@
 import { defineStore } from "pinia";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { metaProfilesForWeapon, type MetaProfile } from "@buildsmith/data";
 import {
+  enabledPlugins,
+  getPlugin,
   optimizeBuild,
   type MarginalGain,
   type OptimizeResult,
   type RandomPins,
   type ScoredBuild,
+  type WeaponKind,
 } from "@buildsmith/engine";
 import {
+  defaultPartWeights,
   elementFromMonster,
   reachableCatalog,
   targetsForElement,
+  targetsFromMetaProfile,
   type ElementKey,
+  type PartWeight,
 } from "../lib/objectives";
 import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
 import { useCatalogStore } from "./catalog";
 
-export type ObjectiveMode = "element" | "monster";
+export type ObjectiveMode = "element" | "monster" | "meta";
 
 export const useBuilderStore = defineStore("builder", () => {
+  const weaponKind = ref<WeaponKind>("bow");
   const objectiveMode = ref<ObjectiveMode>("element");
   const element = ref<ElementKey>("fire");
   const monsterId = ref<number | null>(null);
+  const metaProfileId = ref<string | null>(null);
+  const partWeights = ref<PartWeight[]>([]);
 
   const pinCharmSkillId = ref<number | null>(null);
   const pinCharmLevel = ref(1);
@@ -34,11 +44,35 @@ export const useBuilderStore = defineStore("builder", () => {
   const running = ref(false);
   const runError = ref<string | null>(null);
 
+  const plugins = computed(() => enabledPlugins());
+  const activePlugin = computed(() => getPlugin(weaponKind.value));
+  const metaProfiles = computed(() =>
+    metaProfilesForWeapon(weaponKind.value as MetaProfile["weaponKind"]),
+  );
+
   const hasPins = computed(
     () =>
       pinCharmSkillId.value !== null ||
       (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null),
   );
+
+  function syncPartWeights(): void {
+    const catalogStore = useCatalogStore();
+    if (!catalogStore.snapshot || monsterId.value === null) {
+      partWeights.value = [];
+      return;
+    }
+    const dtype = activePlugin.value?.damageType ?? "pierce";
+    partWeights.value = defaultPartWeights(
+      catalogStore.snapshot,
+      monsterId.value,
+      dtype,
+    );
+  }
+
+  watch([monsterId, weaponKind], () => {
+    if (objectiveMode.value === "monster") syncPartWeights();
+  });
 
   function loadPinsFromStorage(): void {
     const stored = readStoredPins();
@@ -87,11 +121,18 @@ export const useBuilderStore = defineStore("builder", () => {
     const snap = catalogStore.snapshot;
     if (!cat || !snap) return [];
 
+    if (objectiveMode.value === "meta" && metaProfileId.value) {
+      const profile = metaProfiles.value.find(
+        (p) => p.id === metaProfileId.value,
+      );
+      if (profile) return targetsFromMetaProfile(cat, profile);
+    }
+
     if (objectiveMode.value === "monster" && monsterId.value !== null) {
       const ele = elementFromMonster(snap, monsterId.value);
-      return targetsForElement(cat, ele);
+      return targetsForElement(cat, ele, weaponKind.value);
     }
-    return targetsForElement(cat, element.value);
+    return targetsForElement(cat, element.value, weaponKind.value);
   }
 
   async function runOptimize(): Promise<void> {
@@ -108,7 +149,7 @@ export const useBuilderStore = defineStore("builder", () => {
       }
 
       const baseReq = {
-        weaponKind: "bow" as const,
+        weaponKind: weaponKind.value,
         targets,
         beamPerSlot: 5,
         topN: 1,
@@ -153,7 +194,9 @@ export const useBuilderStore = defineStore("builder", () => {
     return pinned.value?.marginal ?? [];
   });
 
-  const bestIdeal = computed((): ScoredBuild | undefined => ideal.value?.builds[0]);
+  const bestIdeal = computed(
+    (): ScoredBuild | undefined => ideal.value?.builds[0],
+  );
   const bestReachable = computed(
     (): ScoredBuild | undefined => reachable.value?.builds[0],
   );
@@ -162,9 +205,12 @@ export const useBuilderStore = defineStore("builder", () => {
   );
 
   return {
+    weaponKind,
     objectiveMode,
     element,
     monsterId,
+    metaProfileId,
+    partWeights,
     pinCharmSkillId,
     pinCharmLevel,
     pinGogmaSetId,
@@ -174,11 +220,15 @@ export const useBuilderStore = defineStore("builder", () => {
     pinned,
     running,
     runError,
+    plugins,
+    activePlugin,
+    metaProfiles,
     hasPins,
     farmFirst,
     bestIdeal,
     bestReachable,
     bestPinned,
+    syncPartWeights,
     loadPinsFromStorage,
     persistPins,
     runOptimize,

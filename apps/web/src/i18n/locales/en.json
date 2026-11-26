@@ -1,17 +1,23 @@
 {
   "home": {
-    "headline": "Buildsmith — Bow",
+    "headline": "Buildsmith",
     "damageDeferred": "Expected-damage scoring is disabled until verified motion values exist.",
     "rngNotice": "Community RNG rarity profiles are shown as UNVERIFIED (NO VERIFICADO)."
   },
   "bow": {
-    "objectiveTitle": "Objective",
-    "weaponFixed": "v1 weapon: Bow.",
+    "objectiveTitle": "Weapon & objective",
+    "weapon": "Weapon",
+    "provisional": "provisional",
+    "weaponFixed": "Plugins: Bow, LBG, and HBG (provisional third).",
     "objectiveMode": "Objective mode",
     "modeElement": "By element",
     "modeMonster": "By monster",
+    "modeMeta": "Meta profile",
     "monster": "Monster",
-    "monsterHint": "Picks the highest mhdb elemental weakness stars. Per-part weights UI is pending; dominant element is used today.",
+    "monsterHint": "Element from mhdb weakness stars. Editable part weights (plugin pierce hitzone by default).",
+    "partWeights": "Part weights",
+    "metaProfile": "Profile",
+    "metaUnverified": "Meta profiles: UNVERIFIED (local starters, no cited guide yet).",
     "optimize": "Recalculate builds",
     "running": "Calculating…",
     "loadingData": "Loading data from mhdb…",

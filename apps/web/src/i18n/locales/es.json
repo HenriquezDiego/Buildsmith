@@ -1,17 +1,23 @@
 {
   "home": {
-    "headline": "Buildsmith — Bow",
+    "headline": "Buildsmith",
     "damageDeferred": "El cálculo de daño esperado está desactivado hasta tener motion values verificados.",
     "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO."
   },
   "bow": {
-    "objectiveTitle": "Objetivo",
-    "weaponFixed": "Arma fija en v1: Bow.",
+    "objectiveTitle": "Arma y objetivo",
+    "weapon": "Arma",
+    "provisional": "provisional",
+    "weaponFixed": "Plugins: Bow, LBG y HBG (tercera provisional).",
     "objectiveMode": "Modo de objetivo",
     "modeElement": "Por elemento",
     "modeMonster": "Por monstruo",
+    "modeMeta": "Perfil meta",
     "monster": "Monstruo",
-    "monsterHint": "Se elige el elemento con mayor debilidad declarada en mhdb (estrellas). Pesos por parte: pendiente de UI; hoy se usa el elemento dominante.",
+    "monsterHint": "Elemento por debilidad mhdb. Pesos de parte editables (hitzone pierce por defecto del plugin).",
+    "partWeights": "Pesos por parte",
+    "metaProfile": "Perfil",
+    "metaUnverified": "Perfiles meta: NO VERIFICADO (curados locales, sin guía citada aún).",
     "optimize": "Recalcular builds",
     "running": "Calculando…",
     "loadingData": "Cargando datos desde mhdb…",

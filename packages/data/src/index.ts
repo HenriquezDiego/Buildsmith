@@ -22,3 +22,6 @@ export { DecorationSchema } from "./schemas/decoration.js";
 export { CharmSchema } from "./schemas/charm.js";
 export { MonsterSchema } from "./schemas/monster.js";
 export { toEngineCatalog } from "./map/to-engine-catalog.js";
+export { META_PROFILES, metaProfilesForWeapon } from "./meta/profiles.js";
+export { MetaProfileSchema } from "./meta/schema.js";
+export type { MetaProfile } from "./meta/schema.js";
