@@ -4,6 +4,7 @@ import type { WeaponKind } from "@buildsmith/engine";
 import { useBuilderStore, type ObjectiveMode } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import type { ElementKey } from "../lib/objectives";
+import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
 
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
@@ -87,7 +88,7 @@ watch(
           v-for="plugin in builder.plugins"
           :key="plugin.kind"
           type="button"
-          class="border px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+          class="inline-flex items-center gap-2 border px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
           :class="
             builder.weaponKind === plugin.kind
               ? 'border-ember-500 bg-ember-600/20 text-bone-100'
@@ -95,11 +96,17 @@ watch(
           "
           @click="setWeapon(plugin.kind)"
         >
-          {{ plugin.label }}
-          <span
-            v-if="plugin.kind === 'heavy-bowgun'"
-            class="ml-1 text-[10px] uppercase text-ember-500"
-          >{{ $t("bow.provisional") }}</span>
+          <GameIcon
+            :name="weaponIconName(plugin.kind)"
+            :size="22"
+          />
+          <span>
+            {{ plugin.label }}
+            <span
+              v-if="plugin.kind === 'heavy-bowgun'"
+              class="ml-1 text-[10px] uppercase text-ember-500"
+            >{{ $t("bow.provisional") }}</span>
+          </span>
         </button>
       </div>
       <p

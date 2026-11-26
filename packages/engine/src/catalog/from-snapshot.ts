@@ -4,9 +4,32 @@ import type {
   DecorationDef,
   EquipmentCatalog,
   SkillDef,
+  SkillIconKind,
   WeaponDef,
 } from "./types.js";
 import type { ArmorSlot, SkillKind, WeaponKind } from "../domain/types.js";
+
+const SKILL_ICON_KINDS = new Set<string>([
+  "affinity",
+  "attack",
+  "defense",
+  "element",
+  "gathering",
+  "group",
+  "handicraft",
+  "health",
+  "item",
+  "offense",
+  "ranged",
+  "set",
+  "stamina",
+  "utility",
+]);
+
+function asSkillIconKind(kind: string | undefined): SkillIconKind | undefined {
+  if (!kind || !SKILL_ICON_KINDS.has(kind)) return undefined;
+  return kind as SkillIconKind;
+}
 
 /** Duck-typed mhdb snapshot fields the mapper needs (avoids hard dep on Zod). */
 export type MhdbSnapshotLike = {
@@ -14,6 +37,7 @@ export type MhdbSnapshotLike = {
     id: number;
     name: string;
     kind: string;
+    icon?: { kind?: string } | null;
     ranks: ReadonlyArray<{
       level: number;
       setPiecesRequired?: number | null | undefined;
@@ -78,6 +102,7 @@ function asArmorSlot(kind: string): ArmorSlot {
 export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalog {
   const skills = new Map<number, SkillDef>();
   for (const s of snapshot.skills) {
+    const iconKind = asSkillIconKind(s.icon?.kind);
     skills.set(s.id, {
       id: s.id,
       name: s.name,
@@ -86,6 +111,7 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
         level: r.level,
         setPiecesRequired: r.setPiecesRequired ?? null,
       })),
+      ...(iconKind ? { iconKind } : {}),
     });
   }
 

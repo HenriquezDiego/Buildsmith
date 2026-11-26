@@ -106,3 +106,85 @@
   vertical-align: middle;
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
 }
+
+.game-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: rgba(10, 12, 14, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(212, 181, 106, 0.22);
+  color: #e8e4d9;
+}
+
+.game-icon svg {
+  width: 72%;
+  height: 72%;
+}
+
+.game-icon.tone-gear {
+  color: #d4b56a;
+}
+
+.game-icon.tone-attack,
+.game-icon.tone-offense {
+  color: #e8a04a;
+  box-shadow: inset 0 0 0 1px rgba(232, 160, 74, 0.35);
+}
+
+.game-icon.tone-affinity {
+  color: #c49ae8;
+  box-shadow: inset 0 0 0 1px rgba(196, 154, 232, 0.4);
+}
+
+.game-icon.tone-defense {
+  color: #8eb0d4;
+}
+
+.game-icon.tone-element {
+  color: #6ec8a8;
+}
+
+.game-icon.tone-stamina {
+  color: #e8d49a;
+}
+
+.game-icon.tone-health {
+  color: #e88a8a;
+}
+
+.game-icon.tone-set {
+  color: #d4b56a;
+}
+
+.game-icon.tone-fire {
+  color: #d45a3a;
+}
+
+.game-icon.tone-water {
+  color: #4a8fd4;
+}
+
+.game-icon.tone-thunder {
+  color: #d4c34a;
+}
+
+.game-icon.tone-ice {
+  color: #7ec8e8;
+}
+
+.game-icon.tone-dragon {
+  color: #9b6ad4;
+}
+
+.equip-icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgba(154, 123, 60, 0.45);
+  background:
+    linear-gradient(160deg, rgba(42, 49, 64, 0.9), rgba(18, 21, 26, 0.95));
+}

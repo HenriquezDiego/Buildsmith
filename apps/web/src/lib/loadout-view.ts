@@ -10,6 +10,7 @@ import {
   predictTranscendenceSlots,
   type EquipmentCatalog,
   type ScoredBuild,
+  type SkillIconKind,
 } from "@buildsmith/engine";
 
 export type JewelView = {
@@ -25,6 +26,7 @@ export type PieceSkillView = {
   name: string;
   level: number;
   kind: string;
+  iconKind?: SkillIconKind;
 };
 
 export type SlotView = {
@@ -51,6 +53,7 @@ export type SkillBarView = {
   level: number;
   max: number;
   kind: string;
+  iconKind?: SkillIconKind;
   setPiecesRequired: number | null;
 };
 
@@ -112,6 +115,7 @@ function innateSkillsFor(
       name: def?.name ?? `#${g.skillId}`,
       level: g.level,
       kind: def?.kind ?? "unknown",
+      ...(def?.iconKind ? { iconKind: def.iconKind } : {}),
     };
   });
 }
@@ -255,6 +259,7 @@ export function buildSkillBars(
       level: row.level,
       max,
       kind: row.kind,
+      ...(def?.iconKind ? { iconKind: def.iconKind } : {}),
       setPiecesRequired: activeRank?.setPiecesRequired ?? null,
     };
     if (row.kind === "set" || row.kind === "group") setGroup.push(view);

@@ -11,6 +11,10 @@ import {
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import DecorationSlots from "./DecorationSlots.vue";
+import GameIcon, {
+  skillIconName,
+  slotIconName,
+} from "./icons/GameIcon.vue";
 import SkillLevelBar from "./SkillLevelBar.vue";
 
 const props = defineProps<{
@@ -119,13 +123,15 @@ const gogmaOdds = computed(() => {
           <li
             v-for="row in rows"
             :key="row.key"
-            class="loadout-equip-row grid grid-cols-[2rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 py-3"
+            class="loadout-equip-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 py-3"
           >
-            <span
-              class="slot-glyph mt-0.5 flex h-8 w-8 items-center justify-center border border-ink-600/80 bg-ink-950/80"
-              aria-hidden="true"
-              :data-slot="row.key"
-            />
+            <span class="equip-icon-tile mt-0.5">
+              <GameIcon
+                :name="slotIconName(row.key)"
+                :size="28"
+                :label="$t(row.labelKey)"
+              />
+            </span>
             <div class="min-w-0 space-y-2">
               <div>
                 <p class="text-[10px] uppercase tracking-[0.16em] text-bone-300">
@@ -184,15 +190,21 @@ const gogmaOdds = computed(() => {
                   <li
                     v-for="sk in row.innateSkills"
                     :key="`${row.key}-innate-${sk.skillId}`"
-                    class="piece-skill-row text-[12px] leading-tight text-bone-100"
+                    class="piece-skill-row flex items-center gap-1.5 text-[12px] leading-tight text-bone-100"
                   >
-                    <span
-                      v-if="sk.kind === 'set' || sk.kind === 'group'"
-                      class="mr-1 inline-block rounded-sm bg-gold-600/20 px-1 py-px text-[9px] uppercase tracking-wide text-gold-400"
-                    >{{ sk.kind }}</span>
-                    <span>{{ sk.name }}</span>
-                    <span class="ml-1.5 tabular-nums font-medium text-ember-400">
-                      Lv {{ sk.level }}
+                    <GameIcon
+                      :name="skillIconName(sk.iconKind, sk.kind)"
+                      :size="16"
+                    />
+                    <span class="min-w-0 truncate">
+                      <span
+                        v-if="sk.kind === 'set' || sk.kind === 'group'"
+                        class="mr-1 inline-block rounded-sm bg-gold-600/20 px-1 py-px text-[9px] uppercase tracking-wide text-gold-400"
+                      >{{ sk.kind }}</span>
+                      {{ sk.name }}
+                      <span class="ml-1 tabular-nums font-medium text-ember-400">
+                        Lv {{ sk.level }}
+                      </span>
                     </span>
                   </li>
                 </ul>
@@ -244,8 +256,12 @@ const gogmaOdds = computed(() => {
           <li
             v-for="s in skills.regular"
             :key="s.skillId"
-            class="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-b border-ink-700/50 py-1.5 last:border-0"
+            class="grid grid-cols-[1.25rem_1fr_auto_auto] items-center gap-2 border-b border-ink-700/50 py-1.5 last:border-0"
           >
+            <GameIcon
+              :name="skillIconName(s.iconKind, s.kind)"
+              :size="18"
+            />
             <span class="truncate text-sm text-bone-50">{{ s.name }}</span>
             <SkillLevelBar
               :level="s.level"
@@ -266,7 +282,13 @@ const gogmaOdds = computed(() => {
               class="border border-gold-600/20 bg-ink-950/40 px-2 py-1.5"
             >
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm text-bone-50">{{ s.name }}</span>
+                <span class="flex min-w-0 items-center gap-1.5">
+                  <GameIcon
+                    :name="skillIconName(s.iconKind, s.kind)"
+                    :size="18"
+                  />
+                  <span class="truncate text-sm text-bone-50">{{ s.name }}</span>
+                </span>
                 <span class="text-xs text-gold-400">Lv {{ s.level }}</span>
               </div>
               <p
@@ -297,37 +319,38 @@ const gogmaOdds = computed(() => {
             <p class="text-[10px] uppercase tracking-[0.16em] text-gold-500">
               {{ $t("loadout.attack") }}
             </p>
-            <div class="flex justify-between">
-              <span class="text-bone-300">{{ $t("loadout.attackStat") }}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-1.5 text-bone-300">
+                <GameIcon
+                  name="stat-attack"
+                  :size="16"
+                />
+                {{ $t("loadout.attackStat") }}
+              </span>
               <span class="tabular-nums text-bone-50">{{ status.attackDisplay ?? "—" }}</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-bone-300">{{ $t("loadout.affinity") }}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-1.5 text-bone-300">
+                <GameIcon
+                  name="stat-affinity"
+                  :size="16"
+                />
+                {{ $t("loadout.affinity") }}
+              </span>
               <span class="tabular-nums text-bone-50">
                 {{ status.affinity === null ? "—" : `${status.affinity}%` }}
               </span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-bone-300">{{ $t("loadout.element") }}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-1.5 text-bone-300">
+                <GameIcon
+                  name="skill-element"
+                  :size="16"
+                />
+                {{ $t("loadout.element") }}
+              </span>
               <span class="tabular-nums text-bone-50">
                 <template v-if="status.elementLabel">
-                  <span
-                    class="resist-icon"
-                    :style="{
-                      background:
-                        status.elementLabel === 'fire'
-                          ? '#d45a3a'
-                          : status.elementLabel === 'water'
-                            ? '#4a8fd4'
-                            : status.elementLabel === 'thunder'
-                              ? '#d4c34a'
-                              : status.elementLabel === 'ice'
-                                ? '#7ec8e8'
-                                : status.elementLabel === 'dragon'
-                                  ? '#9b6ad4'
-                                  : '#d4b56a',
-                    }"
-                  />
                   {{ status.elementLabel }}
                   {{ status.elementDisplay ?? "" }}
                 </template>
@@ -343,37 +366,58 @@ const gogmaOdds = computed(() => {
             <p class="text-[10px] uppercase tracking-[0.16em] text-gold-500">
               {{ $t("loadout.defense") }}
             </p>
-            <div class="flex justify-between">
-              <span class="text-bone-300">{{ $t("loadout.defenseStat") }}</span>
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-1.5 text-bone-300">
+                <GameIcon
+                  name="stat-defense"
+                  :size="16"
+                />
+                {{ $t("loadout.defenseStat") }}
+              </span>
               <span class="tabular-nums text-bone-50">{{ status.defense ?? "—" }}</span>
             </div>
             <ul
               v-if="status.resists"
               class="mt-2 grid grid-cols-5 gap-1 text-center text-[10px]"
             >
-              <li>
-                <span class="resist-icon bg-resist-fire" />
-                <span class="block text-resist-fire">Fire</span>
+              <li class="flex flex-col items-center gap-0.5">
+                <GameIcon
+                  name="resist-fire"
+                  :size="16"
+                />
+                <span class="text-resist-fire">Fire</span>
                 <span class="tabular-nums text-bone-50">{{ status.resists.fire }}</span>
               </li>
-              <li>
-                <span class="resist-icon bg-resist-water" />
-                <span class="block text-resist-water">Water</span>
+              <li class="flex flex-col items-center gap-0.5">
+                <GameIcon
+                  name="resist-water"
+                  :size="16"
+                />
+                <span class="text-resist-water">Water</span>
                 <span class="tabular-nums text-bone-50">{{ status.resists.water }}</span>
               </li>
-              <li>
-                <span class="resist-icon bg-resist-thunder" />
-                <span class="block text-resist-thunder">Thun.</span>
+              <li class="flex flex-col items-center gap-0.5">
+                <GameIcon
+                  name="resist-thunder"
+                  :size="16"
+                />
+                <span class="text-resist-thunder">Thun.</span>
                 <span class="tabular-nums text-bone-50">{{ status.resists.thunder }}</span>
               </li>
-              <li>
-                <span class="resist-icon bg-resist-ice" />
-                <span class="block text-resist-ice">Ice</span>
+              <li class="flex flex-col items-center gap-0.5">
+                <GameIcon
+                  name="resist-ice"
+                  :size="16"
+                />
+                <span class="text-resist-ice">Ice</span>
                 <span class="tabular-nums text-bone-50">{{ status.resists.ice }}</span>
               </li>
-              <li>
-                <span class="resist-icon bg-resist-dragon" />
-                <span class="block text-resist-dragon">Drag.</span>
+              <li class="flex flex-col items-center gap-0.5">
+                <GameIcon
+                  name="resist-dragon"
+                  :size="16"
+                />
+                <span class="text-resist-dragon">Drag.</span>
                 <span class="tabular-nums text-bone-50">{{ status.resists.dragon }}</span>
               </li>
             </ul>

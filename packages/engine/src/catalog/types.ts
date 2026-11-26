@@ -12,11 +12,30 @@ export type SkillRankDef = {
   setPiecesRequired?: number | null;
 };
 
+/** mhdb SkillIcon.kind — used to pick UI skill glyphs (no Capcom assets). */
+export type SkillIconKind =
+  | "affinity"
+  | "attack"
+  | "defense"
+  | "element"
+  | "gathering"
+  | "group"
+  | "handicraft"
+  | "health"
+  | "item"
+  | "offense"
+  | "ranged"
+  | "set"
+  | "stamina"
+  | "utility";
+
 export type SkillDef = {
   id: number;
   name: string;
   kind: SkillKind;
   ranks: readonly SkillRankDef[];
+  /** Present when mapped from mhdb; UI falls back by skill kind. */
+  iconKind?: SkillIconKind;
 };
 
 export type WeaponDef = {

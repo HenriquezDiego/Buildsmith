@@ -15,6 +15,7 @@ export { DAMAGE_SCORE_ENABLED } from "./domain/flags.js";
 export type {
   EquipmentCatalog,
   SkillDef,
+  SkillIconKind,
   WeaponDef,
   ArmorDef,
   DecorationDef,
