@@ -2,6 +2,7 @@ import { createApp } from "vue";
 import { createPinia } from "pinia";
 import "virtual:uno.css";
 import "@unocss/reset/tailwind.css";
+import "./styles/loadout.css";
 import App from "./App.vue";
 import { i18n } from "./i18n";
 import { router } from "./router";

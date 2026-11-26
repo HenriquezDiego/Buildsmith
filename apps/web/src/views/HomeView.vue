@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { DAMAGE_SCORE_ENABLED } from "@buildsmith/engine";
-import BuildCard from "../components/BuildCard.vue";
 import FarmFirstList from "../components/FarmFirstList.vue";
+import HunterLoadoutPanel from "../components/HunterLoadoutPanel.vue";
 import ObjectivePanel from "../components/ObjectivePanel.vue";
 import PinsPanel from "../components/PinsPanel.vue";
 import { useBuilderStore } from "../stores/builder";
@@ -13,6 +13,36 @@ const { t, locale } = useI18n();
 const catalog = useCatalogStore();
 const builder = useBuilderStore();
 
+type TierId = "ideal" | "reachable" | "pinned";
+const activeTier = ref<TierId>("ideal");
+
+const tiers = computed(() => [
+  {
+    id: "ideal" as const,
+    title: t("bow.tierIdeal"),
+    subtitle: t("bow.tierIdealSub"),
+    build: builder.bestIdeal,
+  },
+  {
+    id: "reachable" as const,
+    title: t("bow.tierReachable"),
+    subtitle: t("bow.tierReachableSub"),
+    build: builder.bestReachable,
+    badge: t("bow.unverified"),
+  },
+  {
+    id: "pinned" as const,
+    title: t("bow.tierPinned"),
+    subtitle: t("bow.tierPinnedSub"),
+    build: builder.bestPinned,
+    emptyHint: t("bow.pinnedEmpty"),
+  },
+]);
+
+const currentTier = computed(
+  () => tiers.value.find((x) => x.id === activeTier.value) ?? tiers.value[0],
+);
+
 onMounted(async () => {
   builder.loadPinsFromStorage();
   try {
@@ -20,10 +50,9 @@ onMounted(async () => {
     if (!builder.monsterId && catalog.snapshot?.monsters[0]) {
       builder.monsterId = catalog.snapshot.monsters[0].id;
     }
-    // First build without filling forms
     await builder.runOptimize();
   } catch {
-    // error surfaced via catalog.error
+    // catalog.error / builder.runError
   }
 });
 
@@ -33,15 +62,15 @@ function toggleLocale(): void {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="space-y-2">
-        <h1 class="font-display text-3xl text-bone-100 md:text-4xl">
+      <div class="space-y-1">
+        <h1 class="font-display text-2xl tracking-wide text-bone-50 md:text-3xl">
           {{ t("home.headline") }}
         </h1>
         <p
           v-if="catalog.mhdbVersion"
-          class="text-xs text-bone-300"
+          class="text-[11px] text-bone-300"
         >
           {{ t("bow.dataVersion") }}:
           {{ catalog.mhdbVersion }}
@@ -50,47 +79,44 @@ function toggleLocale(): void {
       </div>
       <button
         type="button"
-        class="border border-ink-700 px-3 py-1 text-sm text-bone-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+        class="border border-gold-600/40 px-3 py-1 text-xs tracking-widest text-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
         @click="toggleLocale"
       >
         {{ locale === "es" ? "EN" : "ES" }}
       </button>
     </div>
 
-    <p
-      v-if="!DAMAGE_SCORE_ENABLED"
-      class="rounded border border-ember-600/40 bg-ink-900/80 px-3 py-2 text-sm text-bone-300"
-      role="status"
-    >
-      {{ t("home.damageDeferred") }}
-    </p>
-    <p
-      class="text-sm text-bone-300"
-      role="note"
-    >
-      {{ t("home.rngNotice") }}
-    </p>
-    <p class="text-sm text-bone-300">
-      {{ t("bow.scoreNotice") }}
-    </p>
+    <div class="space-y-2 text-sm text-bone-300">
+      <p
+        v-if="!DAMAGE_SCORE_ENABLED"
+        class="border border-ember-500/35 bg-ink-900/70 px-3 py-2"
+        role="status"
+      >
+        {{ t("home.damageDeferred") }}
+      </p>
+      <p role="note">
+        {{ t("home.rngNotice") }}
+      </p>
+      <p>{{ t("bow.scoreNotice") }}</p>
+    </div>
 
     <p
       v-if="catalog.loading"
-      class="text-bone-100"
+      class="text-bone-50"
       role="status"
     >
       {{ t("bow.loadingData") }}
     </p>
     <p
       v-if="catalog.error"
-      class="text-ember-500"
+      class="text-ember-400"
       role="alert"
     >
       {{ catalog.error }}
     </p>
     <p
       v-if="builder.runError"
-      class="text-ember-500"
+      class="text-ember-400"
       role="alert"
     >
       {{ builder.runError }}
@@ -98,25 +124,39 @@ function toggleLocale(): void {
 
     <ObjectivePanel />
 
-    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <BuildCard
-        :title="t('bow.tierIdeal')"
-        :subtitle="t('bow.tierIdealSub')"
-        :build="builder.bestIdeal"
-      />
-      <BuildCard
-        :title="t('bow.tierReachable')"
-        :subtitle="t('bow.tierReachableSub')"
-        :build="builder.bestReachable"
-        :badge="t('bow.unverified')"
-      />
-      <BuildCard
-        :title="t('bow.tierPinned')"
-        :subtitle="t('bow.tierPinnedSub')"
-        :build="builder.bestPinned"
-        :empty-hint="t('bow.pinnedEmpty')"
-      />
+    <div
+      class="flex flex-wrap gap-2"
+      role="tablist"
+      :aria-label="t('loadout.tiers')"
+    >
+      <button
+        v-for="tier in tiers"
+        :key="tier.id"
+        type="button"
+        role="tab"
+        class="border px-3 py-2 text-sm tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+        :class="
+          activeTier === tier.id
+            ? 'border-gold-400 bg-gold-500/15 text-gold-400'
+            : 'border-ink-600 text-bone-300'
+        "
+        :aria-selected="activeTier === tier.id"
+        @click="activeTier = tier.id"
+      >
+        {{ tier.title }}
+      </button>
     </div>
+
+    <HunterLoadoutPanel
+      v-if="currentTier"
+      :title="currentTier.title"
+      :subtitle="currentTier.subtitle"
+      :build="currentTier.build"
+      v-bind="{
+        ...(currentTier.badge ? { badge: currentTier.badge } : {}),
+        ...(currentTier.emptyHint ? { emptyHint: currentTier.emptyHint } : {}),
+      }"
+    />
 
     <FarmFirstList />
     <PinsPanel />

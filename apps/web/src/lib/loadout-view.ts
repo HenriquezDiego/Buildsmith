@@ -1,0 +1,177 @@
+import type { GameSnapshot } from "@buildsmith/data";
+import {
+  ARMOR_SLOTS,
+  maxSkillLevel,
+  type EquipmentCatalog,
+  type ScoredBuild,
+} from "@buildsmith/engine";
+
+export type SlotView = {
+  key: string;
+  labelKey: string;
+  name: string;
+  slots: number[];
+  filled: number[];
+};
+
+export type SkillBarView = {
+  skillId: number;
+  name: string;
+  level: number;
+  max: number;
+  kind: string;
+  setPiecesRequired: number | null;
+};
+
+export type StatusView = {
+  attackDisplay: number | null;
+  attackRaw: number | null;
+  affinity: number | null;
+  elementLabel: string | null;
+  elementDisplay: number | null;
+  defense: number | null;
+  resists: {
+    fire: number;
+    water: number;
+    thunder: number;
+    ice: number;
+    dragon: number;
+  } | null;
+  skillScore: number;
+};
+
+function decoIdsFor(
+  build: ScoredBuild["build"],
+  key: "weapon" | (typeof ARMOR_SLOTS)[number],
+): number[] {
+  if (key === "weapon") return [...build.weaponDecorationIds];
+  return [...(build.armorDecorationIds[key] ?? [])];
+}
+
+export function buildEquipmentRows(
+  scored: ScoredBuild,
+  catalog: EquipmentCatalog,
+): SlotView[] {
+  const b = scored.build;
+  const weapon = catalog.weapons.get(b.weaponId);
+  const rows: SlotView[] = [
+    {
+      key: "weapon",
+      labelKey: "loadout.primary",
+      name: weapon?.name ?? `#${b.weaponId}`,
+      slots: [...(weapon?.slots ?? [])],
+      filled: decoIdsFor(b, "weapon"),
+    },
+  ];
+
+  for (const slot of ARMOR_SLOTS) {
+    const id = b.armor[slot];
+    const piece = id !== undefined ? catalog.armor.get(id) : undefined;
+    rows.push({
+      key: slot,
+      labelKey: `loadout.${slot}`,
+      name: piece?.name ?? "—",
+      slots: [...(piece?.slots ?? [])],
+      filled: id !== undefined ? decoIdsFor(b, slot) : [],
+    });
+  }
+
+  const charmName = (() => {
+    if (b.pins?.charm) return "RNG Charm (pinned)";
+    if (b.charmId !== undefined) {
+      return catalog.charms.get(b.charmId)?.name ?? `#${b.charmId}`;
+    }
+    return "—";
+  })();
+
+  rows.push({
+    key: "charm",
+    labelKey: "loadout.talisman",
+    name: charmName,
+    slots: b.pins?.charm ? [...b.pins.charm.slots] : [],
+    filled: [],
+  });
+
+  return rows;
+}
+
+export function buildSkillBars(
+  scored: ScoredBuild,
+  catalog: EquipmentCatalog,
+): { regular: SkillBarView[]; setGroup: SkillBarView[] } {
+  const regular: SkillBarView[] = [];
+  const setGroup: SkillBarView[] = [];
+
+  for (const row of scored.skills) {
+    if (row.level <= 0) continue;
+    const def = catalog.skills.get(row.skillId);
+    const max = def ? maxSkillLevel(def) : row.level;
+    const activeRank = def?.ranks.find((r) => r.level === row.level);
+    const view: SkillBarView = {
+      skillId: row.skillId,
+      name: def?.name ?? `#${row.skillId}`,
+      level: row.level,
+      max,
+      kind: row.kind,
+      setPiecesRequired: activeRank?.setPiecesRequired ?? null,
+    };
+    if (row.kind === "set" || row.kind === "group") setGroup.push(view);
+    else regular.push(view);
+  }
+
+  return { regular, setGroup };
+}
+
+export function buildStatusView(
+  scored: ScoredBuild,
+  catalog: EquipmentCatalog,
+  snapshot: GameSnapshot | null,
+): StatusView {
+  const weaponSnap = snapshot?.weapons.find(
+    (w) => w.id === scored.build.weaponId,
+  );
+  const special = weaponSnap?.specials?.[0] as
+    | {
+        kind?: string;
+        element?: string;
+        status?: string;
+        damage?: { display?: number; raw?: number };
+      }
+    | undefined;
+
+  let defense: number | null = 0;
+  const resists = { fire: 0, water: 0, thunder: 0, ice: 0, dragon: 0 };
+  let hasArmor = false;
+
+  for (const slot of ARMOR_SLOTS) {
+    const id = scored.build.armor[slot];
+    if (id === undefined) continue;
+    const piece = snapshot?.armor.find((a) => a.id === id);
+    if (!piece) continue;
+    hasArmor = true;
+    defense += piece.defense?.max ?? piece.defense?.base ?? 0;
+    resists.fire += piece.resistances.fire;
+    resists.water += piece.resistances.water;
+    resists.thunder += piece.resistances.thunder;
+    resists.ice += piece.resistances.ice;
+    resists.dragon += piece.resistances.dragon;
+  }
+
+  let elementLabel: string | null = null;
+  if (special?.kind === "element" && special.element) {
+    elementLabel = special.element;
+  } else if (special?.kind === "status" && special.status) {
+    elementLabel = special.status;
+  }
+
+  return {
+    attackDisplay: weaponSnap?.damage.display ?? null,
+    attackRaw: weaponSnap?.damage.raw ?? null,
+    affinity: weaponSnap?.affinity ?? null,
+    elementLabel,
+    elementDisplay: special?.damage?.display ?? null,
+    defense: hasArmor ? defense : null,
+    resists: hasArmor ? resists : null,
+    skillScore: scored.score,
+  };
+}
