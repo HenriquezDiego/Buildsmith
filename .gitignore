@@ -1,0 +1,33 @@
+# Local product rules — never commit
+rules.md
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Builds
+dist/
+coverage/
+*.tsbuildinfo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs / caches
+*.log
+.turbo/
+.eslintcache
+.vite/
+.cache/
+
+# Test / tooling
+playwright-report/
+test-results/

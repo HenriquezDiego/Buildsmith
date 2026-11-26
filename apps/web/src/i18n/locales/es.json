@@ -1,0 +1,7 @@
+{
+  "home": {
+    "headline": "Generador de builds para Monster Hunter Wilds",
+    "damageDeferred": "El cálculo de daño esperado está desactivado hasta tener motion values verificados.",
+    "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO."
+  }
+}

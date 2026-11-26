@@ -1,0 +1,7 @@
+{
+  "home": {
+    "headline": "Monster Hunter Wilds build generator",
+    "damageDeferred": "Expected-damage scoring is disabled until verified motion values exist.",
+    "rngNotice": "Community RNG rarity profiles are shown as UNVERIFIED (NO VERIFICADO)."
+  }
+}
