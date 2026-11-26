@@ -24,8 +24,12 @@ describe("RNG profiles", () => {
     expect(names).toContain("Lord's Soul");
   });
 
-  it("transcendence is unavailable without entries", () => {
-    expect(TRANSCENDENCE_PROFILE.available).toBe(false);
-    expect(TRANSCENDENCE_PROFILE.entries).toEqual([]);
+  it("transcendence slot rule is available (community, unverified)", () => {
+    expect(TRANSCENDENCE_PROFILE.available).toBe(true);
+    expect(TRANSCENDENCE_PROFILE.slotUpgradeRule).toEqual({
+      rarity5Positions: 3,
+      rarity6Positions: 2,
+      maxSlotLevel: 3,
+    });
   });
 });

@@ -5,7 +5,10 @@ import type {
   CharmTierConfig,
   GogmaPoolConfig,
 } from "../rng/difficulty.js";
-import type { TranscendenceEntry } from "../rng/transcendence.js";
+import type {
+  TranscendenceEntry,
+  TranscendenceSlotRule,
+} from "../rng/transcendence.js";
 
 export type SkillTarget = {
   skillId: number;
@@ -25,9 +28,11 @@ export type OptimizeRequest = {
   beamPerSlot?: number;
   /** How many builds to return. Default 5. */
   topN?: number;
-  /** ADR 0008 — no slot changes unless curated entries provided. */
+  /** ADR 0008 — apply curated entries and/or community slot rule. */
   assumeTranscendence?: boolean;
   transcendenceEntries?: readonly TranscendenceEntry[];
+  /** Community R5/R6 slot upgrade rule (NO VERIFICADO). */
+  transcendenceSlotRule?: TranscendenceSlotRule;
   gogmaRng?: GogmaPoolConfig;
   charmRng?: CharmTierConfig;
 };

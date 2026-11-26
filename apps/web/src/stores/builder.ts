@@ -50,8 +50,8 @@ export const useBuilderStore = defineStore("builder", () => {
   const pinned = ref<OptimizeResult | null>(null);
   const running = ref(false);
   const runError = ref<string | null>(null);
-  /** ADR 0008 — does not invent slots while transcendence profile is empty. */
-  const assumeTranscendence = ref(false);
+  /** Ideal assumes deterministic transcendence (rules.md); community slot rule. */
+  const assumeTranscendence = ref(true);
 
   const plugins = computed(() => enabledPlugins());
   const activePlugin = computed(() => getPlugin(weaponKind.value));
@@ -179,6 +179,9 @@ export const useBuilderStore = defineStore("builder", () => {
           if (e.defenseBonus !== undefined) row.defenseBonus = e.defenseBonus;
           return row;
         }),
+        ...(TRANSCENDENCE_PROFILE.slotUpgradeRule
+          ? { transcendenceSlotRule: TRANSCENDENCE_PROFILE.slotUpgradeRule }
+          : {}),
         gogmaRng: {
           setPoolSize: GOGMA_RNG_PROFILE.setPoolSize,
           groupPoolSize: GOGMA_RNG_PROFILE.groupPoolSize,

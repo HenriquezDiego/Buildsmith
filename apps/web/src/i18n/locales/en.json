@@ -70,8 +70,8 @@
     "farmHint": "Skill-score gain from releasing each pin (marginal improvement).",
     "farmDelta": "Δ score",
     "assumeTranscendence": "Assume armor transcendence",
-    "assumeTranscendenceHint": "Unverified",
-    "transcendenceUnverified": "Unverified",
+    "assumeTranscendenceHint": "R5/R6: +1 slot levels (cap 3). R7/R8 unchanged. Unverified.",
+    "transcendenceUnverified": "R5/R6 transcendence applied (unverified)",
     "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED."
   }
 }

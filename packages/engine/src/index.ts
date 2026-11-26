@@ -81,5 +81,12 @@ export type {
   GogmaPair,
   GogmaPreferenceMap,
 } from "./rng/gogma-pool.js";
-export { applyTranscendence } from "./rng/transcendence.js";
-export type { TranscendenceEntry } from "./rng/transcendence.js";
+export {
+  applyTranscendence,
+  predictTranscendenceSlots,
+  DEFAULT_TRANSCENDENCE_SLOT_RULE,
+} from "./rng/transcendence.js";
+export type {
+  TranscendenceEntry,
+  TranscendenceSlotRule,
+} from "./rng/transcendence.js";

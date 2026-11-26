@@ -7,6 +7,7 @@ import {
   buildSkillBars,
   buildStatusView,
 } from "../lib/loadout-view";
+import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import DecorationSlots from "./DecorationSlots.vue";
 import SkillLevelBar from "./SkillLevelBar.vue";
@@ -20,10 +21,13 @@ const props = defineProps<{
 }>();
 
 const catalog = useCatalogStore();
+const builder = useBuilderStore();
 
 const rows = computed(() => {
   if (!props.build || !catalog.catalog) return [];
-  return buildEquipmentRows(props.build, catalog.catalog);
+  return buildEquipmentRows(props.build, catalog.catalog, {
+    assumeTranscendence: builder.assumeTranscendence,
+  });
 });
 
 const skills = computed(() => {

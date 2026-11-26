@@ -1,7 +1,11 @@
-import type { GameSnapshot } from "@buildsmith/data";
+import {
+  TRANSCENDENCE_PROFILE,
+  type GameSnapshot,
+} from "@buildsmith/data";
 import {
   ARMOR_SLOTS,
   maxSkillLevel,
+  predictTranscendenceSlots,
   type EquipmentCatalog,
   type ScoredBuild,
 } from "@buildsmith/engine";
@@ -58,9 +62,13 @@ function decoIdsFor(
 export function buildEquipmentRows(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
+  options?: { assumeTranscendence?: boolean },
 ): SlotView[] {
   const b = scored.build;
   const weapon = catalog.weapons.get(b.weaponId);
+  const rule = TRANSCENDENCE_PROFILE.slotUpgradeRule;
+  const assume = options?.assumeTranscendence === true && rule !== undefined;
+
   const rows: SlotView[] = [
     {
       key: "weapon",
@@ -74,11 +82,16 @@ export function buildEquipmentRows(
   for (const slot of ARMOR_SLOTS) {
     const id = b.armor[slot];
     const piece = id !== undefined ? catalog.armor.get(id) : undefined;
+    const baseSlots = [...(piece?.slots ?? [])];
+    const slots =
+      assume && piece
+        ? predictTranscendenceSlots(baseSlots, piece.rarity, rule)
+        : baseSlots;
     rows.push({
       key: slot,
       labelKey: `loadout.${slot}`,
       name: piece?.name ?? "—",
-      slots: [...(piece?.slots ?? [])],
+      slots,
       filled: id !== undefined ? decoIdsFor(b, slot) : [],
     });
   }

@@ -78,17 +78,25 @@ export const GOGMA_RNG_PROFILE: GogmaRngProfile = GogmaRngProfileSchema.parse({
     "Exact combo odds ≈ 1/(setPool×groupPool) assuming uniform independent rolls. Preference weights are meta opinion for ideal-mode ranking.",
 });
 
-/** No verified transcendence table in mhdb — placeholder profile. */
+/**
+ * Transcendence slot rule from community guides — NOT from mhdb.
+ * R5: +1 on 3 positions; R6: +1 on 2; cap 3; R7/R8 unchanged.
+ */
 export const TRANSCENDENCE_PROFILE: TranscendenceProfile =
   TranscendenceProfileSchema.parse({
     id: "transcendence-v1",
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "https://monsterhunterwiki.org/wiki/Template:MHWildsArmorSet/doc",
+      source: "https://game8.co/games/Monster-Hunter-Wilds/archives/571459",
       consultedAt: "2026-11-26",
       notes:
-        "Wiki documents transcend defense/slots fields; mhdb API has no transcendence payload. entries stay empty until curated.",
+        "mhdb has no transcendence payload. Slot rule from Game8 Armor Transcending Guide (+ Fextralife consensus). Defense caps not applied in v1 skill optimizer.",
     },
     entries: [],
-    available: false,
+    slotUpgradeRule: {
+      rarity5Positions: 3,
+      rarity6Positions: 2,
+      maxSlotLevel: 3,
+    },
+    available: true,
   });

@@ -135,9 +135,9 @@ export function estimateBuildDifficulty(
       assumed: assume,
       applied,
       reason: applied
-        ? "Curated transcendence rows applied."
+        ? "Transcendence slots applied (entries and/or community R5/R6 rule)."
         : assume
-          ? "Transcendence assumed but no curated rows — slots unchanged (ADR 0008)."
+          ? "Transcendence assumed but no slot changes matched."
           : "Transcendence not assumed.",
     },
   };

@@ -39,10 +39,18 @@ export const GogmaRngProfileSchema = z.object({
   notes: z.string().optional(),
 });
 
+export const TranscendenceSlotRuleSchema = z.object({
+  /** How many left-aligned slot positions rarity 5 upgrades by +1. */
+  rarity5Positions: z.number().int().positive(),
+  /** How many left-aligned slot positions rarity 6 upgrades by +1. */
+  rarity6Positions: z.number().int().positive(),
+  maxSlotLevel: z.number().int().positive(),
+});
+
 export const TranscendenceProfileSchema = z.object({
   id: z.literal("transcendence-v1"),
   attribution: UnverifiedSourceSchema,
-  /** Empty until curated rows exist — engine must not invent slots. */
+  /** Optional per-piece overrides; empty when using the slot rule only. */
   entries: z.array(
     z.object({
       armorId: z.number().int().optional(),
@@ -51,6 +59,11 @@ export const TranscendenceProfileSchema = z.object({
       defenseBonus: z.number().optional(),
     }),
   ),
+  /**
+   * Community slot formula (NO VERIFICADO). When present + assumeTranscendence,
+   * engine upgrades R5/R6 slots even without per-piece entries.
+   */
+  slotUpgradeRule: TranscendenceSlotRuleSchema.optional(),
   available: z.boolean(),
 });
 

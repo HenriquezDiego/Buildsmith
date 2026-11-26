@@ -70,8 +70,8 @@
     "farmHint": "Ganancia de score de skills al liberar cada pin (mejora marginal).",
     "farmDelta": "Δ score",
     "assumeTranscendence": "Asumir trascendencia de armadura",
-    "assumeTranscendenceHint": "No verificada",
-    "transcendenceUnverified": "No verificada",
+    "assumeTranscendenceHint": "R5/R6: +1 ranura (tope 3). R7/R8 sin cambio. No verificada.",
+    "transcendenceUnverified": "Trascendencia R5/R6 aplicada (no verificada)",
     "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO."
   }
 }

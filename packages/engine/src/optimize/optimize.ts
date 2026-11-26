@@ -13,7 +13,10 @@ import {
   pickTopGogmaPairs,
   type GogmaPair,
 } from "../rng/gogma-pool.js";
-import { applyTranscendence } from "../rng/transcendence.js";
+import {
+  applyTranscendence,
+  type TranscendenceSlotRule,
+} from "../rng/transcendence.js";
 import { aggregateSkills } from "../skills/aggregate.js";
 import { validateBuild } from "../validation/build.js";
 import { greedyFillDecorations } from "./decorations.js";
@@ -110,8 +113,8 @@ function evaluate(
 }
 
 /**
- * Rank armor per slot by target skills + slots, biased toward pieces that
- * complete a Gogma set/group when the weapon already counts as +1 piece.
+ * Rank armor per slot by innate skills + estimated deco value from gem slots,
+ * biased toward pieces that complete a Gogma set/group (+1 weapon piece).
  */
 function topArmorBySlot(
   catalog: EquipmentCatalog,
@@ -119,17 +122,32 @@ function topArmorBySlot(
   beam: number,
   gogma?: GogmaPair,
 ): Record<ArmorSlot, number[]> {
+  const scoreDeco = decoScoreFn(catalog, targets);
   const out = {} as Record<ArmorSlot, number[]>;
   for (const slot of ARMOR_SLOTS) {
     out[slot] = [...catalog.armor.values()]
       .filter((a) => a.kind === slot)
-      .map((a) => ({
-        id: a.id,
-        score:
+      .map((a) => {
+        let score =
           pieceTargetScore(a.skills, targets, catalog) +
-          a.slots.reduce((n, s) => n + s, 0) * 0.01 +
-          gogmaArmorPieceBonus(a.skills, gogma),
-      }))
+          gogmaArmorPieceBonus(a.skills, gogma);
+        // Value gem slots by the skills a greedy fill would actually place.
+        const filled = greedyFillDecorations(
+          a.slots,
+          catalog,
+          "armor",
+          scoreDeco,
+        );
+        for (const decoId of filled) {
+          const deco = catalog.decorations.get(decoId);
+          if (deco) {
+            score += pieceTargetScore(deco.skills, targets, catalog);
+          }
+        }
+        // Tiny leftover capacity bias when no target deco fits.
+        score += a.slots.reduce((n, s) => n + s, 0) * 0.01;
+        return { id: a.id, score };
+      })
       .sort((a, b) => b.score - a.score)
       .slice(0, beam)
       .map((a) => a.id);
@@ -257,9 +275,14 @@ export function optimizeBuild(
     return { mode: request.mode, objective: "weighted-skills", builds: [] };
   }
 
+  const transcendenceRule: TranscendenceSlotRule | undefined =
+    request.assumeTranscendence === true
+      ? (request.transcendenceSlotRule ?? undefined)
+      : undefined;
   const transcendence = applyTranscendence(
     catalog,
     request.assumeTranscendence ? (request.transcendenceEntries ?? []) : [],
+    transcendenceRule,
   );
   const workingCatalog = transcendence.catalog;
 
@@ -395,6 +418,9 @@ function marginalRequest(
   }
   if (request.transcendenceEntries) {
     next.transcendenceEntries = request.transcendenceEntries;
+  }
+  if (request.transcendenceSlotRule) {
+    next.transcendenceSlotRule = request.transcendenceSlotRule;
   }
   if (request.gogmaRng) next.gogmaRng = request.gogmaRng;
   if (request.charmRng) next.charmRng = request.charmRng;

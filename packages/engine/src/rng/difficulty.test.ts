@@ -43,7 +43,7 @@ describe("estimateBuildDifficulty", () => {
     expect(diff.gogma?.attribution.tag).toBe("NO_VERIFICADO");
   });
 
-  it("does not invent transcendence slots when entries empty", () => {
+  it("does not invent transcendence slots when entries and rule are absent", () => {
     const { applied, catalog: next } = applyTranscendence(catalog, []);
     expect(applied).toBe(false);
     expect(next.armor.get(10)?.slots).toEqual(catalog.armor.get(10)?.slots);

@@ -144,6 +144,7 @@ export function makeTestCatalog(): EquipmentCatalog {
           { skillId: 100, level: 1 },
         ],
         armorSetId: 1,
+        rarity: 5,
       },
     ],
     [
@@ -158,6 +159,7 @@ export function makeTestCatalog(): EquipmentCatalog {
           { skillId: 100, level: 1 },
         ],
         armorSetId: 1,
+        rarity: 6,
       },
     ],
     [
@@ -172,6 +174,7 @@ export function makeTestCatalog(): EquipmentCatalog {
           { skillId: 200, level: 1 },
         ],
         armorSetId: 1,
+        rarity: 8,
       },
     ],
     [
@@ -186,6 +189,7 @@ export function makeTestCatalog(): EquipmentCatalog {
           { skillId: 200, level: 1 },
         ],
         armorSetId: 1,
+        rarity: 8,
       },
     ],
     [
@@ -200,6 +204,7 @@ export function makeTestCatalog(): EquipmentCatalog {
           { skillId: 200, level: 1 },
         ],
         armorSetId: 1,
+        rarity: 5,
       },
     ],
     [
