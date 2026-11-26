@@ -6,10 +6,15 @@ export const bowPlugin: WeaponPlugin = {
   label: "Bow",
   damageType: "pierce",
   preferredSkillNames: [
+    "Agitator",
+    "Weakness Exploit",
+    "Burst",
+    "Maximum Might",
     "Bow Charge Plus",
     "Spread/Power Shots",
     "Ballistics",
     "Critical Element",
   ],
-  notes: "Coatings and charge shots; skill ranking only until MVs exist.",
+  notes:
+    "Coatings/charges deferred. Prefers enrage/crit skills; Attack Boost is lower weight in default targets.",
 };

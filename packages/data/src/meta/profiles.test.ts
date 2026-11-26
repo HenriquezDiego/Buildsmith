@@ -16,4 +16,15 @@ describe("META_PROFILES", () => {
     );
     expect(metaProfilesForWeapon("light-bowgun").length).toBeGreaterThan(0);
   });
+
+  it("weights Agitator above Attack Boost (enrage uptime heuristic)", () => {
+    for (const p of META_PROFILES) {
+      const agitator = p.targets.find((t) => t.skillName === "Agitator");
+      const attack = p.targets.find((t) => t.skillName === "Attack Boost");
+      expect(agitator).toBeDefined();
+      expect(attack).toBeDefined();
+      expect(agitator!.weight).toBeGreaterThan(attack!.weight);
+    }
+  });
 });
+

@@ -31,28 +31,39 @@ export function findSkillIdByName(
   return undefined;
 }
 
+/**
+ * Default element/monster targets.
+ * Assumes high enrage uptime → Agitator (and WEX/Burst) ahead of Attack Boost.
+ * Still NO_VERIFICADO heuristic until damage scoring / cited metas exist.
+ */
 export function targetsForElement(
   catalog: EquipmentCatalog,
   element: ElementKey,
   weaponKind: WeaponKind = "bow",
 ): Array<{ skillId: number; weight: number }> {
-  const attack = findSkillIdByName(catalog, "Attack Boost");
-  const crit = findSkillIdByName(catalog, "Critical Eye");
   const targets: Array<{ skillId: number; weight: number }> = [];
 
+  const push = (name: string, weight: number) => {
+    const id = findSkillIdByName(catalog, name);
+    if (id !== undefined && !targets.some((t) => t.skillId === id)) {
+      targets.push({ skillId: id, weight });
+    }
+  };
+
   if (element !== "raw") {
-    const ele = findSkillIdByName(catalog, ELEMENT_SKILL_NAMES[element]);
-    if (ele !== undefined) targets.push({ skillId: ele, weight: 3 });
+    push(ELEMENT_SKILL_NAMES[element], 3);
   }
-  if (attack !== undefined) targets.push({ skillId: attack, weight: 2 });
-  if (crit !== undefined) targets.push({ skillId: crit, weight: 1 });
+  push("Agitator", 2.6);
+  push("Weakness Exploit", 2.4);
+  push("Critical Boost", 2.2);
+  push("Burst", 2);
+  push("Maximum Might", 1.8);
+  push("Critical Eye", 1.5);
+  push("Attack Boost", 1.1);
 
   const plugin = getPlugin(weaponKind);
   for (const name of plugin?.preferredSkillNames ?? []) {
-    const id = findSkillIdByName(catalog, name);
-    if (id !== undefined && !targets.some((t) => t.skillId === id)) {
-      targets.push({ skillId: id, weight: 1 });
-    }
+    push(name, 1.2);
   }
   return targets;
 }

@@ -200,6 +200,12 @@ export function buildSkillBars(
     else regular.push(view);
   }
 
+  const byLevelThenName = (a: SkillBarView, b: SkillBarView) =>
+    b.level - a.level || a.name.localeCompare(b.name);
+
+  regular.sort(byLevelThenName);
+  setGroup.sort(byLevelThenName);
+
   return { regular, setGroup };
 }
 

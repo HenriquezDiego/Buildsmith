@@ -22,10 +22,10 @@ const FILLER_DENY =
 /** Soft-fill preference for leftover armor (and weapon) holes. */
 const FILLER_WEIGHT: Readonly<Record<string, number>> = {
   "weakness exploit": 1.25,
-  burst: 1.2,
-  agitator: 1.15,
+  agitator: 1.22,
+  burst: 1.18,
+  "critical boost": 1.12,
   "maximum might": 1.1,
-  "critical boost": 1.1,
   "latent power": 1.05,
   foray: 1.0,
   flayer: 0.95,
