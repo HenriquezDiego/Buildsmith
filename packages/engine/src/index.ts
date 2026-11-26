@@ -35,6 +35,11 @@ export { scoreExpectedDamage } from "./damage/expected.js";
 export type { ExpectedDamageResult } from "./damage/expected.js";
 
 export { optimizeBuild } from "./optimize/optimize.js";
+export {
+  greedyFillDecorations,
+  packDecorationsForBuild,
+  marginalTargetValue,
+} from "./optimize/decorations.js";
 export type {
   SkillTarget,
   OptimizeMode,

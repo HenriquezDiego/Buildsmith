@@ -15,7 +15,7 @@ defineProps<{
       :key="i"
       class="deco-slot"
       :class="{ 'is-filled': filled[i] !== undefined }"
-      :title="`[${size}]`"
+      :title="filled[i] !== undefined ? `Jewel #${filled[i]} · slot ${size}` : `Empty [${size}]`"
     />
   </div>
 </template>

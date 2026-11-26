@@ -62,7 +62,27 @@ function toggleLocale(): void {
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="relative space-y-5">
+    <div
+      v-if="catalog.loading || builder.running"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/75 backdrop-blur-[2px]"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="border border-gold-600/50 bg-ink-900 px-8 py-6 text-center shadow-lg">
+        <div
+          class="mx-auto mb-3 h-8 w-8 animate-spin border-2 border-gold-400 border-t-transparent"
+          aria-hidden="true"
+        />
+        <p class="font-display text-sm tracking-widest text-gold-400 uppercase">
+          {{ catalog.loading ? t("bow.loadingData") : t("bow.running") }}
+        </p>
+        <p class="mt-1 text-xs text-bone-300">
+          {{ t("bow.runningHint") }}
+        </p>
+      </div>
+    </div>
+
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="space-y-1">
         <h1 class="font-display text-2xl tracking-wide text-bone-50 md:text-3xl">

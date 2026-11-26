@@ -10,12 +10,20 @@ import {
   type ScoredBuild,
 } from "@buildsmith/engine";
 
+export type JewelView = {
+  id: number;
+  name: string;
+  slot: number;
+  skillLabel: string;
+};
+
 export type SlotView = {
   key: string;
   labelKey: string;
   name: string;
   slots: number[];
   filled: number[];
+  jewels: JewelView[];
 };
 
 export type GogmaView = {
@@ -59,6 +67,28 @@ function decoIdsFor(
   return [...(build.armorDecorationIds[key] ?? [])];
 }
 
+function jewelsFor(
+  decoIds: readonly number[],
+  catalog: EquipmentCatalog,
+): JewelView[] {
+  return decoIds.map((id) => {
+    const deco = catalog.decorations.get(id);
+    const skillBits =
+      deco?.skills
+        .map((g) => {
+          const name = catalog.skills.get(g.skillId)?.name ?? `#${g.skillId}`;
+          return `${name} ${g.level}`;
+        })
+        .join(", ") ?? "";
+    return {
+      id,
+      name: deco?.name ?? `#${id}`,
+      slot: deco?.slot ?? 0,
+      skillLabel: skillBits,
+    };
+  });
+}
+
 export function buildEquipmentRows(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
@@ -69,13 +99,15 @@ export function buildEquipmentRows(
   const rule = TRANSCENDENCE_PROFILE.slotUpgradeRule;
   const assume = options?.assumeTranscendence === true && rule !== undefined;
 
+  const weaponFilled = decoIdsFor(b, "weapon");
   const rows: SlotView[] = [
     {
       key: "weapon",
       labelKey: "loadout.primary",
       name: weapon?.name ?? `#${b.weaponId}`,
       slots: [...(weapon?.slots ?? [])],
-      filled: decoIdsFor(b, "weapon"),
+      filled: weaponFilled,
+      jewels: jewelsFor(weaponFilled, catalog),
     },
   ];
 
@@ -87,12 +119,14 @@ export function buildEquipmentRows(
       assume && piece
         ? predictTranscendenceSlots(baseSlots, piece.rarity, rule)
         : baseSlots;
+    const filled = id !== undefined ? decoIdsFor(b, slot) : [];
     rows.push({
       key: slot,
       labelKey: `loadout.${slot}`,
       name: piece?.name ?? "—",
       slots,
-      filled: id !== undefined ? decoIdsFor(b, slot) : [],
+      filled,
+      jewels: jewelsFor(filled, catalog),
     });
   }
 
@@ -110,9 +144,19 @@ export function buildEquipmentRows(
     name: charmName,
     slots: b.pins?.charm ? [...b.pins.charm.slots] : [],
     filled: [],
+    jewels: [],
   });
 
   return rows;
+}
+
+/** Flat jewel list for the whole loadout (weapon + armor). */
+export function buildJewelList(
+  scored: ScoredBuild,
+  catalog: EquipmentCatalog,
+  options?: { assumeTranscendence?: boolean },
+): JewelView[] {
+  return buildEquipmentRows(scored, catalog, options).flatMap((r) => r.jewels);
 }
 
 export function buildGogmaView(

@@ -19,7 +19,13 @@ import {
 } from "../rng/transcendence.js";
 import { aggregateSkills } from "../skills/aggregate.js";
 import { validateBuild } from "../validation/build.js";
-import { greedyFillDecorations } from "./decorations.js";
+import {
+  applyGrantsToLevels,
+  baseSkillLevels,
+  marginalTargetValue,
+  packDecorationsForBuild,
+  type OpenDecoSlot,
+} from "./decorations.js";
 import { scoreSkills } from "./score.js";
 import type {
   MarginalGain,
@@ -49,15 +55,33 @@ function pieceTargetScore(
   return s;
 }
 
-function decoScoreFn(
+/** Estimate deco value of a piece's slots without overcapping within the piece. */
+function estimateSlotTargetValue(
+  slots: readonly number[],
+  kind: "weapon" | "armor",
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
-) {
-  return (decorationId: number): number => {
-    const deco = catalog.decorations.get(decorationId);
-    if (!deco) return 0;
-    return pieceTargetScore(deco.skills, targets, catalog);
-  };
+): number {
+  const levels = new Map<number, number>();
+  let total = 0;
+  for (const size of [...slots].sort((a, b) => b - a)) {
+    let best = 0;
+    let bestId: number | null = null;
+    for (const deco of catalog.decorations.values()) {
+      if (deco.kind !== kind || deco.slot > size) continue;
+      const v = marginalTargetValue(deco.skills, levels, targets, catalog);
+      if (v > best) {
+        best = v;
+        bestId = deco.id;
+      }
+    }
+    if (bestId === null || best <= 0) continue;
+    const deco = catalog.decorations.get(bestId);
+    if (!deco) continue;
+    total += best;
+    applyGrantsToLevels(levels, deco.skills, catalog);
+  }
+  return total;
 }
 
 function fillBuildDecorations(
@@ -70,31 +94,49 @@ function fillBuildDecorations(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
 ): BuildLoadout {
-  const scoreDeco = decoScoreFn(catalog, targets);
-  const weapon = catalog.weapons.get(base.weaponId);
-  const weaponDecorationIds = weapon
-    ? greedyFillDecorations(weapon.slots, catalog, "weapon", scoreDeco)
-    : [];
+  const grants: { skillId: number; level: number }[] = [];
+  const open: OpenDecoSlot[] = [];
 
-  const armorDecorationIds: Partial<Record<ArmorSlot, number[]>> = {};
+  const weapon = catalog.weapons.get(base.weaponId);
+  if (weapon) {
+    grants.push(...weapon.skills);
+    for (const size of weapon.slots) {
+      open.push({ owner: "weapon", size });
+    }
+  }
+
   for (const slot of ARMOR_SLOTS) {
     const pieceId = base.armor[slot];
     if (pieceId === undefined) continue;
     const piece = catalog.armor.get(pieceId);
     if (!piece) continue;
-    armorDecorationIds[slot] = greedyFillDecorations(
-      piece.slots,
-      catalog,
-      "armor",
-      scoreDeco,
-    );
+    for (const g of piece.skills) {
+      const def = catalog.skills.get(g.skillId);
+      // Set/group piece counts are not decoration levels — skip here.
+      if (def?.kind === "set" || def?.kind === "group") continue;
+      grants.push(g);
+    }
+    for (const size of piece.slots) {
+      open.push({ owner: slot, size });
+    }
   }
+
+  if (base.pins?.charm) {
+    grants.push(...base.pins.charm.skills);
+  } else if (base.charmId !== undefined) {
+    const charm = catalog.charms.get(base.charmId);
+    if (charm && !charm.random) grants.push(...charm.skills);
+  }
+
+  // Gogma set/group are piece-count skills; they don't consume decoration caps.
+  const levels = baseSkillLevels(grants, catalog);
+  const packed = packDecorationsForBuild(open, levels, catalog, targets);
 
   const build: BuildLoadout = {
     weaponId: base.weaponId,
     armor: base.armor,
-    weaponDecorationIds,
-    armorDecorationIds,
+    weaponDecorationIds: packed.weaponDecorationIds,
+    armorDecorationIds: packed.armorDecorationIds,
   };
   if (base.charmId !== undefined) build.charmId = base.charmId;
   if (base.pins) build.pins = base.pins;
@@ -113,7 +155,7 @@ function evaluate(
 }
 
 /**
- * Rank armor per slot by innate skills + estimated deco value from gem slots,
+ * Rank armor per slot by innate target skills + capped slot estimate,
  * biased toward pieces that complete a Gogma set/group (+1 weapon piece).
  */
 function topArmorBySlot(
@@ -122,32 +164,17 @@ function topArmorBySlot(
   beam: number,
   gogma?: GogmaPair,
 ): Record<ArmorSlot, number[]> {
-  const scoreDeco = decoScoreFn(catalog, targets);
   const out = {} as Record<ArmorSlot, number[]>;
   for (const slot of ARMOR_SLOTS) {
     out[slot] = [...catalog.armor.values()]
       .filter((a) => a.kind === slot)
-      .map((a) => {
-        let score =
+      .map((a) => ({
+        id: a.id,
+        score:
           pieceTargetScore(a.skills, targets, catalog) +
-          gogmaArmorPieceBonus(a.skills, gogma);
-        // Value gem slots by the skills a greedy fill would actually place.
-        const filled = greedyFillDecorations(
-          a.slots,
-          catalog,
-          "armor",
-          scoreDeco,
-        );
-        for (const decoId of filled) {
-          const deco = catalog.decorations.get(decoId);
-          if (deco) {
-            score += pieceTargetScore(deco.skills, targets, catalog);
-          }
-        }
-        // Tiny leftover capacity bias when no target deco fits.
-        score += a.slots.reduce((n, s) => n + s, 0) * 0.01;
-        return { id: a.id, score };
-      })
+          gogmaArmorPieceBonus(a.skills, gogma) +
+          estimateSlotTargetValue(a.slots, "armor", catalog, targets),
+      }))
       .sort((a, b) => b.score - a.score)
       .slice(0, beam)
       .map((a) => a.id);
@@ -238,7 +265,7 @@ function gogmaCandidatesForWeapon(
     catalog,
     request.targets,
     request.gogmaRng?.excludeNameSubstrings ?? [],
-    3,
+    2,
     2,
     request.gogmaRng?.skillPreferences,
   );
@@ -259,9 +286,10 @@ function candidateCharms(
       score: pieceTargetScore(c.skills, request.targets, catalog),
     }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
+    .slice(0, 4)
     .map((c) => c.id);
-  return [undefined, ...fixed];
+  // Skip the empty-charm candidate when a positive charm exists — fewer combos.
+  return fixed.length > 0 ? fixed : [undefined];
 }
 
 /**

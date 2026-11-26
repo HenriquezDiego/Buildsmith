@@ -150,8 +150,10 @@ export const useBuilderStore = defineStore("builder", () => {
 
     running.value = true;
     runError.value = null;
-    // Let Vue paint "Calculando…" before the sync beam search blocks the thread.
-    await new Promise<void>((r) => setTimeout(r, 0));
+    // Double rAF so the loader paints before the sync beam blocks the main thread.
+    await new Promise<void>((r) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => r()));
+    });
     try {
       const targets = resolveTargets();
       if (targets.length === 0) {
@@ -162,7 +164,7 @@ export const useBuilderStore = defineStore("builder", () => {
       const baseReq: OptimizeRequest = {
         weaponKind: weaponKind.value,
         targets,
-        beamPerSlot: 4,
+        beamPerSlot: 3,
         topN: 1,
         mode: "ideal",
         assumeTranscendence: assumeTranscendence.value,

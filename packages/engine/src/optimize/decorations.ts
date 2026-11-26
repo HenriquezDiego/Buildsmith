@@ -1,9 +1,142 @@
-import type { EquipmentCatalog } from "../catalog/types.js";
-import type { DecorationSlots } from "../domain/types.js";
+import {
+  maxSkillLevel,
+  type EquipmentCatalog,
+} from "../catalog/types.js";
+import type {
+  ArmorSlot,
+  DecorationSlots,
+  SkillGrant,
+} from "../domain/types.js";
+import { ARMOR_SLOTS } from "../domain/types.js";
+import type { SkillTarget } from "./types.js";
+
+export type OpenDecoSlot = {
+  owner: "weapon" | ArmorSlot;
+  size: number;
+};
+
+/** Skills we never use as leftover fillers on DPS-oriented packs. */
+const FILLER_DENY =
+  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance/i;
+
+/** Soft-fill preference for leftover armor (and weapon) holes. */
+const FILLER_WEIGHT: Readonly<Record<string, number>> = {
+  "weakness exploit": 1.25,
+  burst: 1.2,
+  agitator: 1.15,
+  "maximum might": 1.1,
+  "critical boost": 1.1,
+  "latent power": 1.05,
+  foray: 1.0,
+  flayer: 0.95,
+  "adrenaline rush": 0.95,
+  coalescence: 0.9,
+  counterstrike: 0.9,
+  "peak performance": 0.85,
+  resentment: 0.85,
+  heroics: 0.8,
+  antivirus: 0.8,
+  constitution: 0.75,
+  "stamina surge": 0.75,
+  "evade window": 0.7,
+  "evade extender": 0.65,
+  "marathon runner": 0.55,
+  ambush: 0.5,
+  earplugs: 0.45,
+  partbreaker: 0.4,
+  "quick sheathe": 0.35,
+};
+
+const DEFAULT_FILLER_WEIGHT = 0.25;
+
+function skillCap(catalog: EquipmentCatalog, skillId: number): number {
+  const def = catalog.skills.get(skillId);
+  return def ? maxSkillLevel(def) : Number.POSITIVE_INFINITY;
+}
+
+function skillName(catalog: EquipmentCatalog, skillId: number): string {
+  return catalog.skills.get(skillId)?.name ?? "";
+}
+
+/** Levels already present before decorations. */
+export function baseSkillLevels(
+  grants: Iterable<SkillGrant>,
+  catalog: EquipmentCatalog,
+): Map<number, number> {
+  const levels = new Map<number, number>();
+  for (const g of grants) {
+    const cap = skillCap(catalog, g.skillId);
+    const next = Math.min(cap, (levels.get(g.skillId) ?? 0) + g.level);
+    levels.set(g.skillId, next);
+  }
+  return levels;
+}
 
 /**
- * Greedy fill: largest remaining slot first, best-scoring deco that fits.
- * Interim packing heuristic (ADR 0006) — not globally optimal.
+ * Marginal value vs explicit targets. Non-target skills contribute 0.
+ */
+export function marginalTargetValue(
+  grants: readonly SkillGrant[],
+  levels: ReadonlyMap<number, number>,
+  targets: readonly SkillTarget[],
+  catalog: EquipmentCatalog,
+): number {
+  let s = 0;
+  for (const g of grants) {
+    const t = targets.find((x) => x.skillId === g.skillId);
+    if (!t) continue;
+    const cur = levels.get(g.skillId) ?? 0;
+    const cap = skillCap(catalog, g.skillId);
+    if (cur >= cap) continue;
+    const added = Math.min(g.level, cap - cur);
+    if (added > 0) s += added * t.weight;
+  }
+  return s;
+}
+
+/**
+ * Soft filler value for leftover slots: under-cap combat skills only.
+ * Blocks resist / gathering / QoL jewels (Water Res, Iron Skin, etc.).
+ */
+export function marginalFillerValue(
+  grants: readonly SkillGrant[],
+  levels: ReadonlyMap<number, number>,
+  catalog: EquipmentCatalog,
+): number {
+  let s = 0;
+  for (const g of grants) {
+    const name = skillName(catalog, g.skillId);
+    if (!name || FILLER_DENY.test(name)) continue;
+    const def = catalog.skills.get(g.skillId);
+    if (def?.kind === "set" || def?.kind === "group") continue;
+    const cur = levels.get(g.skillId) ?? 0;
+    const cap = skillCap(catalog, g.skillId);
+    if (cur >= cap) continue;
+    const added = Math.min(g.level, cap - cur);
+    if (added <= 0) continue;
+    const weight =
+      FILLER_WEIGHT[name.toLowerCase()] ?? DEFAULT_FILLER_WEIGHT;
+    s += added * weight;
+  }
+  return s;
+}
+
+export function applyGrantsToLevels(
+  levels: Map<number, number>,
+  grants: readonly SkillGrant[],
+  catalog: EquipmentCatalog,
+): void {
+  for (const g of grants) {
+    const cap = skillCap(catalog, g.skillId);
+    levels.set(
+      g.skillId,
+      Math.min(cap, (levels.get(g.skillId) ?? 0) + g.level),
+    );
+  }
+}
+
+/**
+ * Legacy per-piece helper: fill slots only with positive scoreDeco values.
  */
 export function greedyFillDecorations(
   slots: DecorationSlots,
@@ -19,15 +152,143 @@ export function greedyFillDecorations(
     .sort((a, b) => b.score - a.score || a.slot - b.slot);
 
   const chosen: number[] = [];
-
-  // Ideal mode assumes unlimited copies of each decoration (product rule).
-  for (let i = 0; i < remaining.length; i++) {
-    const size = remaining[i];
-    if (size === undefined) continue;
+  for (const size of remaining) {
     const pick = pool.find((d) => d.slot <= size);
     if (!pick) continue;
     chosen.push(pick.id);
   }
-
   return chosen;
+}
+
+export type PackedDecorations = {
+  weaponDecorationIds: number[];
+  armorDecorationIds: Partial<Record<ArmorSlot, number[]>>;
+};
+
+function pushDeco(
+  out: PackedDecorations,
+  owner: OpenDecoSlot["owner"],
+  decoId: number,
+): void {
+  if (owner === "weapon") {
+    out.weaponDecorationIds.push(decoId);
+    return;
+  }
+  const list = out.armorDecorationIds[owner] ?? [];
+  list.push(decoId);
+  out.armorDecorationIds[owner] = list;
+}
+
+type DecoPoolItem = {
+  id: number;
+  slot: number;
+  kind: "weapon" | "armor";
+  skills: readonly SkillGrant[];
+};
+
+function pickBestDeco(
+  hole: OpenDecoSlot,
+  pool: readonly DecoPoolItem[],
+  levels: ReadonlyMap<number, number>,
+  scoreFn: (
+    grants: readonly SkillGrant[],
+    levels: ReadonlyMap<number, number>,
+  ) => number,
+  /** Hard pass: save big holes. Soft pass: use the hole. */
+  preferSmaller: boolean,
+): { id: number; score: number } | null {
+  const kind = hole.owner === "weapon" ? "weapon" : "armor";
+  let bestId: number | null = null;
+  let bestScore = 0;
+  let bestSlotSize = preferSmaller
+    ? Number.POSITIVE_INFINITY
+    : Number.NEGATIVE_INFINITY;
+
+  for (const deco of pool) {
+    if (deco.kind !== kind) continue;
+    if (deco.slot > hole.size) continue;
+    const value = scoreFn(deco.skills, levels);
+    if (value <= 0) continue;
+    const betterSize = preferSmaller
+      ? deco.slot < bestSlotSize
+      : deco.slot > bestSlotSize;
+    if (value > bestScore || (value === bestScore && betterSize)) {
+      bestScore = value;
+      bestId = deco.id;
+      bestSlotSize = deco.slot;
+    }
+  }
+  return bestId === null ? null : { id: bestId, score: bestScore };
+}
+
+/**
+ * Global decoration pack across weapon + armor.
+ * 1) Hard pass: only jewels that raise explicit targets under cap.
+ * 2) Soft pass: leftover holes get combat fillers (Burst, Might, …) — never resists.
+ *
+ * Armor holes often cannot take weapon-only jewels (Fire Attack, etc.), so the
+ * soft pass is what actually completes armor gem slots.
+ */
+export function packDecorationsForBuild(
+  openSlots: readonly OpenDecoSlot[],
+  levels: Map<number, number>,
+  catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
+): PackedDecorations {
+  const out: PackedDecorations = {
+    weaponDecorationIds: [],
+    armorDecorationIds: {},
+  };
+  for (const slot of ARMOR_SLOTS) {
+    out.armorDecorationIds[slot] = [];
+  }
+
+  const pool = [...catalog.decorations.values()];
+  // Mix owners of equal size so armor is not starved after weapon 3-3-3.
+  const ordered = [...openSlots].sort((a, b) => {
+    if (b.size !== a.size) return b.size - a.size;
+    if (a.owner === "weapon" && b.owner !== "weapon") return 1;
+    if (b.owner === "weapon" && a.owner !== "weapon") return -1;
+    return 0;
+  });
+
+  const pending: OpenDecoSlot[] = [];
+
+  for (const hole of ordered) {
+    const pick = pickBestDeco(
+      hole,
+      pool,
+      levels,
+      (grants, lv) => marginalTargetValue(grants, lv, targets, catalog),
+      true,
+    );
+    if (!pick) {
+      pending.push(hole);
+      continue;
+    }
+    const deco = catalog.decorations.get(pick.id);
+    if (!deco) {
+      pending.push(hole);
+      continue;
+    }
+    applyGrantsToLevels(levels, deco.skills, catalog);
+    pushDeco(out, hole.owner, pick.id);
+  }
+
+  for (const hole of pending) {
+    const pick = pickBestDeco(
+      hole,
+      pool,
+      levels,
+      (grants, lv) => marginalFillerValue(grants, lv, catalog),
+      false,
+    );
+    if (!pick) continue;
+    const deco = catalog.decorations.get(pick.id);
+    if (!deco) continue;
+    applyGrantsToLevels(levels, deco.skills, catalog);
+    pushDeco(out, hole.owner, pick.id);
+  }
+
+  return out;
 }
