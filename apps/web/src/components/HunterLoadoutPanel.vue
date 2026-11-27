@@ -14,6 +14,7 @@ import DecorationSlots from "./DecorationSlots.vue";
 import GameIcon, {
   skillIconName,
   slotIconName,
+  weaponIconName,
 } from "./icons/GameIcon.vue";
 import SkillLevelBar from "./SkillLevelBar.vue";
 
@@ -27,6 +28,13 @@ const props = defineProps<{
 
 const catalog = useCatalogStore();
 const builder = useBuilderStore();
+
+function equipIconName(key: string) {
+  if (key === "weapon" && builder.weaponKind) {
+    return weaponIconName(builder.weaponKind);
+  }
+  return slotIconName(key);
+}
 
 const loadoutOpts = computed(() => ({
   assumeTranscendence: builder.assumeTranscendence,
@@ -127,7 +135,7 @@ const gogmaOdds = computed(() => {
           >
             <span class="equip-icon-tile mt-0.5">
               <GameIcon
-                :name="slotIconName(row.key)"
+                :name="equipIconName(row.key)"
                 :size="28"
                 :label="$t(row.labelKey)"
               />
@@ -194,6 +202,7 @@ const gogmaOdds = computed(() => {
                   >
                     <GameIcon
                       :name="skillIconName(sk.iconKind, sk.kind)"
+                      :skill-name="sk.name"
                       :size="16"
                     />
                     <span class="min-w-0 truncate">
@@ -260,6 +269,7 @@ const gogmaOdds = computed(() => {
           >
             <GameIcon
               :name="skillIconName(s.iconKind, s.kind)"
+              :skill-name="s.name"
               :size="18"
             />
             <span class="truncate text-sm text-bone-50">{{ s.name }}</span>
@@ -285,6 +295,7 @@ const gogmaOdds = computed(() => {
                 <span class="flex min-w-0 items-center gap-1.5">
                   <GameIcon
                     :name="skillIconName(s.iconKind, s.kind)"
+                    :skill-name="s.name"
                     :size="18"
                   />
                   <span class="truncate text-sm text-bone-50">{{ s.name }}</span>

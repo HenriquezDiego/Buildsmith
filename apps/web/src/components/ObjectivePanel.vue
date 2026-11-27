@@ -142,10 +142,17 @@ watch(
           :key="`${row.rank}-${row.skillName}`"
           class="flex items-center justify-between gap-2 border-b border-ink-800/80 py-0.5 last:border-0"
         >
-          <span class="min-w-0 truncate">
-            <span class="mr-1.5 text-gold-500">{{ row.rank }}.</span>
-            {{ row.skillName }}
-            <span class="text-bone-300/70">· {{ row.role }}</span>
+          <span class="flex min-w-0 items-center gap-1.5 truncate">
+            <span class="text-gold-500">{{ row.rank }}.</span>
+            <GameIcon
+              name="skill-utility"
+              :skill-name="row.skillName"
+              :size="16"
+            />
+            <span class="truncate">
+              {{ row.skillName }}
+              <span class="text-bone-300/70">· {{ row.role }}</span>
+            </span>
           </span>
           <span class="shrink-0 text-bone-300">
             {{ $t("bow.skillPriorityWeight") }} {{ row.weight }}

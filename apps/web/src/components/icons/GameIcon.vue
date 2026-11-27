@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { SkillIconKind, WeaponKind } from "@buildsmith/engine";
+import { wikiIconUrl } from "../../lib/wiki-icons";
 
 export type GameIconName =
   | "weapon-bow"
@@ -28,11 +29,27 @@ const props = withDefaults(
     name: GameIconName;
     size?: number;
     label?: string;
+    /** English skill name → Fextralife wiki skill icon when available. */
+    skillName?: string;
   }>(),
   { size: 20 },
 );
 
+const imgFailed = ref(false);
+
+const wikiSrc = computed(() =>
+  imgFailed.value ? undefined : wikiIconUrl(props.name, props.skillName),
+);
+
+watch(
+  () => [props.name, props.skillName] as const,
+  () => {
+    imgFailed.value = false;
+  },
+);
+
 const tone = computed(() => {
+  if (wikiSrc.value) return "wiki";
   const n = props.name;
   if (n.startsWith("resist-")) return n.slice("resist-".length);
   if (n === "stat-attack" || n === "skill-attack") return "attack";
@@ -46,6 +63,10 @@ const tone = computed(() => {
   if (n.startsWith("weapon-") || n.startsWith("slot-")) return "gear";
   return "neutral";
 });
+
+function onImgError() {
+  imgFailed.value = true;
+}
 </script>
 
 <script lang="ts">
@@ -66,9 +87,7 @@ export function weaponIconName(kind: WeaponKind): GameIconName {
   return "slot-weapon";
 }
 
-export function slotIconName(
-  key: string,
-): GameIconName {
+export function slotIconName(key: string): GameIconName {
   if (key === "weapon") return "slot-weapon";
   if (key === "head") return "slot-head";
   if (key === "chest") return "slot-chest";
@@ -83,12 +102,21 @@ export function slotIconName(
 <template>
   <span
     class="game-icon"
-    :class="`tone-${tone}`"
+    :class="[`tone-${tone}`, wikiSrc ? 'has-wiki' : undefined]"
     :style="{ width: `${size}px`, height: `${size}px` }"
     :aria-label="label"
     :aria-hidden="label ? undefined : true"
   >
+    <img
+      v-if="wikiSrc"
+      class="game-icon-img"
+      :src="wikiSrc"
+      alt=""
+      decoding="async"
+      @error="onImgError"
+    >
     <svg
+      v-else
       viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -363,7 +391,6 @@ export function slotIconName(
         />
       </template>
       <template v-else>
-        <!-- utility / item / gathering fallback -->
         <circle
           cx="12"
           cy="12"

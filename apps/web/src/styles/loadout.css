@@ -123,6 +123,18 @@
   height: 72%;
 }
 
+.game-icon.has-wiki {
+  background: transparent;
+  box-shadow: none;
+}
+
+.game-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 .game-icon.tone-gear {
   color: #d4b56a;
 }
