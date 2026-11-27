@@ -115,9 +115,25 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
     });
   }
 
+  // Gogma finals share one name across 3 element-focus rows; base Artian R8 names are unique.
+  const artianFinalNameCounts = new Map<string, number>();
+  for (const w of snapshot.weapons) {
+    if (w.series != null) continue;
+    if ((w.rarity ?? 0) < 8) continue;
+    artianFinalNameCounts.set(
+      w.name,
+      (artianFinalNameCounts.get(w.name) ?? 0) + 1,
+    );
+  }
+
   const weapons = new Map<number, WeaponDef>();
   for (const w of snapshot.weapons) {
     const seriesId = w.series?.id ?? null;
+    const isArtian = w.series == null;
+    const isGogma =
+      isArtian &&
+      (w.rarity ?? 0) >= 8 &&
+      (artianFinalNameCounts.get(w.name) ?? 0) > 1;
     const weapon: WeaponDef = {
       id: w.id,
       name: w.name,
@@ -127,7 +143,8 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
         skillId: g.skill.id,
         level: g.level,
       })),
-      isArtian: w.series == null,
+      isArtian,
+      ...(isGogma ? { isGogma: true } : {}),
       seriesId,
     };
     if (w.rarity !== undefined) weapon.rarity = w.rarity;

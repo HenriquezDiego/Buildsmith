@@ -11,11 +11,12 @@ describe("estimateBuildDifficulty", () => {
     const weapons = new Map(base.weapons);
     weapons.set(99, {
       id: 99,
-      name: "Artian Test",
+      name: "Gogma Test",
       kind: "bow",
       slots: [3, 3, 3],
       skills: [],
       isArtian: true,
+      isGogma: true,
       seriesId: null,
     });
     const artianCatalog = { ...base, weapons };

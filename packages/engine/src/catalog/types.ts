@@ -46,6 +46,11 @@ export type WeaponDef = {
   skills: readonly SkillGrant[];
   /** mhdb `series == null` → Artian / Gogma line. */
   isArtian: boolean;
+  /**
+   * Gogma Artian final form (higher reinforcement caps than base Artian R8).
+   * Detected when the same series-null name appears multiple times (element focus variants).
+   */
+  isGogma?: boolean;
   seriesId?: number | null;
   /** mhdb rarity — used to prefer final-form Artian/Gogma (rarity ≥ 8). */
   rarity?: number;

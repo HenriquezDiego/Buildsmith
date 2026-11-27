@@ -115,7 +115,26 @@ describe("optimizeBuild", () => {
     });
   });
 
-  it("attaches ideal reinforcements on Artian weapons", () => {
+  it("ideal mode prefers Gogma finals over base Artian R8", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      mode: "ideal",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 5,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    const ids = result.builds.map((b) => b.build.weaponId);
+    expect(ids.every((id) => id !== 4)).toBe(true);
+    expect(ids.some((id) => id === 3)).toBe(true);
+  });
+
+  it("attaches ideal reinforcements on Gogma weapons", () => {
     const reinforcements = [
       { kind: "attack" as const, tier: "EX" as const },
       { kind: "attack" as const, tier: "EX" as const },
@@ -163,6 +182,33 @@ describe("catalogFromSnapshot", () => {
           skills: [],
           series: { id: 1 },
         },
+        {
+          id: 2,
+          name: "Angelbein",
+          kind: "bow",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+        },
+        {
+          id: 3,
+          name: "Calamitous Angel",
+          kind: "bow",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+        },
+        {
+          id: 4,
+          name: "Calamitous Angel",
+          kind: "bow",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+        },
       ],
       armor: [
         {
@@ -198,5 +244,9 @@ describe("catalogFromSnapshot", () => {
     });
     expect(catalog.skills.get(72)?.name).toBe("Attack Boost");
     expect(catalog.armor.get(10)?.skills[0]?.skillId).toBe(72);
+    expect(catalog.weapons.get(2)?.isArtian).toBe(true);
+    expect(catalog.weapons.get(2)?.isGogma).toBeUndefined();
+    expect(catalog.weapons.get(3)?.isGogma).toBe(true);
+    expect(catalog.weapons.get(4)?.isGogma).toBe(true);
   });
 });

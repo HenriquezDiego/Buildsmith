@@ -216,12 +216,21 @@ function candidateWeapons(
       ? estimateGogmaPairScore(catalog, request.targets, exclude, prefs)
       : 0;
 
-  return [...catalog.weapons.values()]
-    .filter((w) => w.kind === request.weaponKind)
+  const kindWeapons = [...catalog.weapons.values()].filter(
+    (w) => w.kind === request.weaponKind,
+  );
+  const hasGogmaFinal = kindWeapons.some(
+    (w) => w.isGogma === true && (w.rarity ?? 0) >= ARTIAN_FINAL_RARITY,
+  );
+
+  return kindWeapons
     .filter((w) => {
       if (!w.isArtian) return true;
       if (request.mode === "ideal") {
-        return (w.rarity ?? 0) >= ARTIAN_FINAL_RARITY;
+        if ((w.rarity ?? 0) < ARTIAN_FINAL_RARITY) return false;
+        // Prefer Gogma finals (higher reinforcement caps) over base Artian R8.
+        if (hasGogmaFinal) return w.isGogma === true;
+        return true;
       }
       return true;
     })
@@ -229,7 +238,7 @@ function candidateWeapons(
       let score =
         pieceTargetScore(w.skills, request.targets, catalog) +
         w.slots.reduce((n, s) => n + s, 0) * 0.01;
-      if (w.isArtian && request.mode === "ideal") {
+      if (w.isGogma && request.mode === "ideal") {
         score += gogmaBoost;
       }
       return { id: w.id, score };
@@ -257,7 +266,7 @@ function gogmaCandidatesForWeapon(
   }
 
   const weapon = catalog.weapons.get(weaponId);
-  if (request.mode !== "ideal" || !weapon?.isArtian) {
+  if (request.mode !== "ideal" || !weapon?.isGogma) {
     return [undefined];
   }
 
@@ -357,14 +366,15 @@ export function optimizeBuild(
             pins.gogma = gogma;
           }
           const weaponDef = workingCatalog.weapons.get(weaponId);
-          const isArtian = weaponDef?.isArtian === true;
+          const isGogma = weaponDef?.isGogma === true;
           if (request.pins?.reinforcements) {
             pins.reinforcements = request.pins.reinforcements;
           } else if (
-            isArtian &&
+            isGogma &&
             request.idealReinforcements &&
             request.idealReinforcements.length > 0
           ) {
+            // Gogma reinforcement tiers (EX caps) — not base Artian R8.
             pins.reinforcements = request.idealReinforcements;
           }
           if (pins.charm || pins.gogma || pins.reinforcements) {

@@ -170,13 +170,13 @@ const gogmaOdds = computed(() => {
                       {{ $t("loadout.reinforcements") }}
                       <span class="text-bone-300">· {{ $t("loadout.unverified") }}</span>
                     </p>
-                    <ul class="flex flex-wrap gap-1">
+                    <ul class="reinforcement-list space-y-0.5">
                       <li
                         v-for="(r, ri) in reinforcements"
                         :key="`reinf-${ri}`"
-                        class="rounded-sm border border-gold-600/30 bg-ink-900/80 px-1.5 py-0.5 text-[11px] text-bone-100"
+                        class="reinforcement-row flex items-baseline justify-between gap-2 text-[11px] leading-tight text-bone-100"
                       >
-                        {{ r.label }}
+                        <span>{{ r.label }}</span>
                         <span
                           v-if="r.detail"
                           class="tabular-nums text-ember-400"

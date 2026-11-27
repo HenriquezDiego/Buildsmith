@@ -82,11 +82,11 @@ export function estimateBuildDifficulty(
   } = {},
 ): BuildDifficulty {
   const weapon = catalog.weapons.get(build.weaponId);
-  const usesArtian = weapon?.isArtian === true;
+  const usesGogma = weapon?.isGogma === true;
   const gogmaPinned = build.pins?.gogma !== undefined;
 
   let gogma: GogmaDifficulty | undefined;
-  if (options.gogma && (usesArtian || gogmaPinned)) {
+  if (options.gogma && (usesGogma || gogmaPinned)) {
     // Odds use curated pool sizes (NO_VERIFICADO). Catalog counts are for UI pickers only.
     const setPoolSize = options.gogma.setPoolSize;
     const groupPoolSize = options.gogma.groupPoolSize;
@@ -130,7 +130,7 @@ export function estimateBuildDifficulty(
   return {
     ...(gogma ? { gogma } : {}),
     ...(charm ? { charm } : {}),
-    usesUnpinnedArtian: usesArtian && !gogmaPinned,
+    usesUnpinnedArtian: usesGogma && !gogmaPinned,
     transcendence: {
       assumed: assume,
       applied,

@@ -223,7 +223,7 @@ export type ReinforcementView = {
   detail: string | null;
 };
 
-/** Ideal/pinned Gogma Artian reinforcement bonuses under the weapon. */
+/** Ideal/pinned Gogma reinforcement bonuses under the weapon (vertical list in UI). */
 export function buildReinforcementViews(
   scored: ScoredBuild,
 ): ReinforcementView[] {
