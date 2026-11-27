@@ -90,5 +90,7 @@ export type BuildLoadout = {
   weaponDecorationIds: readonly number[];
   /** Decoration ids per armor piece slot. */
   armorDecorationIds: Partial<Record<ArmorSlot, readonly number[]>>;
+  /** Decorations on an RNG / ideal talisman (`pins.charm.slots`). */
+  charmDecorationIds?: readonly number[];
   pins?: RandomPins;
 };

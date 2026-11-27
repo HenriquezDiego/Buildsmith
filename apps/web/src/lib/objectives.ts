@@ -165,26 +165,18 @@ export function defaultPartWeights(
 }
 
 /**
- * "Alcanzable razonable": exclude Artian/Gogma (series null in mhdb) and RNG charms.
- * Rarity threshold itself is NOT applied — marked NO VERIFICADO in UI (ADR 0002).
+ * "Alcanzable razonable": same gear pool as ideal (incl. Gogma tops), but only
+ * craftable talismans — no RNG multi-skill charm assumption.
  */
 export function reachableCatalog(
   catalog: EquipmentCatalog,
-  snapshot: GameSnapshot,
+  _snapshot: GameSnapshot,
 ): EquipmentCatalog {
-  const excludedWeaponIds = new Set(
-    snapshot.weapons.filter((w) => w.series == null).map((w) => w.id),
-  );
-
   return {
     skills: catalog.skills,
     decorations: catalog.decorations,
     armor: catalog.armor,
-    weapons: new Map(
-      [...catalog.weapons.entries()].filter(
-        ([id]) => !excludedWeaponIds.has(id),
-      ),
-    ),
+    weapons: catalog.weapons,
     charms: new Map(
       [...catalog.charms.entries()].filter(([, c]) => !c.random),
     ),

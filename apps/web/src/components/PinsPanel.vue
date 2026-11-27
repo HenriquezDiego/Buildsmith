@@ -4,7 +4,8 @@ import { GOGMA_RNG_PROFILE } from "@buildsmith/data";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
-const open = ref(false);
+/** Open by default — only mounted in "Con lo que tengo" mode. */
+const open = ref(true);
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
 

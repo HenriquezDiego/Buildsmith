@@ -93,6 +93,11 @@ export function aggregateSkills(
     }
   }
 
+  for (const decoId of build.charmDecorationIds ?? []) {
+    const deco = catalog.decorations.get(decoId);
+    if (deco) for (const g of deco.skills) addGrant(levelSums, g);
+  }
+
   // Gogma Artian: weapon contributes one piece to set + one to group (not full unlock).
   if (build.pins?.gogma) {
     addPiece(setPieceCounts, build.pins.gogma.setSkillId);

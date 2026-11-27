@@ -180,21 +180,34 @@ export function buildEquipmentRows(
   })();
 
   const charmName = (() => {
-    if (b.pins?.charm) return "RNG Charm (pinned)";
+    if (b.pins?.charm) {
+      // Ideal synthetic vs user pin — both use pins.charm.
+      return "RNG Charm";
+    }
     if (b.charmId !== undefined) {
       return catalog.charms.get(b.charmId)?.name ?? `#${b.charmId}`;
     }
     return "—";
   })();
 
+  const charmSlots = (() => {
+    if (b.pins?.charm) return [...b.pins.charm.slots];
+    if (b.charmId !== undefined) {
+      return [...(catalog.charms.get(b.charmId)?.slots ?? [])];
+    }
+    return [];
+  })();
+
+  const charmFilled = [...(b.charmDecorationIds ?? [])];
+
   rows.push({
     key: "charm",
     labelKey: "loadout.talisman",
     name: charmName,
-    slots: b.pins?.charm ? [...b.pins.charm.slots] : [],
-    filled: [],
+    slots: charmSlots,
+    filled: charmFilled,
     innateSkills: innateSkillsFor(charmGrants, catalog),
-    jewels: [],
+    jewels: jewelsFor(charmFilled, catalog),
   });
 
   return rows;

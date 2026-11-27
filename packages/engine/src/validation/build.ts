@@ -164,6 +164,45 @@ export function validateBuild(
     }
   }
 
+  const charmSlots =
+    build.pins?.charm?.slots ??
+    (build.charmId !== undefined
+      ? (catalog.charms.get(build.charmId)?.slots ?? [])
+      : []);
+  if ((build.charmDecorationIds?.length ?? 0) > 0) {
+    const charmDecos = (build.charmDecorationIds ?? []).map((id) => ({
+      id,
+      deco: catalog.decorations.get(id),
+    }));
+    for (const { id, deco } of charmDecos) {
+      if (!deco) {
+        issues.push({
+          code: "unknown-decoration",
+          message: `charm decoration id ${id} not in catalog`,
+        });
+        continue;
+      }
+      if (deco.kind !== "armor") {
+        issues.push({
+          code: "decoration-kind",
+          message: `decoration ${id} (${deco.name}) is ${deco.kind}, not armor (charm)`,
+        });
+      }
+    }
+    const slotCheck = assertValidEquipmentSlots(
+      charmSlots,
+      charmDecos
+        .filter((d) => d.deco)
+        .map((d) => ({ requiredSlot: d.deco!.slot })),
+    );
+    if (!slotCheck.ok) {
+      issues.push({
+        code: "charm-slots",
+        message: `charm decorations: ${slotCheck.reason}`,
+      });
+    }
+  }
+
   // Aggregation also clamps; flag if uncapped sum would exceed max (already clamped —
   // we re-check raw overflow for decorations+armor on known skills).
   const aggregated = aggregateSkills(build, catalog);

@@ -43,6 +43,10 @@ export type { ExpectedDamageResult } from "./damage/expected.js";
 
 export { optimizeBuild } from "./optimize/optimize.js";
 export {
+  idealCharmFromTargets,
+  IDEAL_CHARM_SLOTS,
+} from "./optimize/ideal-charm.js";
+export {
   greedyFillDecorations,
   packDecorationsForBuild,
   marginalTargetValue,

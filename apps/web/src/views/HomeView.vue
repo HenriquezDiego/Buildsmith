@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { DAMAGE_SCORE_ENABLED } from "@buildsmith/engine";
 import FarmFirstList from "../components/FarmFirstList.vue";
 import HunterLoadoutPanel from "../components/HunterLoadoutPanel.vue";
 import ObjectivePanel from "../components/ObjectivePanel.vue";
-import PinsPanel from "../components/PinsPanel.vue";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
@@ -13,43 +12,36 @@ const { t, locale } = useI18n();
 const catalog = useCatalogStore();
 const builder = useBuilderStore();
 
-type TierId = "ideal" | "reachable" | "pinned";
-const activeTier = ref<TierId>("ideal");
-
-const tiers = computed(() => [
-  {
-    id: "ideal" as const,
-    title: t("bow.tierIdeal"),
-    subtitle: t("bow.tierIdealSub"),
-    build: builder.bestIdeal,
-  },
-  {
-    id: "reachable" as const,
-    title: t("bow.tierReachable"),
-    subtitle: t("bow.tierReachableSub"),
-    build: builder.bestReachable,
-    badge: t("bow.unverified"),
-  },
-  {
-    id: "pinned" as const,
+const loadoutMeta = computed(() => {
+  if (builder.buildMode === "ideal") {
+    return {
+      title: t("bow.tierIdeal"),
+      subtitle: t("bow.tierIdealSub"),
+      badge: t("bow.unverified"),
+      emptyHint: undefined as string | undefined,
+    };
+  }
+  if (builder.buildMode === "reachable") {
+    return {
+      title: t("bow.tierReachable"),
+      subtitle: t("bow.tierReachableSub"),
+      badge: t("bow.unverified"),
+      emptyHint: undefined as string | undefined,
+    };
+  }
+  return {
     title: t("bow.tierPinned"),
     subtitle: t("bow.tierPinnedSub"),
-    build: builder.bestPinned,
+    badge: undefined as string | undefined,
     emptyHint: t("bow.pinnedEmpty"),
-  },
-]);
-
-const currentTier = computed(
-  () => tiers.value.find((x) => x.id === activeTier.value) ?? tiers.value[0],
-);
+  };
+});
 
 onMounted(async () => {
   builder.loadPinsFromStorage();
   try {
     await catalog.ensureLoaded();
-    if (!builder.monsterId && catalog.snapshot?.monsters[0]) {
-      builder.monsterId = catalog.snapshot.monsters[0].id;
-    }
+    // Default mode is ideal — calculate one case only.
     await builder.runOptimize();
   } catch {
     // catalog.error / builder.runError
@@ -144,41 +136,16 @@ function toggleLocale(): void {
 
     <ObjectivePanel />
 
-    <div
-      class="flex flex-wrap gap-2"
-      role="tablist"
-      :aria-label="t('loadout.tiers')"
-    >
-      <button
-        v-for="tier in tiers"
-        :key="tier.id"
-        type="button"
-        role="tab"
-        class="border px-3 py-2 text-sm tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
-        :class="
-          activeTier === tier.id
-            ? 'border-gold-400 bg-gold-500/15 text-gold-400'
-            : 'border-ink-600 text-bone-300'
-        "
-        :aria-selected="activeTier === tier.id"
-        @click="activeTier = tier.id"
-      >
-        {{ tier.title }}
-      </button>
-    </div>
-
     <HunterLoadoutPanel
-      v-if="currentTier"
-      :title="currentTier.title"
-      :subtitle="currentTier.subtitle"
-      :build="currentTier.build"
+      :title="loadoutMeta.title"
+      :subtitle="loadoutMeta.subtitle"
+      :build="builder.bestBuild"
       v-bind="{
-        ...(currentTier.badge ? { badge: currentTier.badge } : {}),
-        ...(currentTier.emptyHint ? { emptyHint: currentTier.emptyHint } : {}),
+        ...(loadoutMeta.badge ? { badge: loadoutMeta.badge } : {}),
+        ...(loadoutMeta.emptyHint ? { emptyHint: loadoutMeta.emptyHint } : {}),
       }"
     />
 
-    <FarmFirstList />
-    <PinsPanel />
+    <FarmFirstList v-if="builder.buildMode === 'pinned' && builder.hasPins" />
   </div>
 </template>

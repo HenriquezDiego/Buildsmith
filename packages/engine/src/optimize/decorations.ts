@@ -11,7 +11,7 @@ import { ARMOR_SLOTS } from "../domain/types.js";
 import type { SkillTarget } from "./types.js";
 
 export type OpenDecoSlot = {
-  owner: "weapon" | ArmorSlot;
+  owner: "weapon" | "charm" | ArmorSlot;
   size: number;
 };
 
@@ -163,6 +163,7 @@ export function greedyFillDecorations(
 export type PackedDecorations = {
   weaponDecorationIds: number[];
   armorDecorationIds: Partial<Record<ArmorSlot, number[]>>;
+  charmDecorationIds: number[];
 };
 
 function pushDeco(
@@ -172,6 +173,10 @@ function pushDeco(
 ): void {
   if (owner === "weapon") {
     out.weaponDecorationIds.push(decoId);
+    return;
+  }
+  if (owner === "charm") {
+    out.charmDecorationIds.push(decoId);
     return;
   }
   const list = out.armorDecorationIds[owner] ?? [];
@@ -197,6 +202,7 @@ function pickBestDeco(
   /** Hard pass: save big holes. Soft pass: use the hole. */
   preferSmaller: boolean,
 ): { id: number; score: number } | null {
+  // Charm holes take armor jewels (same pool as armor pieces).
   const kind = hole.owner === "weapon" ? "weapon" : "armor";
   let bestId: number | null = null;
   let bestScore = 0;
@@ -238,6 +244,7 @@ export function packDecorationsForBuild(
   const out: PackedDecorations = {
     weaponDecorationIds: [],
     armorDecorationIds: {},
+    charmDecorationIds: [],
   };
   for (const slot of ARMOR_SLOTS) {
     out.armorDecorationIds[slot] = [];

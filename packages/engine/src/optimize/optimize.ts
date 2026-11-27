@@ -124,9 +124,17 @@ function fillBuildDecorations(
 
   if (base.pins?.charm) {
     grants.push(...base.pins.charm.skills);
+    for (const size of base.pins.charm.slots) {
+      open.push({ owner: "charm", size });
+    }
   } else if (base.charmId !== undefined) {
     const charm = catalog.charms.get(base.charmId);
-    if (charm && !charm.random) grants.push(...charm.skills);
+    if (charm && !charm.random) {
+      grants.push(...charm.skills);
+      for (const size of charm.slots) {
+        open.push({ owner: "charm", size });
+      }
+    }
   }
 
   // Gogma set/group are piece-count skills; they don't consume decoration caps.
@@ -139,6 +147,9 @@ function fillBuildDecorations(
     weaponDecorationIds: packed.weaponDecorationIds,
     armorDecorationIds: packed.armorDecorationIds,
   };
+  if (packed.charmDecorationIds.length > 0) {
+    build.charmDecorationIds = packed.charmDecorationIds;
+  }
   if (base.charmId !== undefined) build.charmId = base.charmId;
   if (base.pins) build.pins = base.pins;
   return build;
@@ -438,7 +449,8 @@ function candidateCharms(
   catalog: EquipmentCatalog,
   request: OptimizeRequest,
 ): Array<number | undefined> {
-  if (request.mode === "pinned" && request.pins?.charm) {
+  // Ideal synthetic / pinned RNG talisman — skip craftable charm beam.
+  if (request.pins?.charm) {
     return [undefined];
   }
   const fixed = [...catalog.charms.values()]
@@ -511,7 +523,7 @@ export function optimizeBuild(
           if (charmId !== undefined) partial.charmId = charmId;
 
           const pins: RandomPins = {};
-          if (request.mode === "pinned" && request.pins?.charm) {
+          if (request.pins?.charm) {
             pins.charm = request.pins.charm;
             delete partial.charmId;
           }
