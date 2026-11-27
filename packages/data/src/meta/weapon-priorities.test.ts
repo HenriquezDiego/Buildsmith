@@ -41,6 +41,22 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(wex.weight).toBeGreaterThan(constitution.weight);
   });
 
+  it("prioritizes Charge Master and Spread weapon gems on Bow", () => {
+    const bow = weaponSkillPriorityFor("bow")!;
+    const chargeMaster = bow.priorities.find(
+      (x) => x.skillName === "Charge Master",
+    )!;
+    const spread = bow.priorities.find(
+      (x) => x.skillName === "Spread/Power Shots",
+    )!;
+    const attack = bow.priorities.find((x) => x.skillName === "Attack Boost")!;
+    expect(chargeMaster.role).toBe("element");
+    expect(chargeMaster.usefulLevel).toBe(3);
+    expect(spread.weight).toBeGreaterThan(attack.weight);
+    expect(chargeMaster.weight).toBeGreaterThan(attack.weight);
+    expect(bow.attribution.source).toMatch(/Bow Compendium/);
+  });
+
   it("prioritizes Ballistics, Opening Shot, and Rapid Fire Up on LBG", () => {
     const lbg = weaponSkillPriorityFor("light-bowgun")!;
     const ballistics = lbg.priorities.find((x) => x.skillName === "Ballistics")!;

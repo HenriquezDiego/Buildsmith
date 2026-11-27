@@ -87,6 +87,15 @@ export function makeTestCatalog(): EquipmentCatalog {
         ranks: [{ level: 1, setPiecesRequired: 2 }],
       },
     ],
+    [
+      40,
+      {
+        id: 40,
+        name: "Earplugs",
+        kind: "armor" as const,
+        ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+      },
+    ],
   ]);
 
   const weapons = new Map([
@@ -297,6 +306,16 @@ export function makeTestCatalog(): EquipmentCatalog {
         slot: 1,
         kind: "armor" as const,
         skills: [{ skillId: 3, level: 1 }],
+      },
+    ],
+    [
+      61,
+      {
+        id: 61,
+        name: "Earplugs Jewel [1]",
+        slot: 1,
+        kind: "armor" as const,
+        skills: [{ skillId: 40, level: 1 }],
       },
     ],
   ]);

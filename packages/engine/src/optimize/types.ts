@@ -60,6 +60,11 @@ export type OptimizeRequest = {
    * (Earplugs, Divine Blessing, Evade, …). Used by “reachable” builds.
    */
   reserveComfortSlots?: number;
+  /**
+   * After DPS packing, fill leftover holes with comfort jewels and mark them
+   * swappable. Ideal mode — does not reserve slots ahead of DPS.
+   */
+  fillLeftoverWithComfort?: boolean;
 };
 
 export type ScoredBuild = {

@@ -85,9 +85,47 @@ describe("packDecorationsForBuild", () => {
     expect(levels.get(72)).toBe(3);
   });
 
+  it("leaves leftover holes empty when combat soft-fill is exhausted", () => {
+    // All whitelist combat skills in the fixture are capped — do not stuff QoL
+    // unless fillLeftoverWithComfort is on (fixture has no comfort jewel).
+    const levels = baseSkillLevels(
+      [
+        { skillId: 72, level: 5 },
+        { skillId: 3, level: 5 },
+      ],
+      catalog,
+    );
+    const packed = packDecorationsForBuild(
+      [{ owner: "head", size: 1 }],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2 }],
+    );
+    expect(packed.armorDecorationIds.head).toEqual([]);
+    expect(packed.comfortDecorationIds).toEqual([]);
+  });
+
+  it("marks leftover holes as comfort when fillLeftoverWithComfort is set", () => {
+    const levels = baseSkillLevels(
+      [
+        { skillId: 72, level: 5 },
+        { skillId: 3, level: 5 },
+      ],
+      catalog,
+    );
+    const packed = packDecorationsForBuild(
+      [{ owner: "head", size: 1 }],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2 }],
+      { fillLeftoverWithComfort: true },
+    );
+    expect(packed.armorDecorationIds.head).toEqual([61]);
+    expect(packed.comfortDecorationIds).toEqual([61]);
+    expect(levels.get(40)).toBe(1);
+  });
+
   it("reserves armor holes for comfort instead of stuffing DPS targets", () => {
-    // Only armor deco in fixture is Tenderizer (skill 3). With reserve=1 and
-    // no comfort decos in the mini catalog, the reserved hole stays empty.
     const levels = baseSkillLevels([], catalog);
     const packed = packDecorationsForBuild(
       [
@@ -99,8 +137,9 @@ describe("packDecorationsForBuild", () => {
       [{ skillId: 72, weight: 2 }],
       { reserveComfortSlots: 1 },
     );
-    // Head reserved for comfort — fixture has no comfort jewel, so empty.
-    expect(packed.armorDecorationIds.head).toEqual([]);
+    // Head reserved → Earplugs comfort jewel (not Tenderizer DPS soft-fill).
+    expect(packed.armorDecorationIds.head).toEqual([61]);
+    expect(packed.comfortDecorationIds).toEqual([61]);
     // Weapon still packs Attack jewel for the target.
     expect(packed.weaponDecorationIds.length).toBeGreaterThan(0);
   });

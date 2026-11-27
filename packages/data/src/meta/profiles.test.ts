@@ -31,4 +31,26 @@ describe("META_PROFILES", () => {
       expect(agitator!.weight).toBe(baseAgitator.weight);
     }
   });
+
+  it("bow-raw-crit drops element-role skills", () => {
+    const raw = META_PROFILES.find((p) => p.id === "bow-raw-crit")!;
+    const names = raw.targets.map((t) => t.skillName);
+    expect(names).not.toContain("Charge Master");
+    expect(names).not.toContain("Critical Element");
+    expect(names).not.toContain("Coalescence");
+    expect(names).toContain("Spread/Power Shots");
+  });
+
+  it("bow-comfort raises Constitution soft-cap to 5", () => {
+    const comfort = META_PROFILES.find((p) => p.id === "bow-comfort")!;
+    expect(
+      comfort.targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
+    ).toBe(5);
+    expect(
+      comfort.targets.find((t) => t.skillName === "Stamina Surge")?.usefulLevel,
+    ).toBe(3);
+    expect(comfort.targets.some((t) => t.skillName === "Charge Master")).toBe(
+      true,
+    );
+  });
 });

@@ -5,9 +5,25 @@ import {
 } from "./gogma-focus.js";
 
 describe("gogma focus overlays", () => {
-  it("maps bow element focus toward pierce coating play (Ballistics/Tetrad)", () => {
-    const overlay = ammoSkillOverlayForGogmaFocus("bow", "element");
-    expect(overlay.map((s) => s.skillName)).toContain("Ballistics");
+  it("maps bow element focus to Spread + Charge Master (pierce coatings)", () => {
+    const names = ammoSkillOverlayForGogmaFocus("bow", "element").map(
+      (s) => s.skillName,
+    );
+    expect(names).toContain("Spread/Power Shots");
+    expect(names).toContain("Charge Master");
+    expect(names).toContain("Ballistics");
+    expect(names).toContain("Tetrad Shot");
+    expect(names).not.toContain("Piercing Shots");
+  });
+
+  it("keeps Charge Master off bow attack/affinity focus overlays", () => {
+    for (const focus of ["attack", "affinity"] as const) {
+      const names = ammoSkillOverlayForGogmaFocus("bow", focus).map(
+        (s) => s.skillName,
+      );
+      expect(names).not.toContain("Charge Master");
+      expect(names).toContain("Spread/Power Shots");
+    }
   });
 
   it("maps LBG attack focus to Normal + Spread plus RF loop skills", () => {

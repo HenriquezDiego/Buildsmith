@@ -97,7 +97,10 @@ function fillBuildDecorations(
   },
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
-  options?: { reserveComfortSlots?: number },
+  options?: {
+    reserveComfortSlots?: number;
+    fillLeftoverWithComfort?: boolean;
+  },
 ): BuildLoadout {
   const grants: { skillId: number; level: number }[] = [];
   const open: OpenDecoSlot[] = [];
@@ -145,6 +148,9 @@ function fillBuildDecorations(
   const levels = baseSkillLevels(grants, catalog);
   const packed = packDecorationsForBuild(open, levels, catalog, targets, {
     reserveComfortSlots: options?.reserveComfortSlots ?? 0,
+    ...(options?.fillLeftoverWithComfort
+      ? { fillLeftoverWithComfort: true }
+      : {}),
   });
 
   const build: BuildLoadout = {
@@ -562,6 +568,9 @@ export function optimizeBuild(
             {
               ...(request.reserveComfortSlots !== undefined
                 ? { reserveComfortSlots: request.reserveComfortSlots }
+                : {}),
+              ...(request.fillLeftoverWithComfort
+                ? { fillLeftoverWithComfort: true }
                 : {}),
             },
           );

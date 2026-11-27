@@ -18,22 +18,28 @@ export function ammoSkillOverlayForGogmaFocus(
   if (weaponKind === "bow") {
     if (focus === "attack") {
       // Close-range coating — Ballistics / critical range matter more.
+      // Charge Master stays on elemental baseline / element Focus only.
       return [
         { skillName: "Ballistics", weight: 2.2 },
-        { skillName: "Spread/Power Shots", weight: 1.2 },
+        { skillName: "Spread/Power Shots", weight: 2.15 },
+        { skillName: "Tetrad Shot", weight: 1.7 },
       ];
     }
     if (focus === "affinity") {
       // Power coating
       return [
         { skillName: "Spread/Power Shots", weight: 2.4 },
-        { skillName: "Ballistics", weight: 1.6 },
+        { skillName: "Ballistics", weight: 1.8 },
+        { skillName: "Tetrad Shot", weight: 1.7 },
       ];
     }
-    // Element → Pierce coating
+    // Element → Pierce coating: still Spread/Power Shots (not Pierce jewel)
+    // + Charge Master for charged shot/volley elemental (Bow Compendium).
     return [
+      { skillName: "Spread/Power Shots", weight: 2.3 },
+      { skillName: "Charge Master", weight: 2.2 },
       { skillName: "Ballistics", weight: 2.0 },
-      { skillName: "Tetrad Shot", weight: 1.6 },
+      { skillName: "Tetrad Shot", weight: 1.9 },
     ];
   }
 

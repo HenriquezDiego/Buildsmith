@@ -18,9 +18,13 @@ export type OpenDecoSlot = {
 
 /** Skills we never use as leftover fillers on DPS-oriented packs. */
 const FILLER_DENY =
-  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance|critical element|critical status|fire attack|water attack|thunder attack|ice attack|dragon attack|charge master|convert element/i;
+  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance|critical element|critical status|fire attack|water attack|thunder attack|ice attack|dragon attack|charge master|convert element|quick sheathe|sheathe|evade window|evade extender|earplugs|marathon runner/i;
 
-/** Soft-fill preference for leftover armor (and weapon) holes. */
+/**
+ * Soft-fill whitelist for leftover Ideal/DPS holes.
+ * Only listed combat skills; unknown / QoL jewels score 0 and leave the slot empty.
+ * Comfort (Earplugs, Blessing, Evade…) belongs in reserveComfortSlots, not here.
+ */
 const FILLER_WEIGHT: Readonly<Record<string, number>> = {
   "weakness exploit": 1.25,
   agitator: 1.22,
@@ -39,16 +43,13 @@ const FILLER_WEIGHT: Readonly<Record<string, number>> = {
   antivirus: 0.8,
   constitution: 0.95,
   "stamina surge": 0.9,
-  "evade window": 0.7,
-  "evade extender": 0.65,
-  "marathon runner": 0.55,
+  "critical eye": 0.75,
+  "attack boost": 0.55,
   ambush: 0.5,
-  earplugs: 0.45,
   partbreaker: 0.4,
-  "quick sheathe": 0.35,
 };
 
-const DEFAULT_FILLER_WEIGHT = 0.25;
+const DEFAULT_FILLER_WEIGHT = 0;
 
 /**
  * Comfort / utility / survival jewels for reserved reachable slots.
@@ -72,6 +73,11 @@ const DEFAULT_COMFORT_WEIGHT = 0;
 export type PackDecorationOptions = {
   /** Armor/charm holes held back for comfort jewels (reachable mode). */
   reserveComfortSlots?: number;
+  /**
+   * After DPS hard+soft fill, pack leftover holes with comfort jewels and
+   * mark them as swappable (ideal mode). Does not steal slots from DPS.
+   */
+  fillLeftoverWithComfort?: boolean;
 };
 
 function skillCap(catalog: EquipmentCatalog, skillId: number): number {
@@ -316,8 +322,8 @@ function takeComfortReserve(
 /**
  * Global decoration pack across weapon + armor.
  * 1) Hard pass: jewels that raise explicit targets under soft-cap.
- * 2) Soft pass: leftover combat fillers (never resists).
- * 3) Optional comfort pass on reserved armor/charm holes (reachable).
+ * 2) Soft pass: leftover combat fillers (never resists / QoL).
+ * 3) Comfort pass on reserved holes (reachable) and/or DPS leftovers (ideal).
  *
  * Armor holes often cannot take weapon-only jewels (Fire Attack, etc.), so the
  * soft pass is what actually completes armor gem slots.
@@ -377,6 +383,7 @@ export function packDecorationsForBuild(
     pushDeco(out, hole.owner, pick.id);
   }
 
+  const leftoverAfterSoft: OpenDecoSlot[] = [];
   for (const hole of pending) {
     const pick = pickBestDeco(
       hole,
@@ -385,15 +392,25 @@ export function packDecorationsForBuild(
       (grants, lv) => marginalFillerValue(grants, lv, catalog, targets),
       false,
     );
-    if (!pick) continue;
+    if (!pick) {
+      leftoverAfterSoft.push(hole);
+      continue;
+    }
     const deco = catalog.decorations.get(pick.id);
-    if (!deco) continue;
+    if (!deco) {
+      leftoverAfterSoft.push(hole);
+      continue;
+    }
     applyGrantsToLevels(levels, deco.skills, catalog);
     pushDeco(out, hole.owner, pick.id);
   }
 
-  // Reserved holes: comfort/utility only — leave empty if nothing fits.
-  for (const hole of comfortHoles) {
+  // Comfort/utility — marked swappable in the loadout UI.
+  const comfortPassHoles = [
+    ...comfortHoles,
+    ...(options.fillLeftoverWithComfort ? leftoverAfterSoft : []),
+  ];
+  for (const hole of comfortPassHoles) {
     const pick = pickBestDeco(
       hole,
       pool,

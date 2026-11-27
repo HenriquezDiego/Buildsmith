@@ -226,6 +226,8 @@ export const useBuilderStore = defineStore("builder", () => {
           ...baseReq,
           mode: "ideal",
           pins: { charm: idealCharm },
+          // After DPS gems, leftover holes get comfort jewels (marked swappable).
+          fillLeftoverWithComfort: true,
         });
         return;
       }

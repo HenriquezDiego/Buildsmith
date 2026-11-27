@@ -39,13 +39,13 @@ const RAW: MetaProfile[] = [
     name: "Bow — Fire (baseline + Fire Attack)",
     weaponKind: "bow",
     description:
-      "Bow TU4 priority list with Fire Attack overlaid for elemental hunts.",
+      "Bow TU4 priority list with Fire Attack overlaid for elemental hunts (keeps Charge Master).",
     targets: withElementOverlay("bow", "Fire Attack", 3.0),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority bow-baseline-tu4 + Fire Attack overlay (community TU4 guides)",
-      consultedAt: "2026-11-26",
+        "WeaponSkillPriority bow-baseline-tu4 + Fire Attack overlay (MHGH Bow Compendium)",
+      consultedAt: "2026-11-27",
       patch: "TU4",
       notes: "Uses shared bow priority profile; Fire Attack is the only overlay.",
     },
@@ -54,13 +54,45 @@ const RAW: MetaProfile[] = [
     id: "bow-raw-crit",
     name: "Bow — Raw / affinity (baseline)",
     weaponKind: "bow",
-    description: "Straight bow TU4 baseline priorities (no elemental overlay).",
-    targets: baselineTargets("bow"),
+    description:
+      "Bow DPS raw path: drops Charge Master / Crit Element / Coalescence.",
+    targets: baselineTargets("bow").filter((t) => {
+      const base = weaponSkillPriorityFor("bow");
+      const role = base?.priorities.find((p) => p.skillName === t.skillName)
+        ?.role;
+      return role !== "element";
+    }),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority bow-baseline-tu4",
-      consultedAt: "2026-11-26",
+      source: "WeaponSkillPriority bow-baseline-tu4 (raw filter)",
+      consultedAt: "2026-11-27",
       patch: "TU4",
+      notes: "Matches Gogma DPS stamina soft-caps; no elemental weapon gems.",
+    },
+  },
+  {
+    id: "bow-comfort",
+    name: "Bow — Comfort (Con5, SS3)",
+    weaponKind: "bow",
+    description:
+      "Gogma Comfort path: Constitution to 5 and Stamina Surge 3; same offense cores as DPS baseline.",
+    targets: baselineTargets("bow").map((t) => {
+      if (t.skillName === "Constitution") {
+        return { ...t, usefulLevel: 5 };
+      }
+      if (t.skillName === "Stamina Surge") {
+        return { ...t, usefulLevel: 3 };
+      }
+      return t;
+    }),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "MH:Wilds Bow Compendium — Gogma Comfort (Con5, SS3) / Gorcher Comfort",
+      consultedAt: "2026-11-27",
+      patch: "TU4",
+      notes:
+        "Raises Con soft-cap to 5 so jewels fill Physique to max; SS stays capped at 3.",
     },
   },
   {
