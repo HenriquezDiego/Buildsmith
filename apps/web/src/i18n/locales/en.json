@@ -80,6 +80,17 @@
     "assumeTranscendence": "Assume armor transcendence",
     "assumeTranscendenceHint": "R5/R6: +1 slot levels (cap 3). R7/R8 unchanged. Unverified.",
     "transcendenceUnverified": "R5/R6 transcendence applied (unverified)",
-    "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED."
+    "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED.",
+    "gogmaFocusTitle": "Gogma Focus",
+    "gogmaFocusHint": "Tarred Device Focus from mhdb weapon rows (affinity −10 / +15 / 0). Sets coating or ammo table for the Gogma weapon.",
+    "gogmaFocusOverlay": "Ammo/coating skill bias:",
+    "gogmaFocus": {
+      "attack": "Attack",
+      "affinity": "Affinity",
+      "element": "Element"
+    },
+    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Normal capacity bias.",
+    "gogmaFocusAffinityHint": "Bow: Power coating. LBG: Normal+Pierce rapid. HBG: Pierce capacity bias.",
+    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: Pierce capacity bias."
   }
 }

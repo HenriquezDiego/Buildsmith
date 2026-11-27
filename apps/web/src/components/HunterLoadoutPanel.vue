@@ -153,11 +153,27 @@ const gogmaOdds = computed(() => {
               <template v-if="row.key === 'weapon' && (gogma || reinforcements.length)">
                 <div class="space-y-1.5 rounded-sm bg-ink-950/50 px-2 py-1.5">
                   <template v-if="gogma">
-                    <p class="truncate text-[11px] text-gold-400">
+                    <p
+                      v-if="gogma.focusLabel"
+                      class="truncate text-[11px] text-ember-400"
+                    >
+                      {{ gogma.focusLabel }}
+                      <span
+                        v-if="gogma.mechanic"
+                        class="text-bone-300"
+                      >· {{ gogma.mechanic }}</span>
+                    </p>
+                    <p
+                      v-if="gogma.setName !== '—'"
+                      class="truncate text-[11px] text-gold-400"
+                    >
                       {{ gogma.setName }}
                       <span class="tabular-nums text-bone-300">Lv {{ gogma.setLevel }}</span>
                     </p>
-                    <p class="truncate text-[11px] text-gold-400">
+                    <p
+                      v-if="gogma.groupName !== '—'"
+                      class="truncate text-[11px] text-gold-400"
+                    >
                       {{ gogma.groupName }}
                       <span class="tabular-nums text-bone-300">Lv {{ gogma.groupLevel }}</span>
                     </p>

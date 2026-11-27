@@ -1,6 +1,8 @@
 import type {
   ArmorSlot,
+  BowgunAmmoRow,
   DecorationSlots,
+  GogmaFocus,
   SkillGrant,
   SkillKind,
   WeaponKind,
@@ -51,6 +53,12 @@ export type WeaponDef = {
    * Detected when the same series-null name appears multiple times (element focus variants).
    */
   isGogma?: boolean;
+  /** Gogma Focus inferred from mhdb affinity (−10 / +15 / 0). */
+  gogmaFocus?: GogmaFocus;
+  /** Bow coatings from mhdb (Focus replaces Artian coating rules). */
+  coatings?: readonly string[];
+  /** LBG/HBG ammo table from mhdb (rapid/capacity differ by Focus). */
+  ammo?: readonly BowgunAmmoRow[];
   seriesId?: number | null;
   /** mhdb rarity — used to prefer final-form Artian/Gogma (rarity ≥ 8). */
   rarity?: number;

@@ -1,16 +1,46 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import type { WeaponKind } from "@buildsmith/engine";
+import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
+import { ammoSkillOverlayForGogmaFocus } from "@buildsmith/data";
 import { useBuilderStore, type ObjectiveMode } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
-import type { ElementKey } from "../lib/objectives";
+import {
+  elementFromMonster,
+  wantsElementSkills,
+  type ElementKey,
+} from "../lib/objectives";
 import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
 
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
 
-const orderedPriorities = computed(() =>
-  [...(builder.skillPriority?.priorities ?? [])].sort((a, b) => a.rank - b.rank),
+const orderedPriorities = computed(() => {
+  const rows = [...(builder.skillPriority?.priorities ?? [])].sort(
+    (a, b) => a.rank - b.rank,
+  );
+  let ele: ElementKey = builder.element;
+  if (
+    builder.objectiveMode === "monster" &&
+    builder.monsterId !== null &&
+    catalog.snapshot
+  ) {
+    ele = elementFromMonster(catalog.snapshot, builder.monsterId);
+  }
+  // Raw or LBG/HBG Attack/Affinity Focus: no Crit Element (physical ammo).
+  if (!wantsElementSkills(ele, builder.weaponKind, builder.gogmaFocus)) {
+    return rows.filter((r) => r.role !== "element");
+  }
+  return rows;
+});
+
+const gogmaFocusOptions: Array<{ id: GogmaFocus; hintKey: string }> = [
+  { id: "attack", hintKey: "bow.gogmaFocusAttackHint" },
+  { id: "affinity", hintKey: "bow.gogmaFocusAffinityHint" },
+  { id: "element", hintKey: "bow.gogmaFocusElementHint" },
+];
+
+const focusAmmoOverlay = computed(() =>
+  ammoSkillOverlayForGogmaFocus(builder.weaponKind, builder.gogmaFocus),
 );
 
 const monsters = computed(() =>
@@ -202,6 +232,52 @@ watch(
       >
         {{ $t("bow.modeMeta") }}
       </button>
+    </div>
+
+    <div
+      class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-display text-sm tracking-wide text-gold-400 uppercase">
+          {{ $t("bow.gogmaFocusTitle") }}
+        </h3>
+        <span class="text-[10px] uppercase tracking-widest text-ember-500">
+          {{ $t("bow.unverified") }}
+        </span>
+      </div>
+      <p class="text-xs text-bone-300">
+        {{ $t("bow.gogmaFocusHint") }}
+      </p>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <label
+          v-for="opt in gogmaFocusOptions"
+          :key="opt.id"
+          class="flex cursor-pointer flex-col gap-1 border border-ink-700 px-3 py-2 text-sm text-bone-100 has-[:checked]:border-ember-500"
+        >
+          <span class="flex items-center gap-2">
+            <input
+              v-model="builder.gogmaFocus"
+              type="radio"
+              class="accent-ember-500"
+              name="gogma-focus"
+              :value="opt.id"
+            >
+            {{ $t(`bow.gogmaFocus.${opt.id}`) }}
+          </span>
+          <span class="text-[10px] leading-snug text-bone-300">
+            {{ $t(opt.hintKey) }}
+          </span>
+        </label>
+      </div>
+      <p
+        v-if="focusAmmoOverlay.length"
+        class="text-[11px] text-bone-300"
+      >
+        {{ $t("bow.gogmaFocusOverlay") }}
+        <span class="text-bone-100">
+          {{ focusAmmoOverlay.map((s) => s.skillName).join(" · ") }}
+        </span>
+      </p>
     </div>
 
     <div

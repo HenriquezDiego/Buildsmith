@@ -1,5 +1,7 @@
 import {
   TRANSCENDENCE_PROFILE,
+  gogmaFocusLabel,
+  gogmaFocusMechanicSummary,
   reinforcementLabel,
   reinforcementValue,
   type GameSnapshot,
@@ -9,6 +11,7 @@ import {
   maxSkillLevel,
   predictTranscendenceSlots,
   type EquipmentCatalog,
+  type GogmaFocus,
   type ScoredBuild,
   type SkillIconKind,
 } from "@buildsmith/engine";
@@ -45,6 +48,11 @@ export type GogmaView = {
   groupName: string;
   setLevel: number;
   groupLevel: number;
+  /** Attack / Affinity / Element Focus from the chosen Gogma weapon row. */
+  focus: GogmaFocus | null;
+  focusLabel: string | null;
+  /** Coating or ammo summary from mhdb for that Focus row. */
+  mechanic: string | null;
 };
 
 export type SkillBarView = {
@@ -206,15 +214,25 @@ export function buildGogmaView(
   catalog: EquipmentCatalog,
 ): GogmaView | null {
   const g = scored.build.pins?.gogma;
-  if (!g) return null;
+  const weapon = catalog.weapons.get(scored.build.weaponId);
+  const focus = weapon?.gogmaFocus ?? null;
+  if (!g && !focus) return null;
   return {
-    setName: catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`,
-    groupName:
-      catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`,
-    setLevel:
-      scored.skills.find((s) => s.skillId === g.setSkillId)?.level ?? 0,
-    groupLevel:
-      scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0,
+    setName: g
+      ? (catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`)
+      : "—",
+    groupName: g
+      ? (catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`)
+      : "—",
+    setLevel: g
+      ? (scored.skills.find((s) => s.skillId === g.setSkillId)?.level ?? 0)
+      : 0,
+    groupLevel: g
+      ? (scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0)
+      : 0,
+    focus,
+    focusLabel: focus ? gogmaFocusLabel(focus) : null,
+    mechanic: weapon ? gogmaFocusMechanicSummary(weapon) : null,
   };
 }
 

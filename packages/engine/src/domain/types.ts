@@ -40,10 +40,25 @@ export type SkillGrant = {
   level: number;
 };
 
+/**
+ * Gogma Artian upgrade Focus (Tarred Device).
+ * Inferred from mhdb affinity on the three Gogma rows of each name:
+ * attack −10 / affinity +15 / element 0 (matches wiki Focus tables).
+ */
+export type GogmaFocus = "attack" | "affinity" | "element";
+
 /** Gogma/Artian reinforcement bonus (5 slots when fully reinforced). */
 export type ArtianReinforcement = {
   kind: "attack" | "affinity" | "element" | "sharpness-ammo";
   tier: "II" | "III" | "EX";
+};
+
+/** mhdb bowgun ammo row (subset used for focus/UI). */
+export type BowgunAmmoRow = {
+  kind: string;
+  level: number;
+  capacity: number;
+  rapid?: boolean;
 };
 
 /**

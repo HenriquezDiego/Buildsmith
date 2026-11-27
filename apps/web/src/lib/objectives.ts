@@ -1,11 +1,13 @@
 import {
+  ammoSkillOverlayForGogmaFocus,
+  BASELINE_AMMO_SKILL_NAMES,
   type GameSnapshot,
   type MetaProfile,
-  targetsFromWeaponPriority,
   weaponSkillPriorityFor,
 } from "@buildsmith/data";
 import {
   type EquipmentCatalog,
+  type GogmaFocus,
   type WeaponKind,
 } from "@buildsmith/engine";
 
@@ -36,6 +38,27 @@ export function findSkillIdByName(
 }
 
 /**
+ * Elemental skills (Crit Element, Element Attack, etc.) only when the build
+ * actually deals element damage — not Raw, and not LBG/HBG Attack/Affinity
+ * Focus (physical Normal/Pierce/Spread tables from mhdb).
+ */
+export function wantsElementSkills(
+  element: ElementKey,
+  weaponKind: WeaponKind = "bow",
+  gogmaFocus?: GogmaFocus,
+): boolean {
+  if (element === "raw") return false;
+  if (
+    (weaponKind === "light-bowgun" || weaponKind === "heavy-bowgun") &&
+    gogmaFocus !== undefined &&
+    gogmaFocus !== "element"
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
  * Default element/monster targets = weapon skill priority baseline
  * (ADR 0009) + optional Element Attack overlay.
  */
@@ -43,23 +66,40 @@ export function targetsForElement(
   catalog: EquipmentCatalog,
   element: ElementKey,
   weaponKind: WeaponKind = "bow",
+  gogmaFocus?: GogmaFocus,
 ): Array<{ skillId: number; weight: number }> {
   const targets: Array<{ skillId: number; weight: number }> = [];
-  const push = (name: string, weight: number) => {
+  const includeElement = wantsElementSkills(element, weaponKind, gogmaFocus);
+  const push = (name: string, weight: number, replace = false) => {
     const id = findSkillIdByName(catalog, name);
-    if (id !== undefined && !targets.some((t) => t.skillId === id)) {
-      targets.push({ skillId: id, weight });
+    if (id === undefined) return;
+    const existing = targets.find((t) => t.skillId === id);
+    if (existing) {
+      if (replace || weight > existing.weight) existing.weight = weight;
+      return;
     }
+    targets.push({ skillId: id, weight });
   };
 
-  if (element !== "raw") {
+  if (includeElement && element !== "raw") {
     push(ELEMENT_SKILL_NAMES[element], 3);
   }
 
   const profile = weaponSkillPriorityFor(weaponKind);
   if (profile) {
-    for (const t of targetsFromWeaponPriority(profile)) {
+    for (const t of [...profile.priorities].sort((a, b) => a.rank - b.rank)) {
+      if (!includeElement && t.role === "element") continue;
+      // Baseline ammo stand-ins yield to Focus overlay when present.
+      if (gogmaFocus && BASELINE_AMMO_SKILL_NAMES.has(t.skillName)) {
+        continue;
+      }
       push(t.skillName, t.weight);
+    }
+  }
+
+  if (gogmaFocus) {
+    for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
+      push(t.skillName, t.weight, true);
     }
   }
   return targets;

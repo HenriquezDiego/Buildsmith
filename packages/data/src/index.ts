@@ -29,6 +29,12 @@ export {
   weaponSkillPriorityFor,
 } from "./meta/weapon-priorities.js";
 export {
+  ammoSkillOverlayForGogmaFocus,
+  BASELINE_AMMO_SKILL_NAMES,
+  gogmaFocusLabel,
+  gogmaFocusMechanicSummary,
+} from "./meta/gogma-focus.js";
+export {
   MetaProfileSchema,
   WeaponSkillPrioritySchema,
 } from "./meta/schema.js";

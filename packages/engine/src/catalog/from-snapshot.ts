@@ -7,7 +7,12 @@ import type {
   SkillIconKind,
   WeaponDef,
 } from "./types.js";
-import type { ArmorSlot, SkillKind, WeaponKind } from "../domain/types.js";
+import type {
+  ArmorSlot,
+  GogmaFocus,
+  SkillKind,
+  WeaponKind,
+} from "../domain/types.js";
 
 const SKILL_ICON_KINDS = new Set<string>([
   "affinity",
@@ -51,6 +56,14 @@ export type MhdbSnapshotLike = {
     skills: ReadonlyArray<{ level: number; skill: { id: number } }>;
     series?: { id: number } | null;
     rarity?: number;
+    affinity?: number;
+    coatings?: readonly string[];
+    ammo?: ReadonlyArray<{
+      kind: string;
+      level: number;
+      capacity: number;
+      rapid?: boolean;
+    }>;
   }>;
   armor: ReadonlyArray<{
     id: number;
@@ -96,6 +109,22 @@ function asArmorSlot(kind: string): ArmorSlot {
 }
 
 /**
+ * Gogma Focus from mhdb affinity on the three rows of each Gogma name.
+ * Verified against all 14 Gogma weapon groups in mhdb + wiki Focus tables:
+ * Attack −10, Affinity +15, Element 0.
+ */
+export function gogmaFocusFromAffinity(
+  affinity: number | undefined,
+  isGogma: boolean,
+): GogmaFocus | undefined {
+  if (!isGogma || affinity === undefined) return undefined;
+  if (affinity === -10) return "attack";
+  if (affinity === 15) return "affinity";
+  if (affinity === 0) return "element";
+  return undefined;
+}
+
+/**
  * Maps an mhdb-shaped snapshot into the engine catalog.
  * Source: wilds.mhdb.io field shapes (consulted 2026-11-26).
  */
@@ -134,6 +163,7 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
       isArtian &&
       (w.rarity ?? 0) >= 8 &&
       (artianFinalNameCounts.get(w.name) ?? 0) > 1;
+    const gogmaFocus = gogmaFocusFromAffinity(w.affinity, isGogma);
     const weapon: WeaponDef = {
       id: w.id,
       name: w.name,
@@ -145,6 +175,18 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
       })),
       isArtian,
       ...(isGogma ? { isGogma: true } : {}),
+      ...(gogmaFocus ? { gogmaFocus } : {}),
+      ...(w.coatings?.length ? { coatings: [...w.coatings] } : {}),
+      ...(w.ammo?.length
+        ? {
+            ammo: w.ammo.map((a) => ({
+              kind: a.kind,
+              level: a.level,
+              capacity: a.capacity,
+              ...(a.rapid !== undefined ? { rapid: a.rapid } : {}),
+            })),
+          }
+        : {}),
       seriesId,
     };
     if (w.rarity !== undefined) weapon.rarity = w.rarity;

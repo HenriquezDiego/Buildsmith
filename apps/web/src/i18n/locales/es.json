@@ -80,6 +80,17 @@
     "assumeTranscendence": "Asumir trascendencia de armadura",
     "assumeTranscendenceHint": "R5/R6: +1 ranura (tope 3). R7/R8 sin cambio. No verificada.",
     "transcendenceUnverified": "Trascendencia R5/R6 aplicada (no verificada)",
-    "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO."
+    "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO.",
+    "gogmaFocusTitle": "Enfoque Gogma",
+    "gogmaFocusHint": "Focus del Tarred Device según filas mhdb (affinity −10 / +15 / 0). Define coating o tabla de munición del arma Gogma.",
+    "gogmaFocusOverlay": "Sesgo de skills ammo/coating:",
+    "gogmaFocus": {
+      "attack": "Attack",
+      "affinity": "Affinity",
+      "element": "Element"
+    },
+    "gogmaFocusAttackHint": "Bow: Close-range. LBG: Rapid Normal+Spread. HBG: más capacidad Normal.",
+    "gogmaFocusAffinityHint": "Bow: Power. LBG: Rapid Normal+Pierce. HBG: más capacidad Pierce.",
+    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Rapid Pierce+Spread. HBG: más capacidad Pierce."
   }
 }

@@ -8,5 +8,5 @@ export const bowPlugin: WeaponPlugin = {
   /** Scoring priorities live in @buildsmith/data WeaponSkillPriority (ADR 0009). */
   preferredSkillNames: [],
   notes:
-    "Coatings/charges deferred. Skill targets come from data-layer weapon priorities.",
+    "Gogma Focus selects coating (close-range / power / pierce) from mhdb. Skill targets from weapon priorities + Focus overlay.",
 };

@@ -13,6 +13,7 @@ import {
   enabledPlugins,
   getPlugin,
   optimizeBuild,
+  type GogmaFocus,
   type MarginalGain,
   type OptimizeRequest,
   type OptimizeResult,
@@ -38,6 +39,8 @@ export const useBuilderStore = defineStore("builder", () => {
   const weaponKind = ref<WeaponKind>("bow");
   const objectiveMode = ref<ObjectiveMode>("element");
   const element = ref<ElementKey>("fire");
+  /** Gogma Tarred Device Focus — drives weapon row + ammo/coating overlay. */
+  const gogmaFocus = ref<GogmaFocus>("element");
   const monsterId = ref<number | null>(null);
   const metaProfileId = ref<string | null>(null);
   const partWeights = ref<PartWeight[]>([]);
@@ -144,9 +147,19 @@ export const useBuilderStore = defineStore("builder", () => {
 
     if (objectiveMode.value === "monster" && monsterId.value !== null) {
       const ele = elementFromMonster(snap, monsterId.value);
-      return targetsForElement(cat, ele, weaponKind.value);
+      return targetsForElement(
+        cat,
+        ele,
+        weaponKind.value,
+        gogmaFocus.value,
+      );
     }
-    return targetsForElement(cat, element.value, weaponKind.value);
+    return targetsForElement(
+      cat,
+      element.value,
+      weaponKind.value,
+      gogmaFocus.value,
+    );
   }
 
   async function runOptimize(): Promise<void> {
@@ -166,16 +179,18 @@ export const useBuilderStore = defineStore("builder", () => {
         return;
       }
 
-      // Bow/LBG/HBG ideal reinforcements: prefer element presets (3 Atk + 2 Ele for Bow).
+      const reinforcementFocus =
+        gogmaFocus.value === "element" ? "element" : "raw";
       const baseReq: OptimizeRequest = {
         weaponKind: weaponKind.value,
         targets,
         beamPerSlot: 3,
         topN: 1,
         mode: "ideal",
+        gogmaFocus: gogmaFocus.value,
         idealReinforcements: idealReinforcementsFor(
           weaponKind.value,
-          "element",
+          reinforcementFocus,
         ),
         assumeTranscendence: assumeTranscendence.value,
         transcendenceEntries: TRANSCENDENCE_PROFILE.entries.map((e) => {
@@ -276,6 +291,7 @@ export const useBuilderStore = defineStore("builder", () => {
     weaponKind,
     objectiveMode,
     element,
+    gogmaFocus,
     monsterId,
     metaProfileId,
     partWeights,

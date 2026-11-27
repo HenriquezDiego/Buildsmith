@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { wantsElementSkills } from "./objectives";
+
+describe("wantsElementSkills", () => {
+  it("is false for Raw objective", () => {
+    expect(wantsElementSkills("raw", "bow", "element")).toBe(false);
+  });
+
+  it("is true for elemental Bow regardless of Focus (coatings still deal element)", () => {
+    expect(wantsElementSkills("fire", "bow", "attack")).toBe(true);
+    expect(wantsElementSkills("fire", "bow", "element")).toBe(true);
+  });
+
+  it("is false for LBG/HBG Attack or Affinity Focus (Normal/Pierce physical tables)", () => {
+    expect(wantsElementSkills("fire", "light-bowgun", "attack")).toBe(false);
+    expect(wantsElementSkills("fire", "heavy-bowgun", "affinity")).toBe(false);
+  });
+
+  it("is true for LBG/HBG Element Focus with an element selected", () => {
+    expect(wantsElementSkills("thunder", "light-bowgun", "element")).toBe(true);
+  });
+});

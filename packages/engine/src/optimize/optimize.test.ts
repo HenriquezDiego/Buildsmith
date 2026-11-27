@@ -134,6 +134,26 @@ describe("optimizeBuild", () => {
     expect(ids.some((id) => id === 3)).toBe(true);
   });
 
+  it("ideal mode respects gogmaFocus filter (attack → close-range row)", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      mode: "ideal",
+      gogmaFocus: "attack",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 2,
+      topN: 3,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    const ids = result.builds.map((b) => b.build.weaponId);
+    expect(ids.every((id) => id === 5 || id === 1)).toBe(true);
+    expect(ids).toContain(5);
+  });
+
   it("attaches ideal reinforcements on Gogma weapons", () => {
     const reinforcements = [
       { kind: "attack" as const, tier: "EX" as const },
@@ -190,6 +210,7 @@ describe("catalogFromSnapshot", () => {
           skills: [],
           series: null,
           rarity: 8,
+          affinity: 5,
         },
         {
           id: 3,
@@ -199,6 +220,8 @@ describe("catalogFromSnapshot", () => {
           skills: [],
           series: null,
           rarity: 8,
+          affinity: -10,
+          coatings: ["close-range"],
         },
         {
           id: 4,
@@ -208,6 +231,19 @@ describe("catalogFromSnapshot", () => {
           skills: [],
           series: null,
           rarity: 8,
+          affinity: 15,
+          coatings: ["power"],
+        },
+        {
+          id: 5,
+          name: "Calamitous Angel",
+          kind: "bow",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+          affinity: 0,
+          coatings: ["pierce"],
         },
       ],
       armor: [
@@ -247,6 +283,10 @@ describe("catalogFromSnapshot", () => {
     expect(catalog.weapons.get(2)?.isArtian).toBe(true);
     expect(catalog.weapons.get(2)?.isGogma).toBeUndefined();
     expect(catalog.weapons.get(3)?.isGogma).toBe(true);
-    expect(catalog.weapons.get(4)?.isGogma).toBe(true);
+    expect(catalog.weapons.get(3)?.gogmaFocus).toBe("attack");
+    expect(catalog.weapons.get(3)?.coatings).toEqual(["close-range"]);
+    expect(catalog.weapons.get(4)?.gogmaFocus).toBe("affinity");
+    expect(catalog.weapons.get(5)?.gogmaFocus).toBe("element");
+    expect(catalog.weapons.get(5)?.coatings).toEqual(["pierce"]);
   });
 });

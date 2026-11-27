@@ -229,7 +229,13 @@ function candidateWeapons(
       if (request.mode === "ideal") {
         if ((w.rarity ?? 0) < ARTIAN_FINAL_RARITY) return false;
         // Prefer Gogma finals (higher reinforcement caps) over base Artian R8.
-        if (hasGogmaFinal) return w.isGogma === true;
+        if (hasGogmaFinal) {
+          if (w.isGogma !== true) return false;
+          if (request.gogmaFocus && w.gogmaFocus !== request.gogmaFocus) {
+            return false;
+          }
+          return true;
+        }
         return true;
       }
       return true;
@@ -476,6 +482,7 @@ function marginalRequest(
   if (request.idealReinforcements) {
     next.idealReinforcements = request.idealReinforcements;
   }
+  if (request.gogmaFocus) next.gogmaFocus = request.gogmaFocus;
   return next;
 }
 

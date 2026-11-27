@@ -17,7 +17,7 @@ export type OpenDecoSlot = {
 
 /** Skills we never use as leftover fillers on DPS-oriented packs. */
 const FILLER_DENY =
-  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance/i;
+  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance|critical element|critical status|fire attack|water attack|thunder attack|ice attack|dragon attack|charge master|convert element/i;
 
 /** Soft-fill preference for leftover armor (and weapon) holes. */
 const FILLER_WEIGHT: Readonly<Record<string, number>> = {

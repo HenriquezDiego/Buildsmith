@@ -5,7 +5,9 @@ export type {
   BuildObjectiveKind,
   DecorationSlots,
   SkillGrant,
+  GogmaFocus,
   ArtianReinforcement,
+  BowgunAmmoRow,
   RandomPins,
   BuildLoadout,
 } from "./domain/types.js";
@@ -22,7 +24,10 @@ export type {
   CharmDef,
 } from "./catalog/types.js";
 export { maxSkillLevel } from "./catalog/types.js";
-export { catalogFromSnapshot } from "./catalog/from-snapshot.js";
+export {
+  catalogFromSnapshot,
+  gogmaFocusFromAffinity,
+} from "./catalog/from-snapshot.js";
 export type { MhdbSnapshotLike } from "./catalog/from-snapshot.js";
 
 export { aggregateSkills } from "./skills/aggregate.js";

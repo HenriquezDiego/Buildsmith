@@ -7,5 +7,6 @@ export const lightBowgunPlugin: WeaponPlugin = {
   damageType: "pierce",
   /** Scoring priorities live in @buildsmith/data WeaponSkillPriority (ADR 0009). */
   preferredSkillNames: [],
-  notes: "Ammo types / rapid fire from mhdb; not simulated in v1 score.",
+  notes:
+    "Gogma Focus selects LBG rapid/ammo table from mhdb. Skill targets from priorities + Focus ammo overlay.",
 };

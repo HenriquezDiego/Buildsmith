@@ -1,4 +1,9 @@
-import type { BuildLoadout, RandomPins, WeaponKind } from "../domain/types.js";
+import type {
+  BuildLoadout,
+  GogmaFocus,
+  RandomPins,
+  WeaponKind,
+} from "../domain/types.js";
 import type { AggregatedSkill } from "../skills/aggregate.js";
 import type {
   BuildDifficulty,
@@ -40,6 +45,11 @@ export type OptimizeRequest = {
    * Applied when the chosen weapon is Artian and pins do not already fix them.
    */
   idealReinforcements?: readonly import("../domain/types.js").ArtianReinforcement[];
+  /**
+   * Prefer this Gogma Focus row (attack / affinity / element).
+   * Filters ideal Artian candidates when Gogma finals exist for the weapon kind.
+   */
+  gogmaFocus?: GogmaFocus;
 };
 
 export type ScoredBuild = {
