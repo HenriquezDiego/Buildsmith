@@ -27,7 +27,7 @@ import {
   packDecorationsForBuild,
   type OpenDecoSlot,
 } from "./decorations.js";
-import { scoreSkills } from "./score.js";
+import { marginalSkillScore, scoreSkills } from "./score.js";
 import type {
   MarginalGain,
   OptimizeRequest,
@@ -47,7 +47,10 @@ function pieceTargetScore(
   let s = 0;
   for (const g of grants) {
     const t = targets.find((x) => x.skillId === g.skillId);
-    if (t) s += g.level * t.weight;
+    if (t) {
+      // Piece innate levels scored from 0 (no prior context on the piece alone).
+      s += marginalSkillScore(0, g.level, t.weight, t.usefulLevel);
+    }
     const def = catalog.skills.get(g.skillId);
     if (def?.kind === "set" || def?.kind === "group") {
       s += 0.05;
@@ -94,6 +97,7 @@ function fillBuildDecorations(
   },
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
+  options?: { reserveComfortSlots?: number },
 ): BuildLoadout {
   const grants: { skillId: number; level: number }[] = [];
   const open: OpenDecoSlot[] = [];
@@ -139,7 +143,9 @@ function fillBuildDecorations(
 
   // Gogma set/group are piece-count skills; they don't consume decoration caps.
   const levels = baseSkillLevels(grants, catalog);
-  const packed = packDecorationsForBuild(open, levels, catalog, targets);
+  const packed = packDecorationsForBuild(open, levels, catalog, targets, {
+    reserveComfortSlots: options?.reserveComfortSlots ?? 0,
+  });
 
   const build: BuildLoadout = {
     weaponId: base.weaponId,
@@ -149,6 +155,9 @@ function fillBuildDecorations(
   };
   if (packed.charmDecorationIds.length > 0) {
     build.charmDecorationIds = packed.charmDecorationIds;
+  }
+  if (packed.comfortDecorationIds.length > 0) {
+    build.comfortDecorationIds = packed.comfortDecorationIds;
   }
   if (base.charmId !== undefined) build.charmId = base.charmId;
   if (base.pins) build.pins = base.pins;
@@ -550,6 +559,11 @@ export function optimizeBuild(
             partial,
             workingCatalog,
             request.targets,
+            {
+              ...(request.reserveComfortSlots !== undefined
+                ? { reserveComfortSlots: request.reserveComfortSlots }
+                : {}),
+            },
           );
           const row = evaluate(build, workingCatalog, request.targets);
           if (row) {

@@ -260,6 +260,10 @@ function setBuildMode(mode: BuildMode): void {
             <span class="truncate">
               {{ row.skillName }}
               <span class="text-bone-300/70">· {{ row.role }}</span>
+              <span
+                v-if="row.usefulLevel !== undefined"
+                class="text-ember-500/90"
+              >· ≤{{ row.usefulLevel }}</span>
             </span>
           </span>
           <span class="shrink-0 text-bone-300">

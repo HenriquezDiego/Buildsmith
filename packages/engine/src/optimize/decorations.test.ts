@@ -67,4 +67,41 @@ describe("packDecorationsForBuild", () => {
     );
     expect(packed.armorDecorationIds.head).toEqual([]);
   });
+
+  it("does not gem past usefulLevel soft-cap (e.g. Con 3)", () => {
+    // Attack Boost (72) stands in: already at soft-cap 3, jewels must not push to 5.
+    const levels = baseSkillLevels([{ skillId: 72, level: 3 }], catalog);
+    const packed = packDecorationsForBuild(
+      [
+        { owner: "weapon", size: 3 },
+        { owner: "weapon", size: 3 },
+        { owner: "weapon", size: 3 },
+      ],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2.4, usefulLevel: 3 }],
+    );
+    expect(packed.weaponDecorationIds).toEqual([]);
+    expect(levels.get(72)).toBe(3);
+  });
+
+  it("reserves armor holes for comfort instead of stuffing DPS targets", () => {
+    // Only armor deco in fixture is Tenderizer (skill 3). With reserve=1 and
+    // no comfort decos in the mini catalog, the reserved hole stays empty.
+    const levels = baseSkillLevels([], catalog);
+    const packed = packDecorationsForBuild(
+      [
+        { owner: "weapon", size: 1 },
+        { owner: "head", size: 1 },
+      ],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2 }],
+      { reserveComfortSlots: 1 },
+    );
+    // Head reserved for comfort — fixture has no comfort jewel, so empty.
+    expect(packed.armorDecorationIds.head).toEqual([]);
+    // Weapon still packs Attack jewel for the target.
+    expect(packed.weaponDecorationIds.length).toBeGreaterThan(0);
+  });
 });

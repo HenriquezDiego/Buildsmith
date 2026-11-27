@@ -2,6 +2,8 @@
 defineProps<{
   slots: number[];
   filled: number[];
+  /** Parallel to filled — comfort/utility reserved jewels. */
+  comfortFilled?: boolean[];
 }>();
 </script>
 
@@ -14,8 +16,17 @@ defineProps<{
       v-for="(size, i) in slots"
       :key="i"
       class="deco-slot"
-      :class="{ 'is-filled': filled[i] !== undefined }"
-      :title="filled[i] !== undefined ? `Jewel #${filled[i]} · slot ${size}` : `Empty [${size}]`"
+      :class="{
+        'is-filled': filled[i] !== undefined,
+        'is-comfort': comfortFilled?.[i] === true,
+      }"
+      :title="
+        comfortFilled?.[i]
+          ? `Comfort jewel · slot ${size} (swappable)`
+          : filled[i] !== undefined
+            ? `Jewel #${filled[i]} · slot ${size}`
+            : `Empty [${size}]`
+      "
     />
   </div>
 </template>

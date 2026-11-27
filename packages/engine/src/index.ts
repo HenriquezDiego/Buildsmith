@@ -47,6 +47,11 @@ export {
   IDEAL_CHARM_SLOTS,
 } from "./optimize/ideal-charm.js";
 export {
+  scoreSkills,
+  scoreSkillLevels,
+  marginalSkillScore,
+} from "./optimize/score.js";
+export {
   greedyFillDecorations,
   packDecorationsForBuild,
   marginalTargetValue,

@@ -231,12 +231,12 @@ export const useBuilderStore = defineStore("builder", () => {
       }
 
       if (buildMode.value === "reachable") {
-        // Top weapons OK; only craftable talismans (no synthetic RNG charm).
+        // Top weapons OK; craftable talisman; reserve armor holes for comfort jewels.
         const reachCat = reachableCatalog(cat, snap);
         result.value = optimizeBuild(reachCat, {
           ...baseReq,
           mode: "ideal",
-          // Explicitly no pins.charm — candidateCharms uses craftables only.
+          reserveComfortSlots: 3,
         });
         return;
       }

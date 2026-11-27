@@ -247,14 +247,26 @@ const gogmaOdds = computed(() => {
                     v-for="(j, ji) in row.jewels"
                     :key="`${row.key}-${j.id}-${ji}`"
                     class="piece-gem-row grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-1.5 text-[11px] leading-snug text-bone-300"
+                    :class="j.comfort ? 'rounded-sm border border-dashed border-moss-500/55 bg-moss-500/10 px-1 py-0.5' : ''"
                   >
                     <span class="tabular-nums text-gold-500">[{{ j.slot }}]</span>
                     <span class="min-w-0">
-                      <span class="block truncate text-bone-100">{{ j.name }}</span>
+                      <span class="flex flex-wrap items-center gap-1">
+                        <span class="truncate text-bone-100">{{ j.name }}</span>
+                        <span
+                          v-if="j.comfort"
+                          class="shrink-0 rounded-sm bg-moss-500/25 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-moss-400"
+                          :title="$t('loadout.comfortJewelHint')"
+                        >{{ $t("loadout.comfortJewel") }}</span>
+                      </span>
                       <span
                         v-if="j.skillLabel"
                         class="block truncate text-bone-300/85"
                       >{{ j.skillLabel }}</span>
+                      <span
+                        v-if="j.comfort"
+                        class="block text-[10px] text-moss-400/90"
+                      >{{ $t("loadout.comfortJewelHint") }}</span>
                     </span>
                   </li>
                 </ul>
@@ -264,6 +276,7 @@ const gogmaOdds = computed(() => {
               class="mt-1"
               :slots="row.slots"
               :filled="row.filled"
+              :comfort-filled="row.comfortFilled"
             />
           </li>
         </ul>

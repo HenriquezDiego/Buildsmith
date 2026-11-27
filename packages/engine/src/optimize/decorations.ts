@@ -8,6 +8,7 @@ import type {
   SkillGrant,
 } from "../domain/types.js";
 import { ARMOR_SLOTS } from "../domain/types.js";
+import { marginalSkillScore } from "./score.js";
 import type { SkillTarget } from "./types.js";
 
 export type OpenDecoSlot = {
@@ -49,6 +50,30 @@ const FILLER_WEIGHT: Readonly<Record<string, number>> = {
 
 const DEFAULT_FILLER_WEIGHT = 0.25;
 
+/**
+ * Comfort / utility / survival jewels for reserved reachable slots.
+ * Allowed even when listed in FILLER_DENY for DPS soft-fill.
+ */
+const COMFORT_WEIGHT: Readonly<Record<string, number>> = {
+  earplugs: 1.2,
+  "divine blessing": 1.15,
+  "evade window": 1.1,
+  "evade extender": 1.05,
+  "stun resistance": 1.0,
+  "flinch free": 0.95,
+  "recovery up": 0.9,
+  "recovery speed": 0.85,
+  "tool specialist": 0.8,
+  "wide-range": 0.7,
+};
+
+const DEFAULT_COMFORT_WEIGHT = 0;
+
+export type PackDecorationOptions = {
+  /** Armor/charm holes held back for comfort jewels (reachable mode). */
+  reserveComfortSlots?: number;
+};
+
 function skillCap(catalog: EquipmentCatalog, skillId: number): number {
   const def = catalog.skills.get(skillId);
   return def ? maxSkillLevel(def) : Number.POSITIVE_INFINITY;
@@ -87,9 +112,14 @@ export function marginalTargetValue(
     if (!t) continue;
     const cur = levels.get(g.skillId) ?? 0;
     const cap = skillCap(catalog, g.skillId);
-    if (cur >= cap) continue;
-    const added = Math.min(g.level, cap - cur);
-    if (added > 0) s += added * t.weight;
+    // Hard stop at usefulLevel — do not gem past soft-cap (e.g. Con 3, Burst 2).
+    const stop =
+      t.usefulLevel !== undefined ? Math.min(cap, t.usefulLevel) : cap;
+    if (cur >= stop) continue;
+    const added = Math.min(g.level, stop - cur);
+    if (added > 0) {
+      s += marginalSkillScore(cur, added, t.weight, t.usefulLevel);
+    }
   }
   return s;
 }
@@ -97,11 +127,13 @@ export function marginalTargetValue(
 /**
  * Soft filler value for leftover slots: under-cap combat skills only.
  * Blocks resist / gathering / QoL jewels (Water Res, Iron Skin, etc.).
+ * Respects target usefulLevel so fillers do not push Con/Burst past soft-caps.
  */
 export function marginalFillerValue(
   grants: readonly SkillGrant[],
   levels: ReadonlyMap<number, number>,
   catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[] = [],
 ): number {
   let s = 0;
   for (const g of grants) {
@@ -111,12 +143,43 @@ export function marginalFillerValue(
     if (def?.kind === "set" || def?.kind === "group") continue;
     const cur = levels.get(g.skillId) ?? 0;
     const cap = skillCap(catalog, g.skillId);
-    if (cur >= cap) continue;
-    const added = Math.min(g.level, cap - cur);
+    const target = targets.find((t) => t.skillId === g.skillId);
+    const stop =
+      target?.usefulLevel !== undefined
+        ? Math.min(cap, target.usefulLevel)
+        : cap;
+    if (cur >= stop) continue;
+    const added = Math.min(g.level, stop - cur);
     if (added <= 0) continue;
     const weight =
       FILLER_WEIGHT[name.toLowerCase()] ?? DEFAULT_FILLER_WEIGHT;
     s += added * weight;
+  }
+  return s;
+}
+
+/** Comfort/utility jewel value for reserved reachable holes. */
+export function marginalComfortValue(
+  grants: readonly SkillGrant[],
+  levels: ReadonlyMap<number, number>,
+  catalog: EquipmentCatalog,
+): number {
+  let s = 0;
+  for (const g of grants) {
+    const name = skillName(catalog, g.skillId);
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const weight = COMFORT_WEIGHT[key] ?? DEFAULT_COMFORT_WEIGHT;
+    if (weight <= 0) continue;
+    const def = catalog.skills.get(g.skillId);
+    if (def?.kind === "set" || def?.kind === "group") continue;
+    const cur = levels.get(g.skillId) ?? 0;
+    const cap = skillCap(catalog, g.skillId);
+    // Soft comfort caps — usually 3 is enough.
+    const stop = Math.min(cap, 3);
+    if (cur >= stop) continue;
+    const added = Math.min(g.level, stop - cur);
+    if (added > 0) s += added * weight;
   }
   return s;
 }
@@ -164,6 +227,8 @@ export type PackedDecorations = {
   weaponDecorationIds: number[];
   armorDecorationIds: Partial<Record<ArmorSlot, number[]>>;
   charmDecorationIds: number[];
+  /** Ids placed during the comfort reserve pass. */
+  comfortDecorationIds: number[];
 };
 
 function pushDeco(
@@ -228,9 +293,31 @@ function pickBestDeco(
 }
 
 /**
+ * Pick the smallest armor/charm holes to reserve for comfort (reachable mode).
+ * Weapon slots stay on the DPS path.
+ */
+function takeComfortReserve(
+  holes: readonly OpenDecoSlot[],
+  count: number,
+): { reserved: OpenDecoSlot[]; rest: OpenDecoSlot[] } {
+  if (count <= 0) return { reserved: [], rest: [...holes] };
+  const armorish = holes
+    .filter((h) => h.owner !== "weapon")
+    .sort(
+      (a, b) =>
+        a.size - b.size || String(a.owner).localeCompare(String(b.owner)),
+    );
+  const reserved = armorish.slice(0, count);
+  const reservedSet = new Set(reserved);
+  const rest = holes.filter((h) => !reservedSet.has(h));
+  return { reserved, rest };
+}
+
+/**
  * Global decoration pack across weapon + armor.
- * 1) Hard pass: only jewels that raise explicit targets under cap.
- * 2) Soft pass: leftover holes get combat fillers (Burst, Might, …) — never resists.
+ * 1) Hard pass: jewels that raise explicit targets under soft-cap.
+ * 2) Soft pass: leftover combat fillers (never resists).
+ * 3) Optional comfort pass on reserved armor/charm holes (reachable).
  *
  * Armor holes often cannot take weapon-only jewels (Fire Attack, etc.), so the
  * soft pass is what actually completes armor gem slots.
@@ -240,19 +327,27 @@ export function packDecorationsForBuild(
   levels: Map<number, number>,
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
+  options: PackDecorationOptions = {},
 ): PackedDecorations {
   const out: PackedDecorations = {
     weaponDecorationIds: [],
     armorDecorationIds: {},
     charmDecorationIds: [],
+    comfortDecorationIds: [],
   };
   for (const slot of ARMOR_SLOTS) {
     out.armorDecorationIds[slot] = [];
   }
 
   const pool = [...catalog.decorations.values()];
+  const reserveN = Math.max(0, options.reserveComfortSlots ?? 0);
+  const { reserved: comfortHoles, rest: dpsHoles } = takeComfortReserve(
+    openSlots,
+    reserveN,
+  );
+
   // Mix owners of equal size so armor is not starved after weapon 3-3-3.
-  const ordered = [...openSlots].sort((a, b) => {
+  const ordered = [...dpsHoles].sort((a, b) => {
     if (b.size !== a.size) return b.size - a.size;
     if (a.owner === "weapon" && b.owner !== "weapon") return 1;
     if (b.owner === "weapon" && a.owner !== "weapon") return -1;
@@ -287,7 +382,7 @@ export function packDecorationsForBuild(
       hole,
       pool,
       levels,
-      (grants, lv) => marginalFillerValue(grants, lv, catalog),
+      (grants, lv) => marginalFillerValue(grants, lv, catalog, targets),
       false,
     );
     if (!pick) continue;
@@ -295,6 +390,23 @@ export function packDecorationsForBuild(
     if (!deco) continue;
     applyGrantsToLevels(levels, deco.skills, catalog);
     pushDeco(out, hole.owner, pick.id);
+  }
+
+  // Reserved holes: comfort/utility only — leave empty if nothing fits.
+  for (const hole of comfortHoles) {
+    const pick = pickBestDeco(
+      hole,
+      pool,
+      levels,
+      (grants, lv) => marginalComfortValue(grants, lv, catalog),
+      false,
+    );
+    if (!pick) continue;
+    const deco = catalog.decorations.get(pick.id);
+    if (!deco) continue;
+    applyGrantsToLevels(levels, deco.skills, catalog);
+    pushDeco(out, hole.owner, pick.id);
+    out.comfortDecorationIds.push(pick.id);
   }
 
   return out;

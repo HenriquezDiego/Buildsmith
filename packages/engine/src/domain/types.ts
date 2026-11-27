@@ -92,5 +92,10 @@ export type BuildLoadout = {
   armorDecorationIds: Partial<Record<ArmorSlot, readonly number[]>>;
   /** Decorations on an RNG / ideal talisman (`pins.charm.slots`). */
   charmDecorationIds?: readonly number[];
+  /**
+   * Decoration ids placed in reserved comfort holes (reachable mode).
+   * UI highlights these as swappable utility/survival jewels.
+   */
+  comfortDecorationIds?: readonly number[];
   pins?: RandomPins;
 };

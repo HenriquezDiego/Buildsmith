@@ -18,6 +18,11 @@ import type {
 export type SkillTarget = {
   skillId: number;
   weight: number;
+  /**
+   * Soft-cap: levels at/under this get full weight; excess is nearly worthless.
+   * Omit to score all levels up to the skill max.
+   */
+  usefulLevel?: number;
 };
 
 export type OptimizeMode = "ideal" | "pinned";
@@ -50,6 +55,11 @@ export type OptimizeRequest = {
    * Filters ideal Artian candidates when Gogma finals exist for the weapon kind.
    */
   gogmaFocus?: GogmaFocus;
+  /**
+   * Reserve this many armor/charm jewel holes for comfort/utility packing
+   * (Earplugs, Divine Blessing, Evade, …). Used by “reachable” builds.
+   */
+  reserveComfortSlots?: number;
 };
 
 export type ScoredBuild = {

@@ -28,10 +28,17 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("puts Constitution near the top for Bow", () => {
+  it("soft-caps Constitution at 3 and Burst at 2 for Bow DPS", () => {
     const bow = weaponSkillPriorityFor("bow")!;
-    const constitution = bow.priorities.find((x) => x.skillName === "Constitution");
-    expect(constitution?.rank).toBe(1);
+    const constitution = bow.priorities.find(
+      (x) => x.skillName === "Constitution",
+    )!;
+    const burst = bow.priorities.find((x) => x.skillName === "Burst")!;
+    const wex = bow.priorities.find((x) => x.skillName === "Weakness Exploit")!;
+    expect(constitution.usefulLevel).toBe(3);
+    expect(burst.usefulLevel).toBe(2);
+    expect(wex.rank).toBeLessThan(constitution.rank);
+    expect(wex.weight).toBeGreaterThan(constitution.weight);
   });
 
   it("prioritizes Ballistics, Opening Shot, and Rapid Fire Up on LBG", () => {
@@ -47,10 +54,14 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(antivirus.weight).toBeGreaterThan(attack.weight);
   });
 
-  it("exports optimizer targets sorted by rank", () => {
+  it("exports optimizer targets sorted by rank with soft-caps", () => {
     const bow = weaponSkillPriorityFor("bow")!;
     const targets = targetsFromWeaponPriority(bow);
-    expect(targets[0]?.skillName).toBe("Constitution");
+    expect(targets[0]?.skillName).toBe("Weakness Exploit");
     expect(targets.at(-1)?.skillName).toBe("Attack Boost");
+    expect(
+      targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
+    ).toBe(3);
+    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(2);
   });
 });

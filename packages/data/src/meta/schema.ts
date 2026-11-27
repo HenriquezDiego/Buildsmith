@@ -21,6 +21,8 @@ export const WeaponKindSchema = z.enum([
 export const MetaSkillTargetSchema = z.object({
   skillName: z.string().min(1),
   weight: z.number().positive(),
+  /** Soft-cap: levels above this score almost nothing (e.g. Burst 1, Con 3). */
+  usefulLevel: z.number().int().positive().optional(),
 });
 
 export const MetaProfileSchema = z.object({
@@ -50,6 +52,11 @@ export const WeaponSkillPriorityEntrySchema = z.object({
   /** Beam weight (ADR 0006); typically decreases with rank. */
   weight: z.number().positive(),
   role: SkillPriorityRoleSchema,
+  /**
+   * Soft-cap for scoring / deco packing. Missing = value all ranks to max.
+   * Examples: Burst 1, Constitution 3 on DPS Bow.
+   */
+  usefulLevel: z.number().int().positive().optional(),
 });
 
 export const WeaponSkillPrioritySchema = z.object({

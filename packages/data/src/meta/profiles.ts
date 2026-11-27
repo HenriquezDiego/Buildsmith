@@ -23,7 +23,10 @@ function withElementOverlay(
   const base = baselineTargets(weaponKind).filter(
     (t) => t.skillName !== elementSkill,
   );
-  return [{ skillName: elementSkill, weight: elementWeight }, ...base];
+  return [
+    { skillName: elementSkill, weight: elementWeight, usefulLevel: 3 },
+    ...base,
+  ];
 }
 
 /**

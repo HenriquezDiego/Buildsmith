@@ -21,6 +21,8 @@ export type JewelView = {
   name: string;
   slot: number;
   skillLabel: string;
+  /** Reachable-mode comfort/utility jewel — highlighted as swappable. */
+  comfort?: boolean;
 };
 
 /** Innate skill on a weapon / armor / charm piece (before decorations). */
@@ -38,6 +40,8 @@ export type SlotView = {
   name: string;
   slots: number[];
   filled: number[];
+  /** Parallel to filled — true when that jewel is a reserved comfort pick. */
+  comfortFilled: boolean[];
   /** Skills built into the piece (not from jewels). */
   innateSkills: PieceSkillView[];
   jewels: JewelView[];
@@ -90,9 +94,20 @@ function decoIdsFor(
   return [...(build.armorDecorationIds[key] ?? [])];
 }
 
+function takeComfortMark(
+  decoId: number,
+  comfortLeft: number[],
+): boolean {
+  const idx = comfortLeft.indexOf(decoId);
+  if (idx < 0) return false;
+  comfortLeft.splice(idx, 1);
+  return true;
+}
+
 function jewelsFor(
   decoIds: readonly number[],
   catalog: EquipmentCatalog,
+  comfortLeft: number[],
 ): JewelView[] {
   return decoIds.map((id) => {
     const deco = catalog.decorations.get(id);
@@ -103,11 +118,13 @@ function jewelsFor(
           return `${name} ${g.level}`;
         })
         .join(", ") ?? "";
+    const comfort = takeComfortMark(id, comfortLeft);
     return {
       id,
       name: deco?.name ?? `#${id}`,
       slot: deco?.slot ?? 0,
       skillLabel: skillBits,
+      ...(comfort ? { comfort: true } : {}),
     };
   });
 }
@@ -138,7 +155,11 @@ export function buildEquipmentRows(
   const rule = TRANSCENDENCE_PROFILE.slotUpgradeRule;
   const assume = options?.assumeTranscendence === true && rule !== undefined;
 
+  // Consumed as we walk rows so each comfort placement marks once.
+  const comfortLeft = [...(b.comfortDecorationIds ?? [])];
+
   const weaponFilled = decoIdsFor(b, "weapon");
+  const weaponJewels = jewelsFor(weaponFilled, catalog, comfortLeft);
   const rows: SlotView[] = [
     {
       key: "weapon",
@@ -146,8 +167,9 @@ export function buildEquipmentRows(
       name: weapon?.name ?? `#${b.weaponId}`,
       slots: [...(weapon?.slots ?? [])],
       filled: weaponFilled,
+      comfortFilled: weaponJewels.map((j) => j.comfort === true),
       innateSkills: innateSkillsFor(weapon?.skills ?? [], catalog),
-      jewels: jewelsFor(weaponFilled, catalog),
+      jewels: weaponJewels,
     },
   ];
 
@@ -160,14 +182,16 @@ export function buildEquipmentRows(
         ? predictTranscendenceSlots(baseSlots, piece.rarity, rule)
         : baseSlots;
     const filled = id !== undefined ? decoIdsFor(b, slot) : [];
+    const jewels = jewelsFor(filled, catalog, comfortLeft);
     rows.push({
       key: slot,
       labelKey: `loadout.${slot}`,
       name: piece?.name ?? "—",
       slots,
       filled,
+      comfortFilled: jewels.map((j) => j.comfort === true),
       innateSkills: innateSkillsFor(piece?.skills ?? [], catalog),
-      jewels: jewelsFor(filled, catalog),
+      jewels,
     });
   }
 
@@ -199,6 +223,7 @@ export function buildEquipmentRows(
   })();
 
   const charmFilled = [...(b.charmDecorationIds ?? [])];
+  const charmJewels = jewelsFor(charmFilled, catalog, comfortLeft);
 
   rows.push({
     key: "charm",
@@ -206,8 +231,9 @@ export function buildEquipmentRows(
     name: charmName,
     slots: charmSlots,
     filled: charmFilled,
+    comfortFilled: charmJewels.map((j) => j.comfort === true),
     innateSkills: innateSkillsFor(charmGrants, catalog),
-    jewels: jewelsFor(charmFilled, catalog),
+    jewels: charmJewels,
   });
 
   return rows;

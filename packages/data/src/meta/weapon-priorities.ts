@@ -12,31 +12,87 @@ const RAW: WeaponSkillPriority[] = [
     weaponKind: "bow",
     name: "Bow — TU4 baseline",
     description:
-      "Dash-dance stamina first, then WEX/Agitator/Crit Boost. Attack Boost kept low.",
+      "Offense first (WEX/Agitator/Crit Boost/Burst2). Constitution soft-capped at 3 so DPS jewels win over Con 4–5. Attack Boost low.",
     priorities: [
-      { rank: 1, skillName: "Constitution", weight: 3.2, role: "core" },
-      { rank: 2, skillName: "Stamina Surge", weight: 2.9, role: "core" },
-      { rank: 3, skillName: "Weakness Exploit", weight: 2.7, role: "core" },
-      { rank: 4, skillName: "Agitator", weight: 2.6, role: "core" },
-      { rank: 5, skillName: "Critical Boost", weight: 2.3, role: "core" },
-      { rank: 6, skillName: "Burst", weight: 2.0, role: "core" },
-      { rank: 7, skillName: "Counterstrike", weight: 1.8, role: "core" },
-      { rank: 8, skillName: "Antivirus", weight: 1.7, role: "core" },
-      { rank: 9, skillName: "Critical Element", weight: 1.6, role: "element" },
-      { rank: 10, skillName: "Spread/Power Shots", weight: 1.4, role: "weapon" },
-      { rank: 11, skillName: "Ballistics", weight: 1.3, role: "weapon" },
-      { rank: 12, skillName: "Tetrad Shot", weight: 1.2, role: "weapon" },
-      { rank: 13, skillName: "Critical Eye", weight: 1.1, role: "filler" },
-      { rank: 14, skillName: "Attack Boost", weight: 0.8, role: "filler" },
+      { rank: 1, skillName: "Weakness Exploit", weight: 3.3, role: "core" },
+      { rank: 2, skillName: "Agitator", weight: 3.2, role: "core" },
+      { rank: 3, skillName: "Critical Boost", weight: 3.0, role: "core" },
+      {
+        rank: 4,
+        skillName: "Burst",
+        weight: 2.8,
+        role: "core",
+        usefulLevel: 2,
+      },
+      {
+        rank: 5,
+        skillName: "Antivirus",
+        weight: 2.6,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 6,
+        skillName: "Constitution",
+        weight: 2.4,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 7,
+        skillName: "Stamina Surge",
+        weight: 2.2,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 8,
+        skillName: "Maximum Might",
+        weight: 2.0,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 9,
+        skillName: "Counterstrike",
+        weight: 1.85,
+        role: "core",
+        usefulLevel: 3,
+      },
+      { rank: 10, skillName: "Critical Element", weight: 1.7, role: "element" },
+      {
+        rank: 11,
+        skillName: "Coalescence",
+        weight: 1.55,
+        role: "element",
+        usefulLevel: 3,
+      },
+      { rank: 12, skillName: "Spread/Power Shots", weight: 1.45, role: "weapon" },
+      {
+        rank: 13,
+        skillName: "Ballistics",
+        weight: 1.35,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 14,
+        skillName: "Tetrad Shot",
+        weight: 1.2,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      { rank: 15, skillName: "Critical Eye", weight: 1.0, role: "filler" },
+      { rank: 16, skillName: "Attack Boost", weight: 0.55, role: "filler" },
     ],
     attribution: {
       tag: "NO_VERIFICADO",
       source:
         "https://howtoplayhub.com/monster-hunter-wilds/best-bow-build ; https://game8.co/games/Monster-Hunter-Wilds/archives/503042 ; https://mobalytics.gg/mhw/builds/endgame-bow-meta",
-      consultedAt: "2026-11-26",
+      consultedAt: "2026-11-27",
       patch: "TU4",
       notes:
-        "Consensus: Constitution + Stamina Surge mandatory for dash-dance; WEX/Agitator/Crit Boost next; Attack Boost rarely prioritized.",
+        "DPS Bow meta: Con/Surge often stop at 3 to fit offense. Burst soft-cap Lv2 (community DPS bow). Soft-caps via usefulLevel.",
     },
   },
   {
@@ -48,25 +104,91 @@ const RAW: WeaponSkillPriority[] = [
     priorities: [
       // Armor (raw + element shared staples)
       { rank: 1, skillName: "Agitator", weight: 3.1, role: "core" },
-      { rank: 2, skillName: "Maximum Might", weight: 2.9, role: "core" },
-      { rank: 3, skillName: "Burst", weight: 2.7, role: "core" },
-      { rank: 4, skillName: "Antivirus", weight: 2.6, role: "core" },
+      {
+        rank: 2,
+        skillName: "Maximum Might",
+        weight: 2.9,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 3,
+        skillName: "Burst",
+        weight: 2.7,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 4,
+        skillName: "Antivirus",
+        weight: 2.6,
+        role: "core",
+        usefulLevel: 3,
+      },
       // Weapon — critical distance / RF loop
-      { rank: 5, skillName: "Ballistics", weight: 2.55, role: "weapon" },
-      { rank: 6, skillName: "Opening Shot", weight: 2.45, role: "weapon" },
+      {
+        rank: 5,
+        skillName: "Ballistics",
+        weight: 2.55,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 6,
+        skillName: "Opening Shot",
+        weight: 2.45,
+        role: "weapon",
+        usefulLevel: 3,
+      },
       { rank: 7, skillName: "Rapid Fire Up", weight: 2.35, role: "weapon" },
       // Raw crit package (dropped when element Focus / raw element mode)
       { rank: 8, skillName: "Critical Boost", weight: 2.2, role: "core" },
       // Elemental package (filtered out on raw / Attack·Affinity Focus)
-      { rank: 9, skillName: "Coalescence", weight: 2.15, role: "element" },
-      { rank: 10, skillName: "Critical Element", weight: 2.05, role: "element" },
-      { rank: 11, skillName: "Focus", weight: 1.9, role: "weapon" },
+      {
+        rank: 9,
+        skillName: "Coalescence",
+        weight: 2.15,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 10,
+        skillName: "Critical Element",
+        weight: 2.05,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 11,
+        skillName: "Focus",
+        weight: 1.9,
+        role: "weapon",
+        usefulLevel: 3,
+      },
       // Ammo stand-in — replaced by Gogma Focus overlay when set
       { rank: 12, skillName: "Piercing Shots", weight: 1.75, role: "weapon" },
-      { rank: 13, skillName: "Tetrad Shot", weight: 1.55, role: "weapon" },
+      {
+        rank: 13,
+        skillName: "Tetrad Shot",
+        weight: 1.55,
+        role: "weapon",
+        usefulLevel: 1,
+      },
       { rank: 14, skillName: "Weakness Exploit", weight: 1.45, role: "core" },
-      { rank: 15, skillName: "Ambush", weight: 1.25, role: "core" },
-      { rank: 16, skillName: "Counterstrike", weight: 1.1, role: "core" },
+      {
+        rank: 15,
+        skillName: "Ambush",
+        weight: 1.25,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 16,
+        skillName: "Counterstrike",
+        weight: 1.1,
+        role: "core",
+        usefulLevel: 3,
+      },
       { rank: 17, skillName: "Attack Boost", weight: 0.55, role: "filler" },
     ],
     attribution: {
@@ -124,8 +246,15 @@ export function weaponSkillPriorityFor(
 /** Convert ordered priorities into optimizer skill targets. */
 export function targetsFromWeaponPriority(
   profile: WeaponSkillPriority,
-): Array<{ skillName: string; weight: number }> {
+): Array<{ skillName: string; weight: number; usefulLevel?: number }> {
   return [...profile.priorities]
     .sort((a, b) => a.rank - b.rank)
-    .map((p) => ({ skillName: p.skillName, weight: p.weight }));
+    .map((p) => {
+      const row: { skillName: string; weight: number; usefulLevel?: number } = {
+        skillName: p.skillName,
+        weight: p.weight,
+      };
+      if (p.usefulLevel !== undefined) row.usefulLevel = p.usefulLevel;
+      return row;
+    });
 }

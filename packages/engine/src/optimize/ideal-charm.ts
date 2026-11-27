@@ -33,8 +33,9 @@ export function idealCharmFromTargets(
     if (skills.some((g) => g.skillId === t.skillId)) continue;
     const def = catalog.skills.get(t.skillId)!;
     const cap = maxSkillLevel(def);
-    // Prefer near-cap but leave room for armor/decos on 5-cap skills.
-    const level = cap <= 3 ? cap : Math.min(cap, 3);
+    // Honor soft-caps (Burst 1, Con 3); otherwise near-cap without hogging 5s.
+    const soft = t.usefulLevel ?? (cap <= 3 ? cap : Math.min(cap, 3));
+    const level = Math.max(1, Math.min(cap, soft));
     skills.push({ skillId: t.skillId, level });
   }
 

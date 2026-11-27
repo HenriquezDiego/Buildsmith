@@ -62,27 +62,42 @@ export function wantsElementSkills(
  * Default element/monster targets = weapon skill priority baseline
  * (ADR 0009) + optional Element Attack overlay.
  */
+export type ResolvedSkillTarget = {
+  skillId: number;
+  weight: number;
+  usefulLevel?: number;
+};
+
 export function targetsForElement(
   catalog: EquipmentCatalog,
   element: ElementKey,
   weaponKind: WeaponKind = "bow",
   gogmaFocus?: GogmaFocus,
-): Array<{ skillId: number; weight: number }> {
-  const targets: Array<{ skillId: number; weight: number }> = [];
+): ResolvedSkillTarget[] {
+  const targets: ResolvedSkillTarget[] = [];
   const includeElement = wantsElementSkills(element, weaponKind, gogmaFocus);
-  const push = (name: string, weight: number, replace = false) => {
+  const push = (
+    name: string,
+    weight: number,
+    opts?: { replace?: boolean; usefulLevel?: number },
+  ) => {
     const id = findSkillIdByName(catalog, name);
     if (id === undefined) return;
     const existing = targets.find((t) => t.skillId === id);
     if (existing) {
-      if (replace || weight > existing.weight) existing.weight = weight;
+      if (opts?.replace || weight > existing.weight) existing.weight = weight;
+      if (opts?.usefulLevel !== undefined) {
+        existing.usefulLevel = opts.usefulLevel;
+      }
       return;
     }
-    targets.push({ skillId: id, weight });
+    const row: ResolvedSkillTarget = { skillId: id, weight };
+    if (opts?.usefulLevel !== undefined) row.usefulLevel = opts.usefulLevel;
+    targets.push(row);
   };
 
   if (includeElement && element !== "raw") {
-    push(ELEMENT_SKILL_NAMES[element], 3);
+    push(ELEMENT_SKILL_NAMES[element], 3, { usefulLevel: 3 });
   }
 
   const profile = weaponSkillPriorityFor(weaponKind);
@@ -93,13 +108,17 @@ export function targetsForElement(
       if (gogmaFocus && BASELINE_AMMO_SKILL_NAMES.has(t.skillName)) {
         continue;
       }
-      push(t.skillName, t.weight);
+      push(t.skillName, t.weight, {
+        ...(t.usefulLevel !== undefined
+          ? { usefulLevel: t.usefulLevel }
+          : {}),
+      });
     }
   }
 
   if (gogmaFocus) {
     for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
-      push(t.skillName, t.weight, true);
+      push(t.skillName, t.weight, { replace: true });
     }
   }
   return targets;
@@ -108,11 +127,14 @@ export function targetsForElement(
 export function targetsFromMetaProfile(
   catalog: EquipmentCatalog,
   profile: MetaProfile,
-): Array<{ skillId: number; weight: number }> {
-  const targets: Array<{ skillId: number; weight: number }> = [];
+): ResolvedSkillTarget[] {
+  const targets: ResolvedSkillTarget[] = [];
   for (const t of profile.targets) {
     const id = findSkillIdByName(catalog, t.skillName);
-    if (id !== undefined) targets.push({ skillId: id, weight: t.weight });
+    if (id === undefined) continue;
+    const row: ResolvedSkillTarget = { skillId: id, weight: t.weight };
+    if (t.usefulLevel !== undefined) row.usefulLevel = t.usefulLevel;
+    targets.push(row);
   }
   return targets;
 }
