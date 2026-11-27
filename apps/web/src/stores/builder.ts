@@ -4,6 +4,7 @@ import {
   CHARM_RNG_PROFILE,
   GOGMA_RNG_PROFILE,
   TRANSCENDENCE_PROFILE,
+  augmentTargetsWithPins,
   idealReinforcementsFor,
   metaProfilesForWeapon,
   weaponSkillPriorityFor,
@@ -24,9 +25,11 @@ import {
 import {
   defaultPartWeights,
   elementFromMonster,
+  findSkillIdByName,
   reachableCatalog,
   targetsForElement,
   targetsFromMetaProfile,
+  wantsElementSkills,
   type ElementKey,
   type PartWeight,
 } from "../lib/objectives";
@@ -73,6 +76,19 @@ export const useBuilderStore = defineStore("builder", () => {
       (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null),
   );
 
+  /** Set XOR group selected — Gogma pin needs both or it is silently dropped. */
+  const gogmaPinIncomplete = computed(() => {
+    const hasSet = pinGogmaSetId.value !== null;
+    const hasGroup = pinGogmaGroupId.value !== null;
+    return hasSet !== hasGroup;
+  });
+
+  function normalizeSkillId(id: number | null | undefined): number | null {
+    if (id === null || id === undefined) return null;
+    if (!Number.isFinite(id) || id <= 0) return null;
+    return id;
+  }
+
   function syncPartWeights(): void {
     const catalogStore = useCatalogStore();
     if (!catalogStore.snapshot || monsterId.value === null) {
@@ -95,13 +111,16 @@ export const useBuilderStore = defineStore("builder", () => {
     const stored = readStoredPins();
     if (!stored) return;
     const first = stored.charmSkills[0];
-    pinCharmSkillId.value = first?.skillId ?? null;
+    pinCharmSkillId.value = normalizeSkillId(first?.skillId ?? null);
     pinCharmLevel.value = first?.level ?? 1;
-    pinGogmaSetId.value = stored.gogmaSetSkillId;
-    pinGogmaGroupId.value = stored.gogmaGroupSkillId;
+    pinGogmaSetId.value = normalizeSkillId(stored.gogmaSetSkillId);
+    pinGogmaGroupId.value = normalizeSkillId(stored.gogmaGroupSkillId);
   }
 
   function persistPins(): void {
+    pinGogmaSetId.value = normalizeSkillId(pinGogmaSetId.value);
+    pinGogmaGroupId.value = normalizeSkillId(pinGogmaGroupId.value);
+    pinCharmSkillId.value = normalizeSkillId(pinCharmSkillId.value);
     writeStoredPins({
       charmSkills:
         pinCharmSkillId.value !== null
@@ -114,19 +133,18 @@ export const useBuilderStore = defineStore("builder", () => {
 
   function currentPins(): RandomPins | undefined {
     const pins: RandomPins = {};
-    if (pinCharmSkillId.value !== null) {
+    const charmId = normalizeSkillId(pinCharmSkillId.value);
+    const setId = normalizeSkillId(pinGogmaSetId.value);
+    const groupId = normalizeSkillId(pinGogmaGroupId.value);
+    if (charmId !== null) {
       pins.charm = {
-        skills: [
-          { skillId: pinCharmSkillId.value, level: pinCharmLevel.value },
-        ],
+        skills: [{ skillId: charmId, level: pinCharmLevel.value }],
         slots: [],
       };
     }
-    if (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null) {
-      pins.gogma = {
-        setSkillId: pinGogmaSetId.value,
-        groupSkillId: pinGogmaGroupId.value,
-      };
+    // Gogma Artian always rolls set+group together — both pins required.
+    if (setId !== null && groupId !== null) {
+      pins.gogma = { setSkillId: setId, groupSkillId: groupId };
     }
     if (!pins.charm && !pins.gogma) return undefined;
     return pins;
@@ -254,10 +272,25 @@ export const useBuilderStore = defineStore("builder", () => {
 
       const pins = currentPins();
       if (pins) {
+        const includeElement = wantsElementSkills(
+          objectiveMode.value === "monster" && monsterId.value !== null
+            ? elementFromMonster(snap, monsterId.value)
+            : element.value,
+          weaponKind.value,
+          gogmaFocus.value,
+        );
+        const pinnedTargets = augmentTargetsWithPins(
+          (name) => findSkillIdByName(cat, name),
+          (id) => cat.skills.get(id)?.name,
+          targets,
+          pins,
+          { includeElementSynergies: includeElement },
+        );
         pinned.value = optimizeBuild(cat, {
           ...baseReq,
           mode: "pinned",
           pins,
+          targets: pinnedTargets,
         });
       } else {
         pinned.value = {
@@ -299,6 +332,7 @@ export const useBuilderStore = defineStore("builder", () => {
     pinCharmLevel,
     pinGogmaSetId,
     pinGogmaGroupId,
+    gogmaPinIncomplete,
     ideal,
     reachable,
     pinned,

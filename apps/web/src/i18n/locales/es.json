@@ -22,7 +22,7 @@
     "gogmaSet": "Gogma set",
 
     "gogmaGroup": "Gogma group",
-    "gogmaPieceHint": "El arma cuenta como +1 pieza; la armadura completa el set/group.",
+    "gogmaPieceHint": "El arma cuenta como +1; se mezclan piezas del set/group con las de mejores skills.",
     "unverified": "No verificada",
     "setGroup": "Set / Group",
     "pieces": "piezas",
@@ -72,6 +72,7 @@
     "pinCharmLevel": "Nivel",
     "pinGogmaSet": "Gogma set skill",
     "pinGogmaGroup": "Gogma group skill",
+    "gogmaPinIncomplete": "Gogma necesita set y group. Si falta uno, el pin no se aplica.",
     "none": "Ninguno",
     "clearPins": "Limpiar pins",
     "farmTitle": "Qué farmear primero",

@@ -35,6 +35,14 @@ export {
   gogmaFocusMechanicSummary,
 } from "./meta/gogma-focus.js";
 export {
+  GOGMA_PIN_SYNERGIES,
+  augmentTargetsWithPins,
+} from "./meta/pin-synergies.js";
+export type {
+  PinSynergyEntry,
+  PinTargetAugment,
+} from "./meta/pin-synergies.js";
+export {
   MetaProfileSchema,
   WeaponSkillPrioritySchema,
 } from "./meta/schema.js";

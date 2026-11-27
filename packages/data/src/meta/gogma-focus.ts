@@ -37,7 +37,37 @@ export function ammoSkillOverlayForGogmaFocus(
     ];
   }
 
-  if (weaponKind === "light-bowgun" || weaponKind === "heavy-bowgun") {
+  if (weaponKind === "light-bowgun") {
+    // Ammo from mhdb rapid rows + MHGH LBG weapon priorities (Opening Shot / RF Up / Focus).
+    if (focus === "attack") {
+      return [
+        { skillName: "Normal Shots", weight: 2.6 },
+        { skillName: "Spread/Power Shots", weight: 2.5 },
+        { skillName: "Ballistics", weight: 2.7 },
+        { skillName: "Opening Shot", weight: 2.5 },
+        { skillName: "Rapid Fire Up", weight: 2.4 },
+      ];
+    }
+    if (focus === "affinity") {
+      return [
+        { skillName: "Piercing Shots", weight: 2.6 },
+        { skillName: "Normal Shots", weight: 2.2 },
+        { skillName: "Ballistics", weight: 2.6 },
+        { skillName: "Opening Shot", weight: 2.5 },
+        { skillName: "Rapid Fire Up", weight: 2.35 },
+      ];
+    }
+    return [
+      { skillName: "Piercing Shots", weight: 2.4 },
+      { skillName: "Spread/Power Shots", weight: 2.3 },
+      { skillName: "Opening Shot", weight: 2.55 },
+      { skillName: "Focus", weight: 2.35 },
+      { skillName: "Rapid Fire Up", weight: 2.2 },
+      { skillName: "Tetrad Shot", weight: 1.8 },
+    ];
+  }
+
+  if (weaponKind === "heavy-bowgun") {
     if (focus === "attack") {
       return [
         { skillName: "Normal Shots", weight: 2.5 },

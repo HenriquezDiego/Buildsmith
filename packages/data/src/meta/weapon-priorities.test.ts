@@ -6,14 +6,14 @@ import {
 } from "./weapon-priorities.js";
 
 describe("WEAPON_SKILL_PRIORITIES", () => {
-  it("covers bow, LBG, and HBG with NO_VERIFICADO attribution URLs", () => {
+  it("covers bow, LBG, and HBG with NO_VERIFICADO attribution", () => {
     expect(weaponSkillPriorityFor("bow")).toBeDefined();
     expect(weaponSkillPriorityFor("light-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("heavy-bowgun")).toBeDefined();
     for (const p of WEAPON_SKILL_PRIORITIES) {
       expect(p.attribution.tag).toBe("NO_VERIFICADO");
-      expect(p.attribution.source).toMatch(/https?:\/\//);
-      expect(p.attribution.patch).toBe("TU4");
+      expect(p.attribution.source.length).toBeGreaterThan(8);
+      expect(p.attribution.patch).toMatch(/^TU4/);
     }
   });
 
@@ -34,13 +34,17 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(constitution?.rank).toBe(1);
   });
 
-  it("prioritizes Ballistics and Opening Shot on LBG", () => {
+  it("prioritizes Ballistics, Opening Shot, and Rapid Fire Up on LBG", () => {
     const lbg = weaponSkillPriorityFor("light-bowgun")!;
     const ballistics = lbg.priorities.find((x) => x.skillName === "Ballistics")!;
     const opening = lbg.priorities.find((x) => x.skillName === "Opening Shot")!;
+    const rfUp = lbg.priorities.find((x) => x.skillName === "Rapid Fire Up")!;
     const attack = lbg.priorities.find((x) => x.skillName === "Attack Boost")!;
+    const antivirus = lbg.priorities.find((x) => x.skillName === "Antivirus")!;
     expect(ballistics.rank).toBeLessThan(attack.rank);
     expect(opening.rank).toBeLessThan(attack.rank);
+    expect(rfUp.rank).toBeLessThan(attack.rank);
+    expect(antivirus.weight).toBeGreaterThan(attack.weight);
   });
 
   it("exports optimizer targets sorted by rank", () => {

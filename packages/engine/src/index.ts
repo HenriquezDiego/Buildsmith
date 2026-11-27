@@ -85,6 +85,7 @@ export {
   scoreGogmaSkillActivability,
   gogmaArmorPieceBonus,
   gogmaActivationScoreBonus,
+  gogmaThresholdBonus,
   armorSlotsCoveringSkill,
   preferenceWeightFor,
 } from "./rng/gogma-pool.js";

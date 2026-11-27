@@ -10,6 +10,7 @@ import {
   estimateGogmaPairScore,
   gogmaActivationScoreBonus,
   gogmaArmorPieceBonus,
+  gogmaThresholdBonus,
   pickTopGogmaPairs,
   type GogmaPair,
 } from "../rng/gogma-pool.js";
@@ -154,9 +155,28 @@ function evaluate(
   return { build, skills, score: scoreSkills(skills, targets) };
 }
 
+/** Drop set/group skill IDs from piece scoring so every slot does not go mono-set. */
+function flexTargets(
+  targets: readonly SkillTarget[],
+  gogma?: GogmaPair,
+): SkillTarget[] {
+  if (!gogma) return [...targets];
+  return targets.filter(
+    (t) =>
+      t.skillId !== gogma.setSkillId && t.skillId !== gogma.groupSkillId,
+  );
+}
+
+function pieceCarriesSkill(
+  skills: readonly { skillId: number }[],
+  skillId: number,
+): boolean {
+  return skills.some((g) => g.skillId === skillId);
+}
+
 /**
- * Rank armor per slot by innate target skills + capped slot estimate,
- * biased toward pieces that complete a Gogma set/group (+1 weapon piece).
+ * Rank armor per slot by flex skills/slots, keeping a few set/group carriers
+ * in the beam so thresholds can be met without filling every slot with Gore.
  */
 function topArmorBySlot(
   catalog: EquipmentCatalog,
@@ -164,26 +184,134 @@ function topArmorBySlot(
   beam: number,
   gogma?: GogmaPair,
 ): Record<ArmorSlot, number[]> {
+  const flex = flexTargets(targets, gogma);
   const out = {} as Record<ArmorSlot, number[]>;
   for (const slot of ARMOR_SLOTS) {
-    out[slot] = [...catalog.armor.values()]
+    const scored = [...catalog.armor.values()]
       .filter((a) => a.kind === slot)
       .map((a) => ({
         id: a.id,
+        skills: a.skills,
         score:
-          pieceTargetScore(a.skills, targets, catalog) +
+          pieceTargetScore(a.skills, flex, catalog) +
           gogmaArmorPieceBonus(a.skills, gogma) +
-          estimateSlotTargetValue(a.slots, "armor", catalog, targets),
+          estimateSlotTargetValue(a.slots, "armor", catalog, flex),
       }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, beam)
-      .map((a) => a.id);
+      .sort((a, b) => b.score - a.score);
+
+    const picked: number[] = [];
+    const pushUnique = (id: number) => {
+      if (!picked.includes(id)) picked.push(id);
+    };
+
+    // Best flex pieces first (skills/slots that actually score the build).
+    for (const row of scored) {
+      if (picked.length >= Math.max(2, beam - 1)) break;
+      pushUnique(row.id);
+    }
+    // Ensure set/group carriers remain available for threshold mixing.
+    if (gogma) {
+      const setCarrier = scored.find((r) =>
+        pieceCarriesSkill(r.skills, gogma.setSkillId),
+      );
+      const groupCarrier = scored.find((r) =>
+        pieceCarriesSkill(r.skills, gogma.groupSkillId),
+      );
+      if (setCarrier) pushUnique(setCarrier.id);
+      if (groupCarrier) pushUnique(groupCarrier.id);
+    }
+    for (const row of scored) {
+      if (picked.length >= beam + 1) break;
+      pushUnique(row.id);
+    }
+    out[slot] = picked.slice(0, Math.max(beam, picked.length));
   }
   return out;
 }
 
+function countGogmaArmorPieces(
+  armor: Partial<Record<ArmorSlot, number>>,
+  catalog: EquipmentCatalog,
+  gogma: GogmaPair,
+): { setPieces: number; groupPieces: number } {
+  let setPieces = 0;
+  let groupPieces = 0;
+  for (const slot of ARMOR_SLOTS) {
+    const id = armor[slot];
+    if (id === undefined) continue;
+    const piece = catalog.armor.get(id);
+    if (!piece) continue;
+    if (pieceCarriesSkill(piece.skills, gogma.setSkillId)) setPieces += 1;
+    if (pieceCarriesSkill(piece.skills, gogma.groupSkillId)) groupPieces += 1;
+  }
+  return { setPieces, groupPieces };
+}
+
+function firstRankNeed(def: { ranks: readonly { setPiecesRequired?: number | null }[] } | undefined): number {
+  if (!def) return 0;
+  const needs = def.ranks
+    .map((r) => r.setPiecesRequired ?? 0)
+    .filter((n) => n > 0)
+    .sort((a, b) => a - b);
+  return needs[0] ?? 0;
+}
+
+function layoutUnlocksGogma(
+  armor: Partial<Record<ArmorSlot, number>>,
+  catalog: EquipmentCatalog,
+  gogma: GogmaPair,
+): { setOk: boolean; groupOk: boolean } {
+  const { setPieces, groupPieces } = countGogmaArmorPieces(
+    armor,
+    catalog,
+    gogma,
+  );
+  // Weapon contributes +1 to both.
+  const setNeed = firstRankNeed(catalog.skills.get(gogma.setSkillId));
+  const groupNeed = firstRankNeed(catalog.skills.get(gogma.groupSkillId));
+  return {
+    setOk: setNeed <= 0 || setPieces + 1 >= setNeed,
+    groupOk: groupNeed <= 0 || groupPieces + 1 >= groupNeed,
+  };
+}
+
+function scoreArmorLayout(
+  armor: Partial<Record<ArmorSlot, number>>,
+  catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
+  gogma?: GogmaPair,
+): number {
+  const flex = flexTargets(targets, gogma);
+  let score = 0;
+  for (const slot of ARMOR_SLOTS) {
+    const id = armor[slot];
+    if (id === undefined) continue;
+    const piece = catalog.armor.get(id);
+    if (!piece) continue;
+    score += pieceTargetScore(piece.skills, flex, catalog);
+    score += estimateSlotTargetValue(piece.slots, "armor", catalog, flex);
+  }
+  if (gogma) {
+    const { setPieces, groupPieces } = countGogmaArmorPieces(
+      armor,
+      catalog,
+      gogma,
+    );
+    score += gogmaThresholdBonus(catalog, gogma, setPieces, groupPieces);
+    // Hard preference: both pinned set and group must unlock.
+    const unlock = layoutUnlocksGogma(armor, catalog, gogma);
+    if (unlock.setOk && unlock.groupOk) score += 40;
+    else if (unlock.setOk || unlock.groupOk) score += 8;
+  }
+  return score;
+}
+
 function cartesianArmor(
   bySlot: Record<ArmorSlot, number[]>,
+  catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
+  gogma: GogmaPair | undefined,
+  keep: number,
 ): Array<Partial<Record<ArmorSlot, number>>> {
   let combos: Array<Partial<Record<ArmorSlot, number>>> = [{}];
   for (const slot of ARMOR_SLOTS) {
@@ -200,7 +328,21 @@ function cartesianArmor(
     }
     combos = next;
   }
-  return combos;
+
+  const scored = combos
+    .map((armor) => ({
+      armor,
+      score: scoreArmorLayout(armor, catalog, targets, gogma),
+      unlock: gogma
+        ? layoutUnlocksGogma(armor, catalog, gogma)
+        : { setOk: true, groupOk: true },
+    }))
+    .sort((a, b) => b.score - a.score);
+
+  // Prefer complete set+group unlocks; fall back if the beam cannot reach both.
+  const complete = scored.filter((r) => r.unlock.setOk && r.unlock.groupOk);
+  const pool = complete.length > 0 ? complete : scored;
+  return pool.slice(0, keep).map((r) => r.armor);
 }
 
 function candidateWeapons(
@@ -222,20 +364,25 @@ function candidateWeapons(
   const hasGogmaFinal = kindWeapons.some(
     (w) => w.isGogma === true && (w.rarity ?? 0) >= ARTIAN_FINAL_RARITY,
   );
+  // Pinned Gogma set/group skills only exist on Gogma Artian weapons.
+  const gogmaPinned = request.pins?.gogma !== undefined;
+  const requireGogma =
+    gogmaPinned || (request.mode === "ideal" && hasGogmaFinal);
 
   return kindWeapons
     .filter((w) => {
+      if (requireGogma) {
+        if (w.isGogma !== true) return false;
+        if ((w.rarity ?? 0) < ARTIAN_FINAL_RARITY) return false;
+        if (request.gogmaFocus && w.gogmaFocus !== request.gogmaFocus) {
+          return false;
+        }
+        return true;
+      }
       if (!w.isArtian) return true;
       if (request.mode === "ideal") {
+        // Prefer Gogma finals when present; otherwise keep final-form Artian R8.
         if ((w.rarity ?? 0) < ARTIAN_FINAL_RARITY) return false;
-        // Prefer Gogma finals (higher reinforcement caps) over base Artian R8.
-        if (hasGogmaFinal) {
-          if (w.isGogma !== true) return false;
-          if (request.gogmaFocus && w.gogmaFocus !== request.gogmaFocus) {
-            return false;
-          }
-          return true;
-        }
         return true;
       }
       return true;
@@ -345,12 +492,12 @@ export function optimizeBuild(
 
     for (const gogma of gogmaOptions) {
       const armors = cartesianArmor(
-        topArmorBySlot(
-          workingCatalog,
-          request.targets,
-          beam,
-          gogma,
-        ),
+        topArmorBySlot(workingCatalog, request.targets, beam, gogma),
+        workingCatalog,
+        request.targets,
+        gogma,
+        // Keep a manageable mix of threshold-complete + high-flex layouts.
+        Math.max(24, beam * 8),
       );
 
       for (const armor of armors) {
@@ -394,7 +541,7 @@ export function optimizeBuild(
           );
           const row = evaluate(build, workingCatalog, request.targets);
           if (row) {
-            // Soft bonus: prefer activating high-meta Gogma set/group rolls.
+            // Prefer activating the rolled/pinned Gogma set+group.
             if (gogma) {
               row.score += gogmaActivationScoreBonus(
                 workingCatalog,
@@ -402,6 +549,14 @@ export function optimizeBuild(
                 row.skills,
                 request.gogmaRng?.skillPreferences,
               );
+              const setOn =
+                (row.skills.find((s) => s.skillId === gogma.setSkillId)
+                  ?.level ?? 0) > 0;
+              const groupOn =
+                (row.skills.find((s) => s.skillId === gogma.groupSkillId)
+                  ?.level ?? 0) > 0;
+              if (setOn) row.score += 12;
+              if (groupOn) row.score += 12;
             }
 
             const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =

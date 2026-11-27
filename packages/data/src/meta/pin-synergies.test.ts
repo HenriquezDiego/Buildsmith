@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { augmentTargetsWithPins } from "./pin-synergies.js";
+
+describe("augmentTargetsWithPins", () => {
+  const skills: Record<number, string> = {
+    1: "Attack Boost",
+    72: "Weakness Exploit",
+    106: "Gore Magala's Tyranny",
+    131: "Lord's Soul",
+    200: "Antivirus",
+    201: "Coalescence",
+  };
+  const byName = Object.fromEntries(
+    Object.entries(skills).map(([id, name]) => [name, Number(id)]),
+  );
+
+  it("boosts pinned charm skill as a primary target", () => {
+    const out = augmentTargetsWithPins(
+      (n) => byName[n],
+      (id) => skills[id],
+      [{ skillId: 72, weight: 2 }],
+      { charm: { skills: [{ skillId: 1, level: 3 }] } },
+    );
+    expect(out.find((t) => t.skillId === 1)?.weight).toBe(4.5);
+    expect(out.find((t) => t.skillId === 72)?.weight).toBe(2);
+  });
+
+  it("adds Antivirus/Coalescence synergies without mono-set skill targets", () => {
+    const out = augmentTargetsWithPins(
+      (n) => byName[n],
+      (id) => skills[id],
+      [{ skillId: 72, weight: 2 }],
+      {
+        gogma: { setSkillId: 106, groupSkillId: 131 },
+      },
+    );
+    // Set/group IDs are not armor targets (mixed sets via threshold scoring).
+    expect(out.find((t) => t.skillId === 106)).toBeUndefined();
+    expect(out.find((t) => t.skillId === 131)).toBeUndefined();
+    expect(out.find((t) => t.skillId === 200)?.weight).toBe(3.2);
+    expect(out.find((t) => t.skillId === 201)?.weight).toBe(2.4);
+  });
+});

@@ -115,6 +115,118 @@ describe("optimizeBuild", () => {
     });
   });
 
+  it("pinned Gogma mixes set pieces with flex armor (not mono-set)", () => {
+    const antivirusId = 999;
+    const catalog2 = makeTestCatalog();
+    catalog2.skills.set(antivirusId, {
+      id: antivirusId,
+      name: "Antivirus",
+      kind: "armor",
+      ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+    });
+    // Flex pieces: strong skills/slots, no set/group — should beat mono-set fillers.
+    catalog2.armor.set(15, {
+      id: 15,
+      name: "Flex Helm",
+      kind: "head",
+      slots: [3, 2],
+      skills: [
+        { skillId: 72, level: 2 },
+        { skillId: antivirusId, level: 2 },
+      ],
+      armorSetId: null,
+      rarity: 8,
+    });
+    catalog2.armor.set(16, {
+      id: 16,
+      name: "Flex Chest",
+      kind: "chest",
+      slots: [3, 1],
+      skills: [
+        { skillId: 72, level: 2 },
+        { skillId: antivirusId, level: 1 },
+      ],
+      armorSetId: null,
+      rarity: 8,
+    });
+
+    const result = optimizeBuild(catalog2, {
+      weaponKind: "bow",
+      mode: "pinned",
+      gogmaFocus: "element",
+      targets: [
+        { skillId: 72, weight: 3 },
+        { skillId: antivirusId, weight: 3.2 },
+      ],
+      beamPerSlot: 3,
+      topN: 1,
+      pins: {
+        gogma: { setSkillId: 100, groupSkillId: 200 },
+      },
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    const build = result.builds[0]?.build;
+    expect(build?.pins?.gogma).toEqual({
+      setSkillId: 100,
+      groupSkillId: 200,
+    });
+    // Flex wins where it has better skills; set/group only where needed for thresholds.
+    expect(build?.armor.head).toBe(15);
+    expect(build?.armor.chest).toBe(16);
+    const armorIds = Object.values(build?.armor ?? {}).filter(
+      (id): id is number => id !== undefined,
+    );
+    const setPieces = armorIds.filter((id) =>
+      catalog2.armor.get(id)?.skills.some((g) => g.skillId === 100),
+    ).length;
+    const groupPieces = armorIds.filter((id) =>
+      catalog2.armor.get(id)?.skills.some((g) => g.skillId === 200),
+    ).length;
+    // Not mono-set: leave room for flex.
+    expect(setPieces).toBeLessThan(armorIds.length);
+    // Weapon +1 → need 1 set / 2 group armor pieces for first ranks.
+    expect(setPieces).toBeGreaterThanOrEqual(1);
+    expect(groupPieces).toBeGreaterThanOrEqual(2);
+  });
+
+  it("pinned Gogma skills force a Gogma weapon (not craftable / base Artian)", () => {
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      mode: "pinned",
+      gogmaFocus: "element",
+      targets: [{ skillId: 72, weight: 1 }],
+      beamPerSlot: 3,
+      topN: 3,
+      pins: {
+        gogma: { setSkillId: 100, groupSkillId: 200 },
+      },
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    expect(result.builds.length).toBeGreaterThan(0);
+    for (const row of result.builds) {
+      const weapon = catalog.weapons.get(row.build.weaponId);
+      expect(weapon?.isGogma).toBe(true);
+      expect(weapon?.gogmaFocus).toBe("element");
+      expect(row.build.pins?.gogma).toEqual({
+        setSkillId: 100,
+        groupSkillId: 200,
+      });
+      // Must not pick craftable Test Bow (1) or base Artian (4).
+      expect(row.build.weaponId).not.toBe(1);
+      expect(row.build.weaponId).not.toBe(4);
+    }
+  });
+
   it("ideal mode prefers Gogma finals over base Artian R8", () => {
     const result = optimizeBuild(catalog, {
       weaponKind: "bow",

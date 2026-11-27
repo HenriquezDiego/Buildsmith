@@ -22,7 +22,7 @@
     "gogmaSet": "Gogma set",
 
     "gogmaGroup": "Gogma group",
-    "gogmaPieceHint": "Weapon counts as +1 piece; armor completes the set/group.",
+    "gogmaPieceHint": "Weapon counts as +1; mixes set/group pieces with stronger flex armor.",
     "unverified": "Unverified",
     "setGroup": "Set / Group",
     "pieces": "pieces",
@@ -72,6 +72,7 @@
     "pinCharmLevel": "Level",
     "pinGogmaSet": "Gogma set skill",
     "pinGogmaGroup": "Gogma group skill",
+    "gogmaPinIncomplete": "Gogma needs both set and group. If either is missing, the pin is ignored.",
     "none": "None",
     "clearPins": "Clear pins",
     "farmTitle": "What to farm first",

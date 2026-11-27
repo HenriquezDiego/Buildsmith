@@ -226,7 +226,10 @@ export function gogmaActivationScoreBonus(
   return bonus;
 }
 
-/** Extra armor-piece score when the piece advances a chosen Gogma set/group. */
+/**
+ * Tiny per-piece nudge so set/group carriers stay in the beam.
+ * Real set value is `gogmaThresholdBonus` on full armor layouts (avoid mono-set).
+ */
 export function gogmaArmorPieceBonus(
   pieceSkills: readonly { skillId: number }[],
   gogma: GogmaPair | undefined,
@@ -234,8 +237,62 @@ export function gogmaArmorPieceBonus(
   if (!gogma) return 0;
   let bonus = 0;
   for (const g of pieceSkills) {
-    if (g.skillId === gogma.setSkillId) bonus += 3;
-    if (g.skillId === gogma.groupSkillId) bonus += 2;
+    if (g.skillId === gogma.setSkillId) bonus += 0.35;
+    if (g.skillId === gogma.groupSkillId) bonus += 0.25;
+  }
+  return bonus;
+}
+
+/**
+ * Score set/group activation from piece counts (weapon already counted as +1).
+ * Rewards unlocking ranks; penalizes stacking past the highest threshold.
+ */
+export function gogmaThresholdBonus(
+  catalog: EquipmentCatalog,
+  gogma: GogmaPair | undefined,
+  armorSetPieces: number,
+  armorGroupPieces: number,
+): number {
+  if (!gogma) return 0;
+  // Weapon contributes +1 to both.
+  const setPieces = armorSetPieces + 1;
+  const groupPieces = armorGroupPieces + 1;
+  return (
+    thresholdUnlockScore(catalog.skills.get(gogma.setSkillId), setPieces) +
+    thresholdUnlockScore(catalog.skills.get(gogma.groupSkillId), groupPieces)
+  );
+}
+
+function thresholdUnlockScore(
+  def: SkillDef | undefined,
+  pieces: number,
+): number {
+  if (!def) return 0;
+  const needs = def.ranks
+    .map((r) => r.setPiecesRequired ?? 0)
+    .filter((n) => n > 0)
+    .sort((a, b) => a - b);
+  if (needs.length === 0) return 0;
+
+  let bonus = 0;
+  let unlocked = 0;
+  for (const rank of def.ranks) {
+    const need = rank.setPiecesRequired ?? 0;
+    if (need > 0 && pieces >= need) {
+      bonus += 5 + rank.level * 3;
+      unlocked = Math.max(unlocked, need);
+    }
+  }
+  const maxNeed = needs[needs.length - 1] ?? 0;
+  // Progress nudge if one armor piece away from next rank.
+  const next = needs.find((n) => n > pieces);
+  if (next !== undefined && next - pieces === 1) bonus += 1.25;
+  // Discourage filling every slot with the same set past activation.
+  if (maxNeed > 0 && pieces > maxNeed) {
+    bonus -= (pieces - maxNeed) * 2.5;
+  } else if (unlocked > 0 && pieces > unlocked && next === undefined) {
+    // Already at max rank — soft penalty for extras.
+    bonus -= (pieces - unlocked) * 1.5;
   }
   return bonus;
 }

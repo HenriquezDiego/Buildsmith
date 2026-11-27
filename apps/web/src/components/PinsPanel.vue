@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { GOGMA_RNG_PROFILE } from "@buildsmith/data";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
 const open = ref(false);
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
+
+const exclude = GOGMA_RNG_PROFILE.excludeNameSubstrings.map((s) =>
+  s.toLowerCase(),
+);
+
+function isExcluded(name: string): boolean {
+  const n = name.toLowerCase();
+  return exclude.some((x) => n.includes(x));
+}
 
 const skillOptions = computed(() => {
   if (!catalog.catalog) return [];
@@ -18,7 +28,7 @@ const skillOptions = computed(() => {
 const setSkills = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
-    .filter((s) => s.kind === "set")
+    .filter((s) => s.kind === "set" && !isExcluded(s.name))
     .map((s) => ({ id: s.id, name: s.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
@@ -26,20 +36,47 @@ const setSkills = computed(() => {
 const groupSkills = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
-    .filter((s) => s.kind === "group")
+    .filter((s) => s.kind === "group" && !isExcluded(s.name))
     .map((s) => ({ id: s.id, name: s.name }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 
-function onChange(): void {
+/** Empty-string sentinel — Vue select + null + .number is unreliable. */
+const charmModel = computed({
+  get: () =>
+    builder.pinCharmSkillId === null ? "" : String(builder.pinCharmSkillId),
+  set: (v: string) => {
+    builder.pinCharmSkillId = v === "" ? null : Number(v);
+  },
+});
+
+const setModel = computed({
+  get: () =>
+    builder.pinGogmaSetId === null ? "" : String(builder.pinGogmaSetId),
+  set: (v: string) => {
+    builder.pinGogmaSetId = v === "" ? null : Number(v);
+  },
+});
+
+const groupModel = computed({
+  get: () =>
+    builder.pinGogmaGroupId === null ? "" : String(builder.pinGogmaGroupId),
+  set: (v: string) => {
+    builder.pinGogmaGroupId = v === "" ? null : Number(v);
+  },
+});
+
+async function onChange(): Promise<void> {
   builder.persistPins();
+  await builder.runOptimize();
 }
 
-function clearPins(): void {
+async function clearPins(): Promise<void> {
   builder.pinCharmSkillId = null;
   builder.pinGogmaSetId = null;
   builder.pinGogmaGroupId = null;
   builder.persistPins();
+  await builder.runOptimize();
 }
 </script>
 
@@ -66,17 +103,17 @@ function clearPins(): void {
       <label class="block text-sm text-bone-300">
         {{ $t("bow.pinCharmSkill") }}
         <select
-          v-model.number="builder.pinCharmSkillId"
+          v-model="charmModel"
           class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
           @change="onChange"
         >
-          <option :value="null">
+          <option value="">
             {{ $t("bow.none") }}
           </option>
           <option
             v-for="s in skillOptions"
             :key="s.id"
-            :value="s.id"
+            :value="String(s.id)"
           >
             {{ s.name }}
           </option>
@@ -101,17 +138,17 @@ function clearPins(): void {
       <label class="block text-sm text-bone-300">
         {{ $t("bow.pinGogmaSet") }}
         <select
-          v-model.number="builder.pinGogmaSetId"
+          v-model="setModel"
           class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
           @change="onChange"
         >
-          <option :value="null">
+          <option value="">
             {{ $t("bow.none") }}
           </option>
           <option
             v-for="s in setSkills"
             :key="s.id"
-            :value="s.id"
+            :value="String(s.id)"
           >
             {{ s.name }}
           </option>
@@ -121,22 +158,31 @@ function clearPins(): void {
       <label class="block text-sm text-bone-300">
         {{ $t("bow.pinGogmaGroup") }}
         <select
-          v-model.number="builder.pinGogmaGroupId"
+          v-model="groupModel"
           class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
+          :class="builder.gogmaPinIncomplete ? 'border-ember-500' : ''"
           @change="onChange"
         >
-          <option :value="null">
+          <option value="">
             {{ $t("bow.none") }}
           </option>
           <option
             v-for="s in groupSkills"
             :key="s.id"
-            :value="s.id"
+            :value="String(s.id)"
           >
             {{ s.name }}
           </option>
         </select>
       </label>
+
+      <p
+        v-if="builder.gogmaPinIncomplete"
+        class="text-sm text-ember-400"
+        role="alert"
+      >
+        {{ $t("bow.gogmaPinIncomplete") }}
+      </p>
 
       <button
         type="button"

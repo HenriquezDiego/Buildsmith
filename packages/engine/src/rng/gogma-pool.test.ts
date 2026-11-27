@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCatalog } from "../__fixtures__/catalog.js";
 import {
+  gogmaThresholdBonus,
   listGogmaSkillPool,
   pickBestGogmaPair,
   pickTopGogmaPairs,
@@ -59,5 +60,14 @@ describe("gogma pool", () => {
     expect(top.length).toBeGreaterThan(0);
     // Unreachable high-meta (101) should not outrank activable 100 without armor.
     expect(top[0]?.setSkillId).toBe(100);
+  });
+
+  it("rewards unlocking thresholds and penalizes mono-stacking past max", () => {
+    const gogma = { setSkillId: 100, groupSkillId: 200 };
+    // Weapon +1: 1 set armor → set rank1 (need 2); 2 group armor → group (need 3).
+    const justEnough = gogmaThresholdBonus(catalog, gogma, 1, 2);
+    const mono = gogmaThresholdBonus(catalog, gogma, 5, 5);
+    expect(justEnough).toBeGreaterThan(0);
+    expect(justEnough).toBeGreaterThan(mono);
   });
 });
