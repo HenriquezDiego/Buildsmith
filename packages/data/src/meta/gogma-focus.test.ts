@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ammoSkillOverlayForGogmaFocus,
   gogmaFocusMechanicSummary,
+  gunlanceShellForFocus,
 } from "./gogma-focus.js";
 
 describe("gogma focus overlays", () => {
@@ -83,5 +84,26 @@ describe("gogma focus overlays", () => {
         ],
       }),
     ).toBe("Rapid fire: normal, spread");
+  });
+
+  it("maps Gunlance Focus to Normal / Long / Wide shelling", () => {
+    expect(gunlanceShellForFocus("attack")).toBe("normal");
+    expect(gunlanceShellForFocus("affinity")).toBe("long");
+    expect(gunlanceShellForFocus("element")).toBe("wide");
+    const names = ammoSkillOverlayForGogmaFocus("gunlance", "attack").map(
+      (s) => s.skillName,
+    );
+    expect(names).toEqual(["Artillery", "Load Shells", "Offensive Guard"]);
+  });
+
+  it("summarizes Gunlance shelling from mhdb shell fields", () => {
+    expect(
+      gogmaFocusMechanicSummary({
+        kind: "gunlance",
+        shell: "normal",
+        shellLevel: 3,
+        gogmaFocus: "attack",
+      }),
+    ).toBe("Shelling: Normal Lv3");
   });
 });

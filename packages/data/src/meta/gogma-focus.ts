@@ -1,16 +1,27 @@
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 
 /**
- * Ammo / coating skill overlays by Gogma Focus.
+ * Ammo / coating / shelling skill overlays by Gogma Focus.
  *
  * Mapping is taken from mhdb weapon rows + wiki Focus tables
  * (monsterhunterwiki.org Gogma Artian Weapons):
  * - Bow coatings: Attack→close-range, Affinity→power, Element→pierce
  * - LBG rapid: Attack→Normal+Spread, Affinity→Normal+Pierce, Element→Pierce+Spread
  * - HBG capacity bias mirrors those primary ammo kinds
+ * - Gunlance shelling: Attack→Normal, Affinity→Long, Element→Wide
  *
  * Used as a demo overlay on WeaponSkillPriority baselines — not DPS simulation.
  */
+
+/** mhdb / wiki: Gogma Gunlance Focus → shelling type. */
+export function gunlanceShellForFocus(
+  focus: GogmaFocus,
+): "normal" | "long" | "wide" {
+  if (focus === "attack") return "normal";
+  if (focus === "affinity") return "long";
+  return "wide";
+}
+
 export function ammoSkillOverlayForGogmaFocus(
   weaponKind: WeaponKind,
   focus: GogmaFocus,
@@ -104,6 +115,17 @@ export function ammoSkillOverlayForGogmaFocus(
     ];
   }
 
+  if (weaponKind === "gunlance") {
+    // Shell type is the Focus mechanic (see gunlanceShellForFocus / mhdb shell).
+    // Skill package stays shelling cores for all focuses (Priam GL Meta).
+    void focus;
+    return [
+      { skillName: "Artillery", weight: 2.85 },
+      { skillName: "Load Shells", weight: 2.6 },
+      { skillName: "Offensive Guard", weight: 2.35 },
+    ];
+  }
+
   return [];
 }
 
@@ -122,7 +144,7 @@ export function gogmaFocusLabel(focus: GogmaFocus): string {
 
 /**
  * Human-readable mechanic line from mhdb fields on the chosen weapon row.
- * Prefer live coatings/ammo over invented text.
+ * Prefer live coatings/ammo/shell over invented text.
  */
 export function gogmaFocusMechanicSummary(weapon: {
   kind: WeaponKind;
@@ -132,10 +154,19 @@ export function gogmaFocusMechanicSummary(weapon: {
     capacity: number;
     rapid?: boolean;
   }>;
+  shell?: string;
+  shellLevel?: number;
   gogmaFocus?: GogmaFocus;
 }): string | null {
   if (weapon.coatings && weapon.coatings.length > 0) {
     return `Coating: ${weapon.coatings.join(", ")}`;
+  }
+  if (weapon.shell) {
+    const level =
+      weapon.shellLevel != null ? ` Lv${weapon.shellLevel}` : "";
+    const label =
+      weapon.shell.charAt(0).toUpperCase() + weapon.shell.slice(1);
+    return `Shelling: ${label}${level}`;
   }
   if (weapon.ammo && weapon.ammo.length > 0) {
     const rapid = weapon.ammo
@@ -151,6 +182,11 @@ export function gogmaFocusMechanicSummary(weapon: {
       })
       .filter(Boolean);
     if (caps.length) return `Ammo caps: ${caps.join(", ")}`;
+  }
+  if (weapon.kind === "gunlance" && weapon.gogmaFocus) {
+    const shell = gunlanceShellForFocus(weapon.gogmaFocus);
+    const label = shell.charAt(0).toUpperCase() + shell.slice(1);
+    return `Shelling: ${label}`;
   }
   if (weapon.gogmaFocus) return gogmaFocusLabel(weapon.gogmaFocus);
   return null;

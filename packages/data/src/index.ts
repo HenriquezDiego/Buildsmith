@@ -33,6 +33,7 @@ export {
   BASELINE_AMMO_SKILL_NAMES,
   gogmaFocusLabel,
   gogmaFocusMechanicSummary,
+  gunlanceShellForFocus,
 } from "./meta/gogma-focus.js";
 export {
   HBG_SPECIAL_AMMO_OPTIONS,
