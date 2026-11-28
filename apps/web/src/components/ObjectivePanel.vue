@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 import {
   ammoSkillOverlayForGogmaFocus,
+  gunlanceShellForFocus,
   HBG_SPECIAL_AMMO_OPTIONS,
   HBG_SPECIAL_AMMO_SKILL_NAMES,
   hbgSpecialAmmoOverlay,
@@ -59,6 +60,12 @@ const hbgSpecialOptions: Array<{ id: HbgSpecialAmmo; hintKey: string }> =
 
 const focusAmmoOverlay = computed(() =>
   ammoSkillOverlayForGogmaFocus(builder.weaponKind, builder.gogmaFocus),
+);
+
+const gunlanceShellPreview = computed(() =>
+  builder.weaponKind === "gunlance"
+    ? gunlanceShellForFocus(builder.gogmaFocus)
+    : null,
 );
 
 const specialAmmoOverlay = computed(() =>
@@ -233,6 +240,15 @@ function setBuildMode(mode: BuildMode): void {
           </span>
         </label>
       </div>
+      <p
+        v-if="gunlanceShellPreview"
+        class="text-[11px] text-bone-300"
+      >
+        {{ $t("bow.gogmaFocusShell") }}
+        <span class="font-medium capitalize text-ember-400">
+          {{ gunlanceShellPreview }}
+        </span>
+      </p>
       <p
         v-if="focusAmmoOverlay.length"
         class="text-[11px] text-bone-300"

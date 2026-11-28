@@ -87,16 +87,17 @@
     "transcendenceUnverified": "R5/R6 transcendence applied (unverified)",
     "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED.",
     "gogmaFocusTitle": "Gogma Focus",
-    "gogmaFocusHint": "Tarred Device Focus from mhdb (affinity −10 / +15 / 0). Picks the in-game coating or ammo table below.",
+    "gogmaFocusHint": "Tarred Device Focus from mhdb (affinity −10 / +15 / 0). Picks coating, ammo table, or shelling.",
     "gogmaFocusOverlay": "Skill bias:",
+    "gogmaFocusShell": "Shelling:",
     "gogmaFocus": {
       "attack": "Attack",
       "affinity": "Affinity",
       "element": "Element"
     },
-    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Spread/Normal capacity.",
-    "gogmaFocusAffinityHint": "Bow: Power coating. LBG: Normal+Pierce rapid. HBG: Pierce capacity.",
-    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: elemental ammo.",
+    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Spread/Normal capacity. GL: Normal shells.",
+    "gogmaFocusAffinityHint": "Bow: Power coating. LBG: Normal+Pierce rapid. HBG: Pierce capacity. GL: Long shells.",
+    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: elemental ammo. GL: Wide shells.",
     "customTitle": "Customize Bowgun",
     "custom": {
       "slot": {
