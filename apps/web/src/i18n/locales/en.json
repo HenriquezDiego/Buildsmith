@@ -86,6 +86,7 @@
     "assumeTranscendenceHint": "R5/R6: +1 slot levels (cap 3). R7/R8 unchanged. Unverified.",
     "transcendenceUnverified": "R5/R6 transcendence applied (unverified)",
     "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED.",
+    "gunlanceRawOnly": "Gunlance: raw objective (shelling). No elemental builds.",
     "gogmaFocusTitle": "Gogma Focus",
     "gogmaFocusHint": "Tarred Device Focus from mhdb (affinity −10 / +15 / 0). Picks coating, ammo table, or shelling.",
     "gogmaFocusOverlay": "Skill bias:",

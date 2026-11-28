@@ -95,6 +95,10 @@ const buildModes: Array<{ id: BuildMode; titleKey: string; subKey: string }> = [
 
 function setWeapon(kind: WeaponKind): void {
   builder.weaponKind = kind;
+  // Gunlance is shelling-raw only — no elemental objective.
+  if (kind === "gunlance") {
+    builder.element = "raw";
+  }
 }
 
 function setBuildMode(mode: BuildMode): void {
@@ -183,8 +187,8 @@ function setBuildMode(mode: BuildMode): void {
       </div>
     </div>
 
-    <!-- 3. Objective: element only -->
-    <div>
+    <!-- 3. Objective: element (hidden for Gunlance — always raw shelling) -->
+    <div v-if="builder.weaponKind !== 'gunlance'">
       <p class="mb-2 text-sm text-bone-300">
         {{ $t("bow.modeElement") }}
       </p>
@@ -205,6 +209,12 @@ function setBuildMode(mode: BuildMode): void {
         </label>
       </div>
     </div>
+    <p
+      v-else
+      class="text-sm text-bone-300"
+    >
+      {{ $t("bow.gunlanceRawOnly") }}
+    </p>
 
     <!-- Gogma Focus -->
     <div class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3">

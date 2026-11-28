@@ -186,22 +186,6 @@ const RAW: MetaProfile[] = [
     },
   },
   {
-    id: "gunlance-element-dragon",
-    name: "Gunlance — Dragon elemental (baseline + Dragon Attack)",
-    weaponKind: "gunlance",
-    description:
-      "Elemental Auguring Omen: Dragon Attack over Crit Element/Coalescence (general-purpose element).",
-    targets: withElementOverlay("gunlance", "Dragon Attack", 3.0),
-    attribution: {
-      tag: "NO_VERIFICADO",
-      source:
-        "WeaponSkillPriority gunlance-baseline-tu4 + Dragon Attack overlay — Priam / Mobalytics TU4 GL",
-      consultedAt: "2026-11-27",
-      patch: "TU4",
-      notes: "Swap Dragon Attack for Fire/Water/Thunder/Ice on other elements.",
-    },
-  },
-  {
     id: "gunlance-comfort",
     name: "Gunlance — Comfort (Guard3, Earplugs2)",
     weaponKind: "gunlance",

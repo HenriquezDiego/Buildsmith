@@ -440,20 +440,6 @@ const RAW: WeaponSkillPriority[] = [
         role: "comfort",
         usefulLevel: 2,
       },
-      {
-        rank: 14,
-        skillName: "Critical Element",
-        weight: 0.9,
-        role: "element",
-        usefulLevel: 3,
-      },
-      {
-        rank: 15,
-        skillName: "Coalescence",
-        weight: 0.85,
-        role: "element",
-        usefulLevel: 3,
-      },
     ],
     attribution: {
       tag: "NO_VERIFICADO",
@@ -462,7 +448,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-11-27",
       patch: "TU4",
       notes:
-        "TU4 best weapon = Auguring Omen (Gogma). Attack Focus→Normal shells, Element→Wide, Affinity→Long. Typical gems Artillery3 + Load Shells2 + Handicraft/Elem. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power. Shelling ignores affinity — WEX/Crit Boost not baseline.",
+        "TU4 best weapon = Auguring Omen (Gogma). Shelling is raw-only — no elemental objective. Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
     },
   },
 ];

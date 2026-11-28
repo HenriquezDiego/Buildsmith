@@ -61,6 +61,9 @@ describe("META_PROFILES", () => {
     expect(names).toContain("Load Shells");
     expect(names).not.toContain("Critical Element");
     expect(names).not.toContain("Coalescence");
-    expect(metaProfilesForWeapon("gunlance").length).toBeGreaterThanOrEqual(3);
+    expect(metaProfilesForWeapon("gunlance").every((p) => p.id !== "gunlance-element-dragon")).toBe(
+      true,
+    );
+    expect(metaProfilesForWeapon("gunlance").length).toBeGreaterThanOrEqual(2);
   });
 });

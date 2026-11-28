@@ -20,8 +20,9 @@ describe("wantsElementSkills", () => {
     expect(wantsElementSkills("thunder", "light-bowgun", "element")).toBe(true);
   });
 
-  it("is true for elemental Gunlance on any Focus (pokes still deal element)", () => {
-    expect(wantsElementSkills("dragon", "gunlance", "attack")).toBe(true);
-    expect(wantsElementSkills("dragon", "gunlance", "element")).toBe(true);
+  it("is false for Gunlance even with an element selected (shelling is raw)", () => {
+    expect(wantsElementSkills("dragon", "gunlance", "attack")).toBe(false);
+    expect(wantsElementSkills("dragon", "gunlance", "element")).toBe(false);
+    expect(wantsElementSkills("raw", "gunlance", "attack")).toBe(false);
   });
 });

@@ -86,6 +86,7 @@
     "assumeTranscendenceHint": "R5/R6: +1 ranura (tope 3). R7/R8 sin cambio. No verificada.",
     "transcendenceUnverified": "Trascendencia R5/R6 aplicada (no verificada)",
     "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO.",
+    "gunlanceRawOnly": "Gunlance: objetivo raw (shelling). Sin builds elementales.",
     "gogmaFocusTitle": "Enfoque Gogma",
     "gogmaFocusHint": "Focus del Tarred Device (mhdb affinity −10 / +15 / 0). Define coating, ammo o shelling.",
     "gogmaFocusOverlay": "Sesgo de skills:",
