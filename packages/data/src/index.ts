@@ -41,6 +41,20 @@ export {
   hbgSpecialAmmoOverlay,
 } from "./meta/hbg-special-ammo.js";
 export type { HbgSpecialAmmo } from "./meta/hbg-special-ammo.js";
+export { rangedCustomizationPicks } from "./meta/ranged-customization.js";
+export type {
+  RangedCustomizationPick,
+  RangedCustomizationWeapon,
+} from "./meta/ranged-customization.js";
+export {
+  BOWGUN_CUSTOMIZATION_POOLS,
+  bowgunCustomizationPoolFor,
+} from "./meta/bowgun-customization-pools.js";
+export type {
+  BowgunCustomizationPool,
+  BowgunModId,
+  BowgunSpecialId,
+} from "./meta/bowgun-customization-pools.js";
 export {
   GOGMA_PIN_SYNERGIES,
   augmentTargetsWithPins,

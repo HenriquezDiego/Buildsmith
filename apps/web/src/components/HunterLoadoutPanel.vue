@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { rangedCustomizationPicks } from "@buildsmith/data";
 import type { ScoredBuild } from "@buildsmith/engine";
 import {
   buildEquipmentRows,
@@ -39,6 +40,23 @@ function equipIconName(key: string) {
 const loadoutOpts = computed(() => ({
   assumeTranscendence: builder.assumeTranscendence,
 }));
+
+const customizationPicks = computed(() => {
+  if (!props.build || !catalog.catalog) return [];
+  if (builder.weaponKind === "bow") return [];
+  const weapon = catalog.catalog.weapons.get(props.build.build.weaponId);
+  if (!weapon) return [];
+  return rangedCustomizationPicks(
+    { name: weapon.name, kind: weapon.kind },
+    builder.gogmaFocus,
+    {
+      element: builder.element,
+      ...(weapon.kind === "heavy-bowgun"
+        ? { hbgSpecialAmmo: builder.hbgSpecialAmmo }
+        : {}),
+    },
+  );
+});
 
 const rows = computed(() => {
   if (!props.build || !catalog.catalog) return [];
@@ -115,10 +133,29 @@ const gogmaOdds = computed(() => {
       {{ emptyHint ?? "—" }}
     </div>
 
-    <div
-      v-else
-      class="grid grid-cols-1 lg:grid-cols-3"
-    >
+    <template v-else>
+      <div
+        v-if="customizationPicks.length"
+        class="border-b border-ember-500/35 bg-ember-500/10 px-3 py-2.5 sm:px-4"
+      >
+        <p class="mb-1.5 font-display text-[11px] tracking-[0.18em] text-ember-400 uppercase">
+          {{ $t("bow.customTitle") }}
+        </p>
+        <ul class="flex flex-col gap-1.5 text-sm text-bone-100">
+          <li
+            v-for="(pick, i) in customizationPicks"
+            :key="`banner-${pick.slot}-${pick.slotIndex}-${pick.value}-${i}`"
+            class="flex flex-col gap-0.5 border-b border-ember-500/20 pb-1.5 last:border-0 last:pb-0"
+          >
+            <span class="text-[10px] uppercase tracking-wide text-bone-300">
+              {{ $t(`bow.custom.slot.${pick.slot}`, { n: pick.slotIndex }) }}
+            </span>
+            <strong class="font-medium text-ember-400">{{ $t(`bow.custom.value.${pick.value}`) }}</strong>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3">
       <!-- Equipment -->
       <section
         class="border-b border-gold-600/25 p-3 sm:p-4 lg:border-r lg:border-b-0"
@@ -484,6 +521,7 @@ const gogmaOdds = computed(() => {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </template>
   </article>
 </template>
