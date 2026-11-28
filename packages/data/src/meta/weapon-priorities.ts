@@ -353,6 +353,118 @@ const RAW: WeaponSkillPriority[] = [
         "Top meta = Hybrid: Artillery3 + SAB2 + Opening/Crit Ele gems; drops Offensive Guard + Ballistics; Agitator5 + Peak5 + Coalescence + Antivirus; Burst1; Gogmapocalypse. Pure Ele keeps Guard+Ballistics3. Pure Spread (Seregios): Crit Boost5 + WEX5 + Ballistics2 + Spread1 + Evade Window + Tumbler Hi. Wyvernblast: Artillery+SAB+Focus+Attack Boost5+Counterstrike. Ideal Artian still 3 Atk + 2 Cap; Hybrid notes Attack Focus + CapEX status as minor opt.",
     },
   },
+  {
+    id: "gunlance-baseline-tu4",
+    weaponKind: "gunlance",
+    name: "Gunlance — TU4 baseline",
+    description:
+      "Priam GL Meta TU4: Auguring Omen shelling — Artillery/Load Shells/Offensive Guard + raw Burst/Agitator/Counterstrike. Shells scale raw (Attack Boost valued); affinity skills deprioritized.",
+    priorities: [
+      {
+        rank: 1,
+        skillName: "Artillery",
+        weight: 3.2,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 2,
+        skillName: "Load Shells",
+        weight: 3.0,
+        role: "weapon",
+        usefulLevel: 2,
+      },
+      {
+        rank: 3,
+        skillName: "Offensive Guard",
+        weight: 2.85,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 4,
+        skillName: "Burst",
+        weight: 2.7,
+        role: "core",
+        usefulLevel: 5,
+      },
+      { rank: 5, skillName: "Agitator", weight: 2.55, role: "core" },
+      {
+        rank: 6,
+        skillName: "Counterstrike",
+        weight: 2.4,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 7,
+        skillName: "Peak Performance",
+        weight: 2.25,
+        role: "core",
+        usefulLevel: 5,
+      },
+      {
+        rank: 8,
+        skillName: "Resentment",
+        weight: 2.15,
+        role: "core",
+        usefulLevel: 5,
+      },
+      // Shelling scales raw — AB is real DPS here (unlike Bow/LBG meta)
+      { rank: 9, skillName: "Attack Boost", weight: 1.95, role: "core" },
+      {
+        rank: 10,
+        skillName: "Handicraft",
+        weight: 1.7,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      {
+        rank: 11,
+        skillName: "Flayer",
+        weight: 1.4,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 12,
+        skillName: "Guard",
+        weight: 1.2,
+        role: "comfort",
+        usefulLevel: 3,
+      },
+      {
+        rank: 13,
+        skillName: "Earplugs",
+        weight: 1.05,
+        role: "comfort",
+        usefulLevel: 2,
+      },
+      {
+        rank: 14,
+        skillName: "Critical Element",
+        weight: 0.9,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 15,
+        skillName: "Coalescence",
+        weight: 0.85,
+        role: "element",
+        usefulLevel: 3,
+      },
+    ],
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "Priam MHWilds Gunlance Meta — General Purpose Auguring Omen / Odo-Udra-Gog (https://drive.google.com/file/d/1fxPYiv_dLdQhZDQrCqcbqrxsQLStM9sH); https://mobalytics.gg/mhw/builds/endgame-gunlance-meta",
+      consultedAt: "2026-11-27",
+      patch: "TU4",
+      notes:
+        "TU4 best weapon = Auguring Omen (Gogma). Attack Focus→Normal shells, Element→Wide, Affinity→Long. Typical gems Artillery3 + Load Shells2 + Handicraft/Elem. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power. Shelling ignores affinity — WEX/Crit Boost not baseline.",
+    },
+  },
 ];
 
 export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = RAW.map((p) =>

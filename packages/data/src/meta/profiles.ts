@@ -165,6 +165,60 @@ const RAW: MetaProfile[] = [
       notes: "Swap Fire Attack for Water/Thunder/Ice Attack on other elements.",
     },
   },
+  {
+    id: "gunlance-raw",
+    name: "Gunlance — Raw shelling (baseline)",
+    weaponKind: "gunlance",
+    description:
+      "Priam general-purpose Auguring Omen path: Artillery/Load Shells/OG + Burst/Agitator; drops Crit Element/Coalescence.",
+    targets: baselineTargets("gunlance").filter((t) => {
+      const base = weaponSkillPriorityFor("gunlance");
+      const role = base?.priorities.find((p) => p.skillName === t.skillName)
+        ?.role;
+      return role !== "element";
+    }),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source: "WeaponSkillPriority gunlance-baseline-tu4 (raw filter) — Priam GL Meta",
+      consultedAt: "2026-11-27",
+      patch: "TU4",
+      notes: "Odo-Udra-Gog armor path; Focus picks Normal vs Wide shelling.",
+    },
+  },
+  {
+    id: "gunlance-element-dragon",
+    name: "Gunlance — Dragon elemental (baseline + Dragon Attack)",
+    weaponKind: "gunlance",
+    description:
+      "Elemental Auguring Omen: Dragon Attack over Crit Element/Coalescence (general-purpose element).",
+    targets: withElementOverlay("gunlance", "Dragon Attack", 3.0),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "WeaponSkillPriority gunlance-baseline-tu4 + Dragon Attack overlay — Priam / Mobalytics TU4 GL",
+      consultedAt: "2026-11-27",
+      patch: "TU4",
+      notes: "Swap Dragon Attack for Fire/Water/Thunder/Ice on other elements.",
+    },
+  },
+  {
+    id: "gunlance-comfort",
+    name: "Gunlance — Comfort (Guard3, Earplugs2)",
+    weaponKind: "gunlance",
+    description:
+      "Same shelling cores with Guard and Earplugs soft-caps raised for block-heavy hunts.",
+    targets: baselineTargets("gunlance").map((t) => {
+      if (t.skillName === "Guard") return { ...t, usefulLevel: 3 };
+      if (t.skillName === "Earplugs") return { ...t, usefulLevel: 3 };
+      return t;
+    }),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source: "WeaponSkillPriority gunlance-baseline-tu4 comfort overlay — Priam GL Meta",
+      consultedAt: "2026-11-27",
+      patch: "TU4",
+    },
+  },
 ];
 
 export const META_PROFILES: MetaProfile[] = RAW.map((p) =>

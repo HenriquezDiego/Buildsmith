@@ -6,10 +6,11 @@ import {
 } from "./weapon-priorities.js";
 
 describe("WEAPON_SKILL_PRIORITIES", () => {
-  it("covers bow, LBG, and HBG with NO_VERIFICADO attribution", () => {
+  it("covers bow, LBG, HBG, and Gunlance with NO_VERIFICADO attribution", () => {
     expect(weaponSkillPriorityFor("bow")).toBeDefined();
     expect(weaponSkillPriorityFor("light-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("heavy-bowgun")).toBeDefined();
+    expect(weaponSkillPriorityFor("gunlance")).toBeDefined();
     for (const p of WEAPON_SKILL_PRIORITIES) {
       expect(p.attribution.tag).toBe("NO_VERIFICADO");
       expect(p.attribution.source.length).toBeGreaterThan(8);
@@ -97,5 +98,20 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
       targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
     ).toBe(3);
     expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(2);
+  });
+
+  it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {
+    const gl = weaponSkillPriorityFor("gunlance")!;
+    const artillery = gl.priorities.find((x) => x.skillName === "Artillery")!;
+    const load = gl.priorities.find((x) => x.skillName === "Load Shells")!;
+    const og = gl.priorities.find((x) => x.skillName === "Offensive Guard")!;
+    const attack = gl.priorities.find((x) => x.skillName === "Attack Boost")!;
+    const burst = gl.priorities.find((x) => x.skillName === "Burst")!;
+    expect(artillery.rank).toBe(1);
+    expect(load.usefulLevel).toBe(2);
+    expect(og.usefulLevel).toBe(3);
+    expect(burst.usefulLevel).toBe(5);
+    expect(artillery.weight).toBeGreaterThan(attack.weight);
+    expect(gl.attribution.source).toMatch(/Priam|Gunlance Meta/);
   });
 });
