@@ -26,6 +26,9 @@ export type WeaponRegistry = {
   plugins: readonly WeaponPlugin[];
   /** Enabled kinds for the product surface. */
   enabled: readonly WeaponKind[];
-  /** Third enabled weapon (Bow + LBG + this). Historically ADR 0007. */
+  /**
+   * Historical ADR 0007 “third” weapon (HBG). Additional kinds (e.g. Gunlance)
+   * are listed in `enabled` without changing this field.
+   */
   thirdWeaponKind: WeaponKind;
 };
