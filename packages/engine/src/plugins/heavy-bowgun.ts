@@ -1,6 +1,6 @@
 import type { WeaponPlugin } from "./types.js";
 
-/** Provisional third weapon (ADR 0007) — confirm or swap in registry. */
+/** First-class weapon — MHGH HBG Guide Meta Builds + Ignition special ammo. */
 export const heavyBowgunPlugin: WeaponPlugin = {
   id: "heavy-bowgun",
   kind: "heavy-bowgun",
@@ -9,5 +9,5 @@ export const heavyBowgunPlugin: WeaponPlugin = {
   /** Scoring priorities live in @buildsmith/data WeaponSkillPriority (ADR 0009). */
   preferredSkillNames: [],
   notes:
-    "Provisional third weapon. Gogma Focus selects HBG ammo caps from mhdb; skill overlay biases Normal/Pierce/Spread.",
+    "Gogma Focus = ammo capacity/table; Special ammo = Wyvernblast / Heart / Piercer / none. Priorities from MHGH HBG Guide §3 Meta Builds.",
 };

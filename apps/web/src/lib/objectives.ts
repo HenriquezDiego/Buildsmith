@@ -1,7 +1,10 @@
 import {
   ammoSkillOverlayForGogmaFocus,
   BASELINE_AMMO_SKILL_NAMES,
+  HBG_SPECIAL_AMMO_SKILL_NAMES,
+  hbgSpecialAmmoOverlay,
   type GameSnapshot,
+  type HbgSpecialAmmo,
   type MetaProfile,
   weaponSkillPriorityFor,
 } from "@buildsmith/data";
@@ -73,9 +76,12 @@ export function targetsForElement(
   element: ElementKey,
   weaponKind: WeaponKind = "bow",
   gogmaFocus?: GogmaFocus,
+  hbgSpecialAmmo?: HbgSpecialAmmo,
 ): ResolvedSkillTarget[] {
   const targets: ResolvedSkillTarget[] = [];
   const includeElement = wantsElementSkills(element, weaponKind, gogmaFocus);
+  const stripSpecial =
+    weaponKind === "heavy-bowgun" && hbgSpecialAmmo === "none";
   const push = (
     name: string,
     weight: number,
@@ -108,6 +114,10 @@ export function targetsForElement(
       if (gogmaFocus && BASELINE_AMMO_SKILL_NAMES.has(t.skillName)) {
         continue;
       }
+      // Pure Spread / Pure Elemental: no Artillery / SAB / Focus package.
+      if (stripSpecial && HBG_SPECIAL_AMMO_SKILL_NAMES.has(t.skillName)) {
+        continue;
+      }
       push(t.skillName, t.weight, {
         ...(t.usefulLevel !== undefined
           ? { usefulLevel: t.usefulLevel }
@@ -119,6 +129,15 @@ export function targetsForElement(
   if (gogmaFocus) {
     for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
       push(t.skillName, t.weight, { replace: true });
+    }
+  }
+
+  if (weaponKind === "heavy-bowgun" && hbgSpecialAmmo && hbgSpecialAmmo !== "none") {
+    for (const t of hbgSpecialAmmoOverlay(hbgSpecialAmmo)) {
+      push(t.skillName, t.weight, {
+        replace: true,
+        ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+      });
     }
   }
   return targets;

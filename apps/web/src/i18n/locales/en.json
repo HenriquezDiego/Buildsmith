@@ -41,7 +41,7 @@
     "objectiveTitle": "Weapon & objective",
     "weapon": "Weapon",
     "provisional": "provisional",
-    "weaponFixed": "Plugins: Bow, LBG, and HBG (provisional third).",
+    "weaponFixed": "Plugins: Bow, LBG, and HBG (MHGH priorities + special ammo).",
     "objectiveMode": "Objective mode",
     "buildMode": "Build mode",
     "modeElement": "By element",
@@ -94,8 +94,23 @@
       "affinity": "Affinity",
       "element": "Element"
     },
-    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Normal capacity bias.",
+    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Spread/Normal capacity bias.",
     "gogmaFocusAffinityHint": "Bow: Power coating. LBG: Normal+Pierce rapid. HBG: Pierce capacity bias.",
-    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: Pierce capacity bias."
+    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: elemental ammo table.",
+    "hbgSpecialTitle": "Special ammo",
+    "hbgSpecialHint": "HBG Ignition Mode primary (MHGH Meta Builds). Changes Artillery / Special Ammo Boost / Focus vs pure Spread or Element.",
+    "hbgSpecialOverlay": "Special-ammo skill bias:",
+    "hbgSpecial": {
+      "none": "None (Spread / Element)",
+      "noneHint": "Pure Spread or Pure Elemental — no Artillery / Special Ammo Boost / Focus package.",
+      "wyvernblast": "Wyvernblast",
+      "wyvernblastHint": "Top meta Hybrid + blast: Artillery 3, Special Ammo Boost 2, Focus. Pair with element for Hybrid.",
+      "wyvernheart": "Wyvernheart",
+      "wyvernheartHint": "Alternative special: Special Ammo Boost + Focus + raw; gauge via focus strikes / counter.",
+      "wyvernpiercer": "Wyvernpiercer",
+      "wyvernpiercerHint": "Primary — long pierce ticks: Special Ammo Boost + Focus + Ballistics.",
+      "wyverncounter": "Wyverncounter",
+      "wyverncounterHint": "Secondary offset — powerclash/offset matchups with Heart; Focus + Counterstrike + Offensive Guard."
+    }
   }
 }

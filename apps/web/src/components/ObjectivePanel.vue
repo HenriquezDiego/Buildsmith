@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
-import { ammoSkillOverlayForGogmaFocus } from "@buildsmith/data";
+import {
+  ammoSkillOverlayForGogmaFocus,
+  HBG_SPECIAL_AMMO_OPTIONS,
+  HBG_SPECIAL_AMMO_SKILL_NAMES,
+  hbgSpecialAmmoOverlay,
+  type HbgSpecialAmmo,
+} from "@buildsmith/data";
 import {
   useBuilderStore,
   type BuildMode,
@@ -18,7 +24,7 @@ const builder = useBuilderStore();
 const catalog = useCatalogStore();
 
 const orderedPriorities = computed(() => {
-  const rows = [...(builder.skillPriority?.priorities ?? [])].sort(
+  let rows = [...(builder.skillPriority?.priorities ?? [])].sort(
     (a, b) => a.rank - b.rank,
   );
   if (
@@ -28,7 +34,13 @@ const orderedPriorities = computed(() => {
       builder.gogmaFocus,
     )
   ) {
-    return rows.filter((r) => r.role !== "element");
+    rows = rows.filter((r) => r.role !== "element");
+  }
+  if (
+    builder.weaponKind === "heavy-bowgun" &&
+    builder.hbgSpecialAmmo === "none"
+  ) {
+    rows = rows.filter((r) => !HBG_SPECIAL_AMMO_SKILL_NAMES.has(r.skillName));
   }
   return rows;
 });
@@ -39,8 +51,20 @@ const gogmaFocusOptions: Array<{ id: GogmaFocus; hintKey: string }> = [
   { id: "element", hintKey: "bow.gogmaFocusElementHint" },
 ];
 
+const hbgSpecialOptions: Array<{ id: HbgSpecialAmmo; hintKey: string }> =
+  HBG_SPECIAL_AMMO_OPTIONS.map((id) => ({
+    id,
+    hintKey: `bow.hbgSpecial.${id}Hint`,
+  }));
+
 const focusAmmoOverlay = computed(() =>
   ammoSkillOverlayForGogmaFocus(builder.weaponKind, builder.gogmaFocus),
+);
+
+const specialAmmoOverlay = computed(() =>
+  builder.weaponKind === "heavy-bowgun"
+    ? hbgSpecialAmmoOverlay(builder.hbgSpecialAmmo)
+    : [],
 );
 
 const elements: Array<{ id: ElementKey; label: string }> = [
@@ -111,10 +135,6 @@ function setBuildMode(mode: BuildMode): void {
           />
           <span>
             {{ plugin.label }}
-            <span
-              v-if="plugin.kind === 'heavy-bowgun'"
-              class="ml-1 text-[10px] uppercase text-ember-500"
-            >{{ $t("bow.provisional") }}</span>
           </span>
         </button>
       </div>
@@ -220,6 +240,54 @@ function setBuildMode(mode: BuildMode): void {
         {{ $t("bow.gogmaFocusOverlay") }}
         <span class="text-bone-100">
           {{ focusAmmoOverlay.map((s) => s.skillName).join(" · ") }}
+        </span>
+      </p>
+    </div>
+
+    <!-- HBG special ammo (Ignition Mode primary) -->
+    <div
+      v-if="builder.weaponKind === 'heavy-bowgun'"
+      class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-display text-sm tracking-wide text-gold-400 uppercase">
+          {{ $t("bow.hbgSpecialTitle") }}
+        </h3>
+        <span class="text-[10px] uppercase tracking-widest text-ember-500">
+          {{ $t("bow.unverified") }}
+        </span>
+      </div>
+      <p class="text-xs text-bone-300">
+        {{ $t("bow.hbgSpecialHint") }}
+      </p>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label
+          v-for="opt in hbgSpecialOptions"
+          :key="opt.id"
+          class="flex cursor-pointer flex-col gap-1 border border-ink-700 px-3 py-2 text-sm text-bone-100 has-[:checked]:border-ember-500"
+        >
+          <span class="flex items-center gap-2">
+            <input
+              v-model="builder.hbgSpecialAmmo"
+              type="radio"
+              class="accent-ember-500"
+              name="hbg-special-ammo"
+              :value="opt.id"
+            >
+            {{ $t(`bow.hbgSpecial.${opt.id}`) }}
+          </span>
+          <span class="text-[10px] leading-snug text-bone-300">
+            {{ $t(opt.hintKey) }}
+          </span>
+        </label>
+      </div>
+      <p
+        v-if="specialAmmoOverlay.length"
+        class="text-[11px] text-bone-300"
+      >
+        {{ $t("bow.hbgSpecialOverlay") }}
+        <span class="text-bone-100">
+          {{ specialAmmoOverlay.map((s) => s.skillName).join(" · ") }}
         </span>
       </p>
     </div>

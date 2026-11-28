@@ -43,13 +43,13 @@ describe("gogma focus overlays", () => {
     expect(names).toContain("Tetrad Shot");
   });
 
-  it("maps HBG Attack Focus to Hybrid Artillery/SAB path", () => {
+  it("maps HBG Attack Focus to ammo capacity bias (not Artillery)", () => {
     const attack = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "attack").map(
       (s) => s.skillName,
     );
-    expect(attack).toContain("Artillery");
-    expect(attack).toContain("Special Ammo Boost");
     expect(attack).toContain("Opening Shot");
+    expect(attack).toContain("Spread/Power Shots");
+    expect(attack).not.toContain("Artillery");
   });
 
   it("maps HBG Element Focus to Pure Ele Ballistics/Opening", () => {

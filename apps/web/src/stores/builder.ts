@@ -7,6 +7,7 @@ import {
   augmentTargetsWithPins,
   idealReinforcementsFor,
   weaponSkillPriorityFor,
+  type HbgSpecialAmmo,
   type MetaProfile,
 } from "@buildsmith/data";
 import {
@@ -44,6 +45,8 @@ export const useBuilderStore = defineStore("builder", () => {
   const element = ref<ElementKey>("fire");
   /** Gogma Tarred Device Focus — drives weapon row + ammo/coating overlay. */
   const gogmaFocus = ref<GogmaFocus>("element");
+  /** HBG Ignition Mode primary special — Wyvernblast / Heart / Piercer / none. */
+  const hbgSpecialAmmo = ref<HbgSpecialAmmo>("wyvernblast");
   const buildMode = ref<BuildMode>("ideal");
 
   const pinCharmSkillId = ref<number | null>(null);
@@ -134,6 +137,7 @@ export const useBuilderStore = defineStore("builder", () => {
       element.value,
       weaponKind.value,
       gogmaFocus.value,
+      weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : undefined,
     );
   }
 
@@ -306,6 +310,7 @@ export const useBuilderStore = defineStore("builder", () => {
     objectiveMode,
     element,
     gogmaFocus,
+    hbgSpecialAmmo,
     buildMode,
     pinCharmSkillId,
     pinCharmLevel,

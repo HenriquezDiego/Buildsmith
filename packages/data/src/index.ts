@@ -35,6 +35,13 @@ export {
   gogmaFocusMechanicSummary,
 } from "./meta/gogma-focus.js";
 export {
+  HBG_SPECIAL_AMMO_OPTIONS,
+  HBG_SPECIAL_AMMO_SKILL_NAMES,
+  hbgSpecialAmmoLabel,
+  hbgSpecialAmmoOverlay,
+} from "./meta/hbg-special-ammo.js";
+export type { HbgSpecialAmmo } from "./meta/hbg-special-ammo.js";
+export {
   GOGMA_PIN_SYNERGIES,
   augmentTargetsWithPins,
 } from "./meta/pin-synergies.js";

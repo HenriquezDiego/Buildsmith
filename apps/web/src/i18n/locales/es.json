@@ -41,7 +41,7 @@
     "objectiveTitle": "Arma y objetivo",
     "weapon": "Arma",
     "provisional": "provisional",
-    "weaponFixed": "Plugins: Bow, LBG y HBG (tercera provisional).",
+    "weaponFixed": "Plugins: Bow, LBG y HBG (prioridades MHGH + munición especial).",
     "objectiveMode": "Modo de objetivo",
     "buildMode": "Modo de build",
     "modeElement": "Por elemento",
@@ -94,8 +94,23 @@
       "affinity": "Affinity",
       "element": "Element"
     },
-    "gogmaFocusAttackHint": "Bow: Close-range. LBG: Rapid Normal+Spread. HBG: más capacidad Normal.",
+    "gogmaFocusAttackHint": "Bow: Close-range. LBG: Rapid Normal+Spread. HBG: más capacidad Spread/Normal.",
     "gogmaFocusAffinityHint": "Bow: Power. LBG: Rapid Normal+Pierce. HBG: más capacidad Pierce.",
-    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Rapid Pierce+Spread. HBG: más capacidad Pierce."
+    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Rapid Pierce+Spread. HBG: tabla elemental.",
+    "hbgSpecialTitle": "Munición especial",
+    "hbgSpecialHint": "Especial primario del Ignition Mode (Meta Builds MHGH). Cambia Artillery / Special Ammo Boost / Focus vs Spread o Element puro.",
+    "hbgSpecialOverlay": "Sesgo por munición especial:",
+    "hbgSpecial": {
+      "none": "Ninguna (Spread / Element)",
+      "noneHint": "Pure Spread o Pure Elemental — sin paquete Artillery / Special Ammo Boost / Focus.",
+      "wyvernblast": "Wyvernblast",
+      "wyvernblastHint": "Meta Hybrid + blast: Artillery 3, Special Ammo Boost 2, Focus. Con elemento = Hybrid.",
+      "wyvernheart": "Wyvernheart",
+      "wyvernheartHint": "Especial alternativo: Special Ammo Boost + Focus + raw; gauge con focus strikes / counter.",
+      "wyvernpiercer": "Wyvernpiercer",
+      "wyvernpiercerHint": "Primario — ticks al atravesar: Special Ammo Boost + Focus + Ballistics.",
+      "wyverncounter": "Wyverncounter",
+      "wyverncounterHint": "Secundario offset — matchups con powerclash/offset + Heart; Focus + Counterstrike + Offensive Guard."
+    }
   }
 }

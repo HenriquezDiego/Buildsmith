@@ -26,6 +26,6 @@ export type WeaponRegistry = {
   plugins: readonly WeaponPlugin[];
   /** Enabled kinds for the product surface. */
   enabled: readonly WeaponKind[];
-  /** Third weapon slot — provisional until product confirms (ADR 0007). */
+  /** Third enabled weapon (Bow + LBG + this). Historically ADR 0007. */
   thirdWeaponKind: WeaponKind;
 };
