@@ -53,4 +53,14 @@ describe("META_PROFILES", () => {
       true,
     );
   });
+
+  it("gunlance-raw keeps Artillery and drops Crit Element", () => {
+    const raw = META_PROFILES.find((p) => p.id === "gunlance-raw")!;
+    const names = raw.targets.map((t) => t.skillName);
+    expect(names[0]).toBe("Artillery");
+    expect(names).toContain("Load Shells");
+    expect(names).not.toContain("Critical Element");
+    expect(names).not.toContain("Coalescence");
+    expect(metaProfilesForWeapon("gunlance").length).toBeGreaterThanOrEqual(3);
+  });
 });
