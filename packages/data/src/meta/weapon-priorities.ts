@@ -104,7 +104,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-11-27",
       patch: "TU4",
       notes:
-        "Gogma DPS: Con≤3 with Black Belt Lo; weapon gems Charge Master + Tetrad (Bandolier) + Spread. Pierce coatings still use Spread/Power Shots (not Pierce jewel). Burst soft-cap Lv2.",
+        "Gogma DPS: Con≤3 assumes meal Black Belt Lo (BBLo), not Hi. BBHi is for raw Anti-Arkveld / lower-Con paths. Weapon gems Charge Master + Tetrad (Bandolier) + Spread. Pierce coatings use Spread/Power Shots (not Pierce jewel). Burst soft-cap Lv2.",
     },
   },
   {

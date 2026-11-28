@@ -244,6 +244,13 @@ function setBuildMode(mode: BuildMode): void {
       <p class="text-xs text-bone-300">
         {{ $t("bow.skillPriorityHint") }}
       </p>
+      <p
+        v-if="builder.weaponKind === 'bow'"
+        class="rounded-sm border border-ember-500/35 bg-ember-500/10 px-2 py-1.5 text-[11px] leading-snug text-ember-400/95"
+        role="note"
+      >
+        {{ $t("bow.staminaFoodNote") }}
+      </p>
       <ol class="max-h-48 space-y-1 overflow-y-auto text-xs text-bone-100">
         <li
           v-for="row in orderedPriorities"
@@ -263,7 +270,9 @@ function setBuildMode(mode: BuildMode): void {
               <span
                 v-if="row.usefulLevel !== undefined"
                 class="text-ember-500/90"
-              >· ≤{{ row.usefulLevel }}</span>
+              >· ≤{{ row.usefulLevel }}<template
+                v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
+              > · BBLo</template></span>
             </span>
           </span>
           <span class="shrink-0 text-bone-300">
