@@ -357,6 +357,42 @@ describe("catalogFromSnapshot", () => {
           affinity: 0,
           coatings: ["pierce"],
         },
+        {
+          id: 6,
+          name: "Auguring Omen",
+          kind: "gunlance",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+          affinity: -10,
+          shell: "normal",
+          shellLevel: 3,
+        },
+        {
+          id: 7,
+          name: "Auguring Omen",
+          kind: "gunlance",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+          affinity: 15,
+          shell: "long",
+          shellLevel: 3,
+        },
+        {
+          id: 8,
+          name: "Auguring Omen",
+          kind: "gunlance",
+          slots: [3, 3, 3],
+          skills: [],
+          series: null,
+          rarity: 8,
+          affinity: 0,
+          shell: "wide",
+          shellLevel: 3,
+        },
       ],
       armor: [
         {
@@ -400,5 +436,13 @@ describe("catalogFromSnapshot", () => {
     expect(catalog.weapons.get(4)?.gogmaFocus).toBe("affinity");
     expect(catalog.weapons.get(5)?.gogmaFocus).toBe("element");
     expect(catalog.weapons.get(5)?.coatings).toEqual(["pierce"]);
+    expect(catalog.weapons.get(6)?.isGogma).toBe(true);
+    expect(catalog.weapons.get(6)?.gogmaFocus).toBe("attack");
+    expect(catalog.weapons.get(6)?.shell).toBe("normal");
+    expect(catalog.weapons.get(6)?.shellLevel).toBe(3);
+    expect(catalog.weapons.get(7)?.gogmaFocus).toBe("affinity");
+    expect(catalog.weapons.get(7)?.shell).toBe("long");
+    expect(catalog.weapons.get(8)?.gogmaFocus).toBe("element");
+    expect(catalog.weapons.get(8)?.shell).toBe("wide");
   });
 });

@@ -45,6 +45,9 @@ export const WeaponSchema = z
     /** Bowguns */
     ammo: z.array(BowgunAmmoSchema).optional(),
     specialAmmo: z.string().nullable().optional(),
+    /** Gunlance shelling (Normal / Long / Wide) + level from mhdb */
+    shell: z.string().nullable().optional(),
+    shellLevel: z.number().int().positive().nullable().optional(),
   })
   .passthrough();
 

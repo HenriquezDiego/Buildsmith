@@ -64,6 +64,8 @@ export type MhdbSnapshotLike = {
       capacity: number;
       rapid?: boolean;
     }>;
+    shell?: string | null;
+    shellLevel?: number | null;
   }>;
   armor: ReadonlyArray<{
     id: number;
@@ -187,6 +189,8 @@ export function catalogFromSnapshot(snapshot: MhdbSnapshotLike): EquipmentCatalo
             })),
           }
         : {}),
+      ...(w.shell ? { shell: w.shell } : {}),
+      ...(w.shellLevel != null ? { shellLevel: w.shellLevel } : {}),
       seriesId,
     };
     if (w.rarity !== undefined) weapon.rarity = w.rarity;

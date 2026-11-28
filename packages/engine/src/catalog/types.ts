@@ -59,6 +59,10 @@ export type WeaponDef = {
   coatings?: readonly string[];
   /** LBG/HBG ammo table from mhdb (rapid/capacity differ by Focus). */
   ammo?: readonly BowgunAmmoRow[];
+  /** Gunlance shelling type from mhdb (`normal` / `long` / `wide`). */
+  shell?: string;
+  /** Gunlance shelling level from mhdb. */
+  shellLevel?: number;
   seriesId?: number | null;
   /** mhdb rarity — used to prefer final-form Artian/Gogma (rarity ≥ 8). */
   rarity?: number;
