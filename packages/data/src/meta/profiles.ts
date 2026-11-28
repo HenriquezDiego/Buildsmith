@@ -131,16 +131,38 @@ const RAW: MetaProfile[] = [
     },
   },
   {
-    id: "hbg-ballistics",
-    name: "HBG — Baseline (provisional)",
+    id: "hbg-raw",
+    name: "HBG — Raw / Spread-Pierce (baseline)",
     weaponKind: "heavy-bowgun",
-    description: "HBG TU4 baseline (ADR 0007 provisional third weapon).",
-    targets: baselineTargets("heavy-bowgun"),
+    description:
+      "Raw HBG path: drops Crit Element / Coalescence / Offensive Guard; keeps Agitator/Max Might/Ballistics/Opening Shot/ammo.",
+    targets: baselineTargets("heavy-bowgun").filter((t) => {
+      const base = weaponSkillPriorityFor("heavy-bowgun");
+      const role = base?.priorities.find((p) => p.skillName === t.skillName)
+        ?.role;
+      return role !== "element";
+    }),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority hbg-baseline-tu4",
-      consultedAt: "2026-11-26",
-      patch: "TU4",
+      source: "WeaponSkillPriority hbg-baseline-tu4 (raw filter) — MHGH HBG 1.4.5",
+      consultedAt: "2026-11-27",
+      patch: "TU4.5",
+    },
+  },
+  {
+    id: "hbg-element-fire",
+    name: "HBG — Fire elemental (baseline + Fire Attack)",
+    weaponKind: "heavy-bowgun",
+    description:
+      "Elemental HBG: Fire Attack over Coalescence/Crit Element/Offensive Guard package.",
+    targets: withElementOverlay("heavy-bowgun", "Fire Attack", 3.2),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "WeaponSkillPriority hbg-baseline-tu4 + Fire Attack overlay — MHGH HBG 1.4.5",
+      consultedAt: "2026-11-27",
+      patch: "TU4.5",
+      notes: "Swap Fire Attack for Water/Thunder/Ice Attack on other elements.",
     },
   },
 ];

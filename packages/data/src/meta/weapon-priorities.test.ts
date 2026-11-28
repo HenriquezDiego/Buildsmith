@@ -70,6 +70,24 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(antivirus.weight).toBeGreaterThan(attack.weight);
   });
 
+  it("aligns HBG Meta Builds (Hybrid Artillery/SAB, Peak, Burst1, Ballistics≤2)", () => {
+    const hbg = weaponSkillPriorityFor("heavy-bowgun")!;
+    const agitator = hbg.priorities.find((x) => x.skillName === "Agitator")!;
+    const peak = hbg.priorities.find((x) => x.skillName === "Peak Performance")!;
+    const burst = hbg.priorities.find((x) => x.skillName === "Burst")!;
+    const artillery = hbg.priorities.find((x) => x.skillName === "Artillery")!;
+    const sab = hbg.priorities.find((x) => x.skillName === "Special Ammo Boost")!;
+    const ballistics = hbg.priorities.find((x) => x.skillName === "Ballistics")!;
+    const guard = hbg.priorities.find((x) => x.skillName === "Offensive Guard")!;
+    expect(burst.usefulLevel).toBe(1);
+    expect(sab.usefulLevel).toBe(2);
+    expect(ballistics.usefulLevel).toBe(2);
+    expect(peak.rank).toBeLessThan(artillery.rank);
+    expect(artillery.weight).toBeGreaterThan(guard.weight);
+    expect(agitator.rank).toBe(1);
+    expect(hbg.attribution.source).toMatch(/Meta Builds/);
+  });
+
   it("exports optimizer targets sorted by rank with soft-caps", () => {
     const bow = weaponSkillPriorityFor("bow")!;
     const targets = targetsFromWeaponPriority(bow);

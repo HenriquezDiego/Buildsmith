@@ -74,21 +74,34 @@ export function ammoSkillOverlayForGogmaFocus(
   }
 
   if (weaponKind === "heavy-bowgun") {
+    // Meta Builds: Hybrid top meta prefers Attack Focus + Artillery/SAB path;
+    // Pure Spread leans Spread ammo; Pierce via affinity Focus.
     if (focus === "attack") {
       return [
-        { skillName: "Normal Shots", weight: 2.5 },
-        { skillName: "Spread/Power Shots", weight: 2.3 },
+        { skillName: "Artillery", weight: 2.55 },
+        { skillName: "Special Ammo Boost", weight: 2.45 },
+        { skillName: "Opening Shot", weight: 2.35 },
+        { skillName: "Spread/Power Shots", weight: 2.2 },
+        { skillName: "Normal Shots", weight: 2.0 },
+        { skillName: "Tetrad Shot", weight: 1.7 },
       ];
     }
     if (focus === "affinity") {
       return [
-        { skillName: "Piercing Shots", weight: 2.5 },
-        { skillName: "Normal Shots", weight: 2.1 },
+        { skillName: "Ballistics", weight: 2.5 },
+        { skillName: "Opening Shot", weight: 2.4 },
+        { skillName: "Piercing Shots", weight: 2.35 },
+        { skillName: "Normal Shots", weight: 2.05 },
+        { skillName: "Tetrad Shot", weight: 1.75 },
       ];
     }
+    // Element Focus — Pure Elemental: Ballistics + Opening + Tetrad (no Artillery)
     return [
-      { skillName: "Piercing Shots", weight: 2.5 },
-      { skillName: "Spread/Power Shots", weight: 2.3 },
+      { skillName: "Ballistics", weight: 2.45 },
+      { skillName: "Opening Shot", weight: 2.4 },
+      { skillName: "Tetrad Shot", weight: 1.9 },
+      { skillName: "Piercing Shots", weight: 1.7 },
+      { skillName: "Spread/Power Shots", weight: 1.6 },
     ];
   }
 

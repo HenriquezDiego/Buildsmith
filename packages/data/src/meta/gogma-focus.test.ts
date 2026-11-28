@@ -43,6 +43,24 @@ describe("gogma focus overlays", () => {
     expect(names).toContain("Tetrad Shot");
   });
 
+  it("maps HBG Attack Focus to Hybrid Artillery/SAB path", () => {
+    const attack = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "attack").map(
+      (s) => s.skillName,
+    );
+    expect(attack).toContain("Artillery");
+    expect(attack).toContain("Special Ammo Boost");
+    expect(attack).toContain("Opening Shot");
+  });
+
+  it("maps HBG Element Focus to Pure Ele Ballistics/Opening", () => {
+    const element = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "element").map(
+      (s) => s.skillName,
+    );
+    expect(element).toContain("Ballistics");
+    expect(element).toContain("Opening Shot");
+    expect(element).not.toContain("Artillery");
+  });
+
   it("summarizes bow coating from mhdb fields", () => {
     expect(
       gogmaFocusMechanicSummary({
