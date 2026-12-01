@@ -92,7 +92,8 @@
       "bow": "Focus del Tarred Device — define el coating.",
       "light-bowgun": "Focus del Tarred Device — define la tabla de ammo / rapid.",
       "heavy-bowgun": "Focus del Tarred Device — define la capacidad / tabla de ammo.",
-      "gunlance": "Focus del Tarred Device — define el tipo de shelling."
+      "gunlance": "Focus del Tarred Device — define el tipo de shelling.",
+      "long-sword": "Headsman's Hamus Tarred Device — define Attack / Affinity / Element."
     },
     "gogmaFocusOverlay": "Sesgo de skills:",
     "gogmaFocus": {
@@ -120,6 +121,11 @@
         "attack": "Normal shells",
         "affinity": "Long shells",
         "element": "Wide shells"
+      },
+      "long-sword": {
+        "attack": "+Attack, −Affinity (meta raw)",
+        "affinity": "+Affinity, −Attack",
+        "element": "+Element, −Affinity (full ele)"
       }
     },
     "customTitle": "Personalizar bowgun",

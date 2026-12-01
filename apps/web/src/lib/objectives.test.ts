@@ -25,4 +25,10 @@ describe("wantsElementSkills", () => {
     expect(wantsElementSkills("dragon", "gunlance", "element")).toBe(false);
     expect(wantsElementSkills("raw", "gunlance", "attack")).toBe(false);
   });
+
+  it("is false for LS Attack/Affinity Focus (raw / element-flavored) and true for Element Focus", () => {
+    expect(wantsElementSkills("fire", "long-sword", "attack")).toBe(false);
+    expect(wantsElementSkills("fire", "long-sword", "affinity")).toBe(false);
+    expect(wantsElementSkills("fire", "long-sword", "element")).toBe(true);
+  });
 });

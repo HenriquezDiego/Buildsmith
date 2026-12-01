@@ -88,6 +88,10 @@ function setWeapon(kind: WeaponKind): void {
   if (kind === "gunlance") {
     builder.element = "raw";
   }
+  // LS meta general path uses Attack Focus (Headsman's Hamus).
+  if (kind === "long-sword") {
+    builder.gogmaFocus = "attack";
+  }
 }
 
 function setBuildMode(mode: BuildMode): void {

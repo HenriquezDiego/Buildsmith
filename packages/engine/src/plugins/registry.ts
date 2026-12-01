@@ -2,6 +2,7 @@ import { bowPlugin } from "./bow.js";
 import { gunlancePlugin } from "./gunlance.js";
 import { heavyBowgunPlugin } from "./heavy-bowgun.js";
 import { lightBowgunPlugin } from "./light-bowgun.js";
+import { longSwordPlugin } from "./long-sword.js";
 import type { WeaponPlugin, WeaponRegistry } from "./types.js";
 import type { WeaponKind } from "../domain/types.js";
 
@@ -10,12 +11,19 @@ const ALL: readonly WeaponPlugin[] = [
   lightBowgunPlugin,
   heavyBowgunPlugin,
   gunlancePlugin,
+  longSwordPlugin,
 ];
 
 export const defaultWeaponRegistry: WeaponRegistry = {
   plugins: ALL,
-  enabled: ["bow", "light-bowgun", "heavy-bowgun", "gunlance"],
-  /** Historical ADR 0007 third weapon; Gunlance is the fourth first-class kind. */
+  enabled: [
+    "bow",
+    "light-bowgun",
+    "heavy-bowgun",
+    "gunlance",
+    "long-sword",
+  ],
+  /** Historical ADR 0007 third weapon; later kinds are listed only in `enabled`. */
   thirdWeaponKind: "heavy-bowgun",
 };
 

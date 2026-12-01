@@ -451,6 +451,99 @@ const RAW: WeaponSkillPriority[] = [
         "TU4 best weapon = Auguring Omen (Gogma). Shelling is raw-only — no elemental objective. Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
     },
   },
+  {
+    id: "long-sword-baseline-tu4",
+    weaponKind: "long-sword",
+    name: "Long Sword — TU4 baseline",
+    description:
+      "Wilds Longsword Guide §2.1: affinity armor (WEX/Max Might/Antivirus/Agitator) + Quick Sheathe3 + Counterstrike; weapon Crit Boost5 + Master's Touch. Burst soft-cap 1; full element uses Ele Attack/Crit Element.",
+    priorities: [
+      { rank: 1, skillName: "Critical Boost", weight: 3.35, role: "weapon" },
+      { rank: 2, skillName: "Weakness Exploit", weight: 3.25, role: "core" },
+      {
+        rank: 3,
+        skillName: "Maximum Might",
+        weight: 3.1,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 4,
+        skillName: "Antivirus",
+        weight: 3.0,
+        role: "core",
+        usefulLevel: 3,
+      },
+      { rank: 5, skillName: "Agitator", weight: 2.9, role: "core" },
+      {
+        rank: 6,
+        skillName: "Quick Sheathe",
+        weight: 2.8,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 7,
+        skillName: "Master's Touch",
+        weight: 2.7,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      {
+        rank: 8,
+        skillName: "Counterstrike",
+        weight: 2.55,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 9,
+        skillName: "Burst",
+        weight: 2.4,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 10,
+        skillName: "Adrenaline Rush",
+        weight: 2.1,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 11,
+        skillName: "Constitution",
+        weight: 1.85,
+        role: "comfort",
+        usefulLevel: 3,
+      },
+      {
+        rank: 12,
+        skillName: "Critical Element",
+        weight: 1.7,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 13,
+        skillName: "Coalescence",
+        weight: 1.55,
+        role: "element",
+        usefulLevel: 3,
+      },
+      { rank: 14, skillName: "Critical Eye", weight: 1.2, role: "filler" },
+      { rank: 15, skillName: "Attack Boost", weight: 0.85, role: "filler" },
+    ],
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "Wilds Longsword Guide v1.4.2 by timmy & Mikalya — §2.1 Skill Priority / §3 Meta (https://docs.google.com/document/d/1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM); https://mobalytics.gg/mhw/builds/endgame-long-sword-meta",
+      consultedAt: "2026-12-01",
+      patch: "TU4",
+      notes:
+        "Best weapon = Headsman's Hamus (Gogma). Attack Focus for general raw/element-flavored; Element Focus for full-ele Odo/Grav/Gog. Weapon gems Crit Boost5 + Master's Touch. Armor Gore Magala's Tyranny + Antivirus; Quick Sheathe3 mandatory for Special Sheathe → ISS loop. Burst valued at 1 point on raw.",
+    },
+  },
 ];
 
 export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = RAW.map((p) =>

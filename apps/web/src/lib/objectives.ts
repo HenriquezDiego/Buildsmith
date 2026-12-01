@@ -43,7 +43,8 @@ export function findSkillIdByName(
 /**
  * Elemental skills (Crit Element, Element Attack, etc.) only when the build
  * actually deals element damage — not Raw, not Gunlance (shelling is raw),
- * and not LBG/HBG Attack/Affinity Focus (physical Normal/Pierce/Spread tables).
+ * not LBG/HBG Attack/Affinity Focus (physical Normal/Pierce/Spread tables),
+ * and not LS Attack/Affinity Focus (raw / element-flavored — Crit Element only on Element Focus).
  */
 export function wantsElementSkills(
   element: ElementKey,
@@ -54,7 +55,9 @@ export function wantsElementSkills(
   // GL damage is overwhelmingly shelling (raw); no elemental objective path.
   if (weaponKind === "gunlance") return false;
   if (
-    (weaponKind === "light-bowgun" || weaponKind === "heavy-bowgun") &&
+    (weaponKind === "light-bowgun" ||
+      weaponKind === "heavy-bowgun" ||
+      weaponKind === "long-sword") &&
     gogmaFocus !== undefined &&
     gogmaFocus !== "element"
   ) {

@@ -66,4 +66,15 @@ describe("META_PROFILES", () => {
     );
     expect(metaProfilesForWeapon("gunlance").length).toBeGreaterThanOrEqual(2);
   });
+
+  it("long-sword-raw keeps Crit Boost and drops Crit Element", () => {
+    const raw = META_PROFILES.find((p) => p.id === "long-sword-raw")!;
+    const names = raw.targets.map((t) => t.skillName);
+    expect(names[0]).toBe("Critical Boost");
+    expect(names).toContain("Quick Sheathe");
+    expect(names).toContain("Master's Touch");
+    expect(names).not.toContain("Critical Element");
+    expect(names).not.toContain("Coalescence");
+    expect(metaProfilesForWeapon("long-sword").length).toBeGreaterThanOrEqual(2);
+  });
 });

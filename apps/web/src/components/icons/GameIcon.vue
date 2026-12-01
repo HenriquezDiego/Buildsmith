@@ -8,6 +8,7 @@ export type GameIconName =
   | "weapon-light-bowgun"
   | "weapon-heavy-bowgun"
   | "weapon-gunlance"
+  | "weapon-long-sword"
   | "slot-weapon"
   | "slot-head"
   | "slot-chest"
@@ -86,6 +87,7 @@ export function weaponIconName(kind: WeaponKind): GameIconName {
   if (kind === "light-bowgun") return "weapon-light-bowgun";
   if (kind === "heavy-bowgun") return "weapon-heavy-bowgun";
   if (kind === "gunlance") return "weapon-gunlance";
+  if (kind === "long-sword") return "weapon-long-sword";
   return "slot-weapon";
 }
 
@@ -206,6 +208,25 @@ export function slotIconName(key: string): GameIconName {
           d="M8 14 H12"
           stroke="currentColor"
           stroke-width="1.4"
+        />
+      </template>
+      <template v-else-if="name === 'weapon-long-sword'">
+        <path
+          d="M12 3 L12 19"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+        <path
+          d="M9 6 L12 3 L15 6"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M9 19 H15"
+          stroke="currentColor"
+          stroke-width="1.5"
         />
       </template>
 

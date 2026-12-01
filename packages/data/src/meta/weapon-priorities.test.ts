@@ -6,11 +6,12 @@ import {
 } from "./weapon-priorities.js";
 
 describe("WEAPON_SKILL_PRIORITIES", () => {
-  it("covers bow, LBG, HBG, and Gunlance with NO_VERIFICADO attribution", () => {
+  it("covers bow, LBG, HBG, Gunlance, and Long Sword with NO_VERIFICADO attribution", () => {
     expect(weaponSkillPriorityFor("bow")).toBeDefined();
     expect(weaponSkillPriorityFor("light-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("heavy-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("gunlance")).toBeDefined();
+    expect(weaponSkillPriorityFor("long-sword")).toBeDefined();
     for (const p of WEAPON_SKILL_PRIORITIES) {
       expect(p.attribution.tag).toBe("NO_VERIFICADO");
       expect(p.attribution.source.length).toBeGreaterThan(8);
@@ -113,5 +114,20 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(burst.usefulLevel).toBe(5);
     expect(artillery.weight).toBeGreaterThan(attack.weight);
     expect(gl.attribution.source).toMatch(/Priam|Gunlance Meta/);
+  });
+
+  it("prioritizes Crit Boost, Quick Sheathe, and Master's Touch on Long Sword", () => {
+    const ls = weaponSkillPriorityFor("long-sword")!;
+    const crit = ls.priorities.find((x) => x.skillName === "Critical Boost")!;
+    const qs = ls.priorities.find((x) => x.skillName === "Quick Sheathe")!;
+    const touch = ls.priorities.find((x) => x.skillName === "Master's Touch")!;
+    const burst = ls.priorities.find((x) => x.skillName === "Burst")!;
+    const attack = ls.priorities.find((x) => x.skillName === "Attack Boost")!;
+    expect(crit.rank).toBe(1);
+    expect(qs.usefulLevel).toBe(3);
+    expect(touch.usefulLevel).toBe(1);
+    expect(burst.usefulLevel).toBe(1);
+    expect(crit.weight).toBeGreaterThan(attack.weight);
+    expect(ls.attribution.source).toMatch(/Longsword Guide|Long Sword/);
   });
 });

@@ -126,6 +126,17 @@ export function ammoSkillOverlayForGogmaFocus(
     ];
   }
 
+  if (weaponKind === "long-sword") {
+    // Focus only swaps Attack/Affinity/Element stat rows on Headsman's Hamus.
+    // Skill package stays Crit Boost + Master's Touch (Wilds LS Guide §2.1).
+    void focus;
+    return [
+      { skillName: "Critical Boost", weight: 3.2 },
+      { skillName: "Master's Touch", weight: 2.75 },
+      { skillName: "Quick Sheathe", weight: 2.6 },
+    ];
+  }
+
   return [];
 }
 

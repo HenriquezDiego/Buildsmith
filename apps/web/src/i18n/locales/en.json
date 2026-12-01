@@ -92,7 +92,8 @@
       "bow": "Tarred Device Focus — picks the coating.",
       "light-bowgun": "Tarred Device Focus — picks the ammo / rapid table.",
       "heavy-bowgun": "Tarred Device Focus — picks ammo capacity / table.",
-      "gunlance": "Tarred Device Focus — picks the shelling type."
+      "gunlance": "Tarred Device Focus — picks the shelling type.",
+      "long-sword": "Headsman's Hamus Tarred Device — picks Attack / Affinity / Element."
     },
     "gogmaFocusOverlay": "Skill bias:",
     "gogmaFocus": {
@@ -120,6 +121,11 @@
         "attack": "Normal shells",
         "affinity": "Long shells",
         "element": "Wide shells"
+      },
+      "long-sword": {
+        "attack": "+Attack, −Affinity (meta raw)",
+        "affinity": "+Affinity, −Attack",
+        "element": "+Element, −Affinity (full ele)"
       }
     },
     "customTitle": "Customize Bowgun",
