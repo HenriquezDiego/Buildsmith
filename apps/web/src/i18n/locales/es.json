@@ -88,17 +88,40 @@
     "artianWarning": "Build con Artian/Gogma sin pins de skills — dificultad RNG NO VERIFICADO.",
     "gunlanceRawOnly": "Gunlance: objetivo raw (shelling). Sin builds elementales.",
     "gogmaFocusTitle": "Enfoque Gogma",
-    "gogmaFocusHint": "Focus del Tarred Device (mhdb affinity −10 / +15 / 0). Define coating, ammo o shelling.",
+    "gogmaFocusHint": {
+      "bow": "Focus del Tarred Device — define el coating.",
+      "light-bowgun": "Focus del Tarred Device — define la tabla de ammo / rapid.",
+      "heavy-bowgun": "Focus del Tarred Device — define la capacidad / tabla de ammo.",
+      "gunlance": "Focus del Tarred Device — define el tipo de shelling."
+    },
     "gogmaFocusOverlay": "Sesgo de skills:",
-    "gogmaFocusShell": "Shelling:",
     "gogmaFocus": {
       "attack": "Attack",
       "affinity": "Affinity",
       "element": "Element"
     },
-    "gogmaFocusAttackHint": "Bow: Close-range. LBG: Rapid Normal+Spread. HBG: capacidad Spread/Normal. GL: Normal shells.",
-    "gogmaFocusAffinityHint": "Bow: Power. LBG: Rapid Normal+Pierce. HBG: capacidad Pierce. GL: Long shells.",
-    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Rapid Pierce+Spread. HBG: ammo elemental. GL: Wide shells.",
+    "gogmaFocusByWeapon": {
+      "bow": {
+        "attack": "Close-range coating",
+        "affinity": "Power coating",
+        "element": "Pierce coating"
+      },
+      "light-bowgun": {
+        "attack": "Rapid Normal + Spread",
+        "affinity": "Rapid Normal + Pierce",
+        "element": "Rapid Pierce + Spread"
+      },
+      "heavy-bowgun": {
+        "attack": "Capacidad Spread / Normal",
+        "affinity": "Capacidad Pierce",
+        "element": "Ammo elemental"
+      },
+      "gunlance": {
+        "attack": "Normal shells",
+        "affinity": "Long shells",
+        "element": "Wide shells"
+      }
+    },
     "customTitle": "Personalizar bowgun",
     "custom": {
       "slot": {

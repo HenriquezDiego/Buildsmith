@@ -3,7 +3,6 @@ import { computed } from "vue";
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 import {
   ammoSkillOverlayForGogmaFocus,
-  gunlanceShellForFocus,
   HBG_SPECIAL_AMMO_OPTIONS,
   HBG_SPECIAL_AMMO_SKILL_NAMES,
   hbgSpecialAmmoOverlay,
@@ -46,11 +45,7 @@ const orderedPriorities = computed(() => {
   return rows;
 });
 
-const gogmaFocusOptions: Array<{ id: GogmaFocus; hintKey: string }> = [
-  { id: "attack", hintKey: "bow.gogmaFocusAttackHint" },
-  { id: "affinity", hintKey: "bow.gogmaFocusAffinityHint" },
-  { id: "element", hintKey: "bow.gogmaFocusElementHint" },
-];
+const gogmaFocusOptions: GogmaFocus[] = ["attack", "affinity", "element"];
 
 const hbgSpecialOptions: Array<{ id: HbgSpecialAmmo; hintKey: string }> =
   HBG_SPECIAL_AMMO_OPTIONS.map((id) => ({
@@ -60,12 +55,6 @@ const hbgSpecialOptions: Array<{ id: HbgSpecialAmmo; hintKey: string }> =
 
 const focusAmmoOverlay = computed(() =>
   ammoSkillOverlayForGogmaFocus(builder.weaponKind, builder.gogmaFocus),
-);
-
-const gunlanceShellPreview = computed(() =>
-  builder.weaponKind === "gunlance"
-    ? gunlanceShellForFocus(builder.gogmaFocus)
-    : null,
 );
 
 const specialAmmoOverlay = computed(() =>
@@ -227,12 +216,12 @@ function setBuildMode(mode: BuildMode): void {
         </span>
       </div>
       <p class="text-xs text-bone-300">
-        {{ $t("bow.gogmaFocusHint") }}
+        {{ $t(`bow.gogmaFocusHint.${builder.weaponKind}`) }}
       </p>
       <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <label
-          v-for="opt in gogmaFocusOptions"
-          :key="opt.id"
+          v-for="focusId in gogmaFocusOptions"
+          :key="focusId"
           class="flex cursor-pointer flex-col gap-1 border border-ink-700 px-3 py-2 text-sm text-bone-100 has-[:checked]:border-ember-500"
         >
           <span class="flex items-center gap-2">
@@ -241,24 +230,15 @@ function setBuildMode(mode: BuildMode): void {
               type="radio"
               class="accent-ember-500"
               name="gogma-focus"
-              :value="opt.id"
+              :value="focusId"
             >
-            {{ $t(`bow.gogmaFocus.${opt.id}`) }}
+            {{ $t(`bow.gogmaFocus.${focusId}`) }}
           </span>
           <span class="text-[10px] leading-snug text-bone-300">
-            {{ $t(opt.hintKey) }}
+            {{ $t(`bow.gogmaFocusByWeapon.${builder.weaponKind}.${focusId}`) }}
           </span>
         </label>
       </div>
-      <p
-        v-if="gunlanceShellPreview"
-        class="text-[11px] text-bone-300"
-      >
-        {{ $t("bow.gogmaFocusShell") }}
-        <span class="font-medium capitalize text-ember-400">
-          {{ gunlanceShellPreview }}
-        </span>
-      </p>
       <p
         v-if="focusAmmoOverlay.length"
         class="text-[11px] text-bone-300"

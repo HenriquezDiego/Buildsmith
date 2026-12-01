@@ -88,17 +88,40 @@
     "artianWarning": "Artian/Gogma build without skill pins — RNG difficulty UNVERIFIED.",
     "gunlanceRawOnly": "Gunlance: raw objective (shelling). No elemental builds.",
     "gogmaFocusTitle": "Gogma Focus",
-    "gogmaFocusHint": "Tarred Device Focus from mhdb (affinity −10 / +15 / 0). Picks coating, ammo table, or shelling.",
+    "gogmaFocusHint": {
+      "bow": "Tarred Device Focus — picks the coating.",
+      "light-bowgun": "Tarred Device Focus — picks the ammo / rapid table.",
+      "heavy-bowgun": "Tarred Device Focus — picks ammo capacity / table.",
+      "gunlance": "Tarred Device Focus — picks the shelling type."
+    },
     "gogmaFocusOverlay": "Skill bias:",
-    "gogmaFocusShell": "Shelling:",
     "gogmaFocus": {
       "attack": "Attack",
       "affinity": "Affinity",
       "element": "Element"
     },
-    "gogmaFocusAttackHint": "Bow: Close-range coating. LBG: Normal+Spread rapid. HBG: Spread/Normal capacity. GL: Normal shells.",
-    "gogmaFocusAffinityHint": "Bow: Power coating. LBG: Normal+Pierce rapid. HBG: Pierce capacity. GL: Long shells.",
-    "gogmaFocusElementHint": "Bow: Pierce coating. LBG: Pierce+Spread rapid. HBG: elemental ammo. GL: Wide shells.",
+    "gogmaFocusByWeapon": {
+      "bow": {
+        "attack": "Close-range coating",
+        "affinity": "Power coating",
+        "element": "Pierce coating"
+      },
+      "light-bowgun": {
+        "attack": "Rapid Normal + Spread",
+        "affinity": "Rapid Normal + Pierce",
+        "element": "Rapid Pierce + Spread"
+      },
+      "heavy-bowgun": {
+        "attack": "Spread / Normal capacity",
+        "affinity": "Pierce capacity",
+        "element": "Elemental ammo"
+      },
+      "gunlance": {
+        "attack": "Normal shells",
+        "affinity": "Long shells",
+        "element": "Wide shells"
+      }
+    },
     "customTitle": "Customize Bowgun",
     "custom": {
       "slot": {
