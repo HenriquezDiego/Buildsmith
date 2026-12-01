@@ -274,6 +274,43 @@ const RAW: MetaProfile[] = [
       patch: "TU4",
     },
   },
+  {
+    id: "sword-shield-raw",
+    name: "Sword & Shield — Raw / affinity (baseline)",
+    weaponKind: "sword-shield",
+    description:
+      "Guide raw-skewed path: Crit Boost + Master's Touch + Offensive Guard + WEX/Max Might; drops Crit Element/Coalescence.",
+    targets: baselineTargets("sword-shield").filter((t) => {
+      const base = weaponSkillPriorityFor("sword-shield");
+      const role = base?.priorities.find((p) => p.skillName === t.skillName)
+        ?.role;
+      return role !== "element";
+    }),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "WeaponSkillPriority sword-shield-baseline-tu4 (raw filter) — Wilds SnS Guide §2.1 / §3.2",
+      consultedAt: "2026-12-01",
+      patch: "TU4",
+      notes: "SnS is raw-skewed; element-matched Kyrie Verd still fine with raw skill package.",
+    },
+  },
+  {
+    id: "sword-shield-element-fire",
+    name: "Sword & Shield — Fire element (baseline + Fire Attack)",
+    weaponKind: "sword-shield",
+    description:
+      "Kyrie Verd Element Focus path: same cores + Fire Attack (Crit Element still low value).",
+    targets: withElementOverlay("sword-shield", "Fire Attack", 2.9),
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "WeaponSkillPriority sword-shield-baseline-tu4 + Fire Attack — Wilds SnS Guide §3.1 Kyrie Verd",
+      consultedAt: "2026-12-01",
+      patch: "TU4",
+      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon on other matchups.",
+    },
+  },
 ];
 
 export const META_PROFILES: MetaProfile[] = RAW.map((p) =>

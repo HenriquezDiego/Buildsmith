@@ -148,6 +148,17 @@ export function ammoSkillOverlayForGogmaFocus(
     ];
   }
 
+  if (weaponKind === "sword-shield") {
+    // Kyrie Verd: Element Focus slightly preferred; Attack Focus nearly equal.
+    // Skill package stays Crit Boost + Master's Touch + Offensive Guard (SnS Guide §2.1).
+    void focus;
+    return [
+      { skillName: "Critical Boost", weight: 3.25 },
+      { skillName: "Master's Touch", weight: 2.85 },
+      { skillName: "Offensive Guard", weight: 2.7 },
+    ];
+  }
+
   return [];
 }
 

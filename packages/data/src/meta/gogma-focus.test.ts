@@ -128,4 +128,15 @@ describe("gogma focus overlays", () => {
       "Burst",
     ]);
   });
+
+  it("maps Sword & Shield Focus to Crit Boost / Master's Touch / Offensive Guard", () => {
+    const names = ammoSkillOverlayForGogmaFocus("sword-shield", "element").map(
+      (s) => s.skillName,
+    );
+    expect(names).toEqual([
+      "Critical Boost",
+      "Master's Touch",
+      "Offensive Guard",
+    ]);
+  });
 });

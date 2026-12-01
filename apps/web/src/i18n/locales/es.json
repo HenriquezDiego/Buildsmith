@@ -94,7 +94,8 @@
       "heavy-bowgun": "Focus del Tarred Device — define la capacidad / tabla de ammo.",
       "gunlance": "Focus del Tarred Device — define el tipo de shelling.",
       "long-sword": "Headsman's Hamus Tarred Device — define Attack / Affinity / Element.",
-      "dual-blades": "Eternal Cusp Tarred Device — Element Focus es el meta."
+      "dual-blades": "Eternal Cusp Tarred Device — Element Focus es el meta.",
+      "sword-shield": "Kyrie Verd Tarred Device — Element Focus preferido."
     },
     "gogmaFocusOverlay": "Sesgo de skills:",
     "gogmaFocus": {
@@ -132,6 +133,11 @@
         "attack": "+Attack (pérdida vs Element)",
         "affinity": "+Affinity (pérdida vs Element)",
         "element": "+Element, −Affinity (meta)"
+      },
+      "sword-shield": {
+        "attack": "+Attack (casi igual a Element)",
+        "affinity": "+Affinity, −Attack",
+        "element": "+Element, −Affinity (preferido)"
       }
     },
     "customTitle": "Personalizar bowgun",

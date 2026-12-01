@@ -38,4 +38,10 @@ describe("wantsElementSkills", () => {
     expect(wantsElementSkills("fire", "dual-blades", "element")).toBe(true);
     expect(wantsElementSkills("raw", "dual-blades", "element")).toBe(false);
   });
+
+  it("is true for Sword & Shield with an element regardless of Focus (element-matched Kyrie Verd)", () => {
+    expect(wantsElementSkills("fire", "sword-shield", "attack")).toBe(true);
+    expect(wantsElementSkills("fire", "sword-shield", "element")).toBe(true);
+    expect(wantsElementSkills("raw", "sword-shield", "element")).toBe(false);
+  });
 });

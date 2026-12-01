@@ -6,13 +6,14 @@ import {
 } from "./weapon-priorities.js";
 
 describe("WEAPON_SKILL_PRIORITIES", () => {
-  it("covers bow, LBG, HBG, Gunlance, Long Sword, and Dual Blades with NO_VERIFICADO attribution", () => {
+  it("covers bow, LBG, HBG, Gunlance, LS, DB, and SnS with NO_VERIFICADO attribution", () => {
     expect(weaponSkillPriorityFor("bow")).toBeDefined();
     expect(weaponSkillPriorityFor("light-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("heavy-bowgun")).toBeDefined();
     expect(weaponSkillPriorityFor("gunlance")).toBeDefined();
     expect(weaponSkillPriorityFor("long-sword")).toBeDefined();
     expect(weaponSkillPriorityFor("dual-blades")).toBeDefined();
+    expect(weaponSkillPriorityFor("sword-shield")).toBeDefined();
     for (const p of WEAPON_SKILL_PRIORITIES) {
       expect(p.attribution.tag).toBe("NO_VERIFICADO");
       expect(p.attribution.source.length).toBeGreaterThan(8);
@@ -145,5 +146,20 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(pp.usefulLevel).toBe(3);
     expect(crit.weight).toBeGreaterThan(attack.weight);
     expect(db.attribution.source).toMatch(/Dual Blades Guide|Eternal Cusp/);
+  });
+
+  it("prioritizes Crit Boost, Offensive Guard, and Burst1 on Sword & Shield", () => {
+    const sns = weaponSkillPriorityFor("sword-shield")!;
+    const crit = sns.priorities.find((x) => x.skillName === "Critical Boost")!;
+    const og = sns.priorities.find((x) => x.skillName === "Offensive Guard")!;
+    const burst = sns.priorities.find((x) => x.skillName === "Burst")!;
+    const touch = sns.priorities.find((x) => x.skillName === "Master's Touch")!;
+    const attack = sns.priorities.find((x) => x.skillName === "Attack Boost")!;
+    expect(crit.rank).toBe(1);
+    expect(og.usefulLevel).toBe(3);
+    expect(burst.usefulLevel).toBe(1);
+    expect(touch.usefulLevel).toBe(1);
+    expect(crit.weight).toBeGreaterThan(attack.weight);
+    expect(sns.attribution.source).toMatch(/Sword and Shield|Kyrie Verd|SnS/);
   });
 });

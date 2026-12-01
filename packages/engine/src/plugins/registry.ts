@@ -4,6 +4,7 @@ import { gunlancePlugin } from "./gunlance.js";
 import { heavyBowgunPlugin } from "./heavy-bowgun.js";
 import { lightBowgunPlugin } from "./light-bowgun.js";
 import { longSwordPlugin } from "./long-sword.js";
+import { swordShieldPlugin } from "./sword-shield.js";
 import type { WeaponPlugin, WeaponRegistry } from "./types.js";
 import type { WeaponKind } from "../domain/types.js";
 
@@ -14,6 +15,7 @@ const ALL: readonly WeaponPlugin[] = [
   gunlancePlugin,
   longSwordPlugin,
   dualBladesPlugin,
+  swordShieldPlugin,
 ];
 
 export const defaultWeaponRegistry: WeaponRegistry = {
@@ -25,6 +27,7 @@ export const defaultWeaponRegistry: WeaponRegistry = {
     "gunlance",
     "long-sword",
     "dual-blades",
+    "sword-shield",
   ],
   /** Historical ADR 0007 third weapon; later kinds are listed only in `enabled`. */
   thirdWeaponKind: "heavy-bowgun",

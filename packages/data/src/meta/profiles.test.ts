@@ -87,4 +87,15 @@ describe("META_PROFILES", () => {
     expect(names).toContain("Power Prolonger");
     expect(metaProfilesForWeapon("dual-blades").length).toBeGreaterThanOrEqual(2);
   });
+
+  it("sword-shield-raw keeps Offensive Guard and drops Crit Element", () => {
+    const raw = META_PROFILES.find((p) => p.id === "sword-shield-raw")!;
+    const names = raw.targets.map((t) => t.skillName);
+    expect(names[0]).toBe("Critical Boost");
+    expect(names).toContain("Offensive Guard");
+    expect(names).toContain("Master's Touch");
+    expect(names).not.toContain("Critical Element");
+    expect(names).not.toContain("Coalescence");
+    expect(metaProfilesForWeapon("sword-shield").length).toBeGreaterThanOrEqual(2);
+  });
 });

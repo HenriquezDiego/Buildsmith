@@ -631,6 +631,93 @@ const RAW: WeaponSkillPriority[] = [
         "Best weapon = Eternal Cusp (Gogma). Element Focus wins; Attack/Affinity Focus are DPS downgrades for DB. Weapon gems Crit Boost + Master's Touch + Ele Attack/Handicraft. Armor Gore Magala's Tyranny + Antivirus; Burst is maxed (unlike LS soft-cap 1). Power Prolonger helps Demon Gauge / Demon Boost uptime.",
     },
   },
+  {
+    id: "sword-shield-baseline-tu4",
+    weaponKind: "sword-shield",
+    name: "Sword & Shield — TU4 baseline",
+    description:
+      "Wilds SnS Guide §2.1: WEX5 + Max Might3 + Burst1 + Agitator; weapon Crit Boost + Master's Touch + Offensive Guard3. Crit Element near-worthless; Counterstrike does not proc off Perfect Guard.",
+    priorities: [
+      { rank: 1, skillName: "Critical Boost", weight: 3.4, role: "weapon" },
+      { rank: 2, skillName: "Weakness Exploit", weight: 3.3, role: "core" },
+      {
+        rank: 3,
+        skillName: "Maximum Might",
+        weight: 3.15,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 4,
+        skillName: "Master's Touch",
+        weight: 3.0,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      {
+        rank: 5,
+        skillName: "Offensive Guard",
+        weight: 2.85,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 6,
+        skillName: "Antivirus",
+        weight: 2.75,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 7,
+        skillName: "Burst",
+        weight: 2.65,
+        role: "core",
+        usefulLevel: 1,
+      },
+      { rank: 8, skillName: "Agitator", weight: 2.55, role: "core" },
+      { rank: 9, skillName: "Latent Power", weight: 2.25, role: "core" },
+      {
+        rank: 10,
+        skillName: "Adrenaline Rush",
+        weight: 2.05,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 11,
+        skillName: "Flayer",
+        weight: 1.75,
+        role: "filler",
+        usefulLevel: 1,
+      },
+      {
+        rank: 12,
+        skillName: "Critical Element",
+        weight: 1.35,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 13,
+        skillName: "Coalescence",
+        weight: 1.2,
+        role: "element",
+        usefulLevel: 3,
+      },
+      { rank: 14, skillName: "Critical Eye", weight: 1.05, role: "filler" },
+      { rank: 15, skillName: "Attack Boost", weight: 0.9, role: "filler" },
+    ],
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "Wilds Sword and Shield Guide v1.4.3 by BK, MOPOP, HungryDave, PokerDew — §2.1 Skill Priority / §3.1 Kyrie Verd (https://docs.google.com/document/d/1AUrozQQ77v71PAN-HkXdCjHSzC4QM0zFlDmT6RhEZSM); https://mobalytics.gg/mhw/builds/endgame-sword-and-shield-meta",
+      consultedAt: "2026-12-01",
+      patch: "TU4",
+      notes:
+        "Best weapon = Kyrie Verd (Gogma). Element Focus slightly preferred over Attack Focus (<0.05% DPS; better affinity for Master's Touch). Weapon gems Crit Boost + Master's Touch + Offensive Guard / Ele Attack. Armor Lord's Soul + Gore Magala's Tyranny + Antivirus; Burst soft-cap 1. Counterstrike not recommended (no Perfect Guard proc).",
+    },
+  },
 ];
 
 export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = RAW.map((p) =>

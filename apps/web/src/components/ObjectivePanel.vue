@@ -96,6 +96,10 @@ function setWeapon(kind: WeaponKind): void {
   if (kind === "dual-blades") {
     builder.gogmaFocus = "element";
   }
+  // SnS prefers Element Focus on Kyrie Verd (Attack Focus nearly equal).
+  if (kind === "sword-shield") {
+    builder.gogmaFocus = "element";
+  }
 }
 
 function setBuildMode(mode: BuildMode): void {
