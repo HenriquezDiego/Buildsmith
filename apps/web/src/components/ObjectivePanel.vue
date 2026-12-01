@@ -92,6 +92,10 @@ function setWeapon(kind: WeaponKind): void {
   if (kind === "long-sword") {
     builder.gogmaFocus = "attack";
   }
+  // DB meta uses Element Focus on Eternal Cusp (Attack/Affinity Focus are DPS losses).
+  if (kind === "dual-blades") {
+    builder.gogmaFocus = "element";
+  }
 }
 
 function setBuildMode(mode: BuildMode): void {

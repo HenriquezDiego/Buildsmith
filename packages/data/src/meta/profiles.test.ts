@@ -77,4 +77,14 @@ describe("META_PROFILES", () => {
     expect(names).not.toContain("Coalescence");
     expect(metaProfilesForWeapon("long-sword").length).toBeGreaterThanOrEqual(2);
   });
+
+  it("dual-blades-element-fire leads with Fire Attack and keeps Burst", () => {
+    const ele = META_PROFILES.find((p) => p.id === "dual-blades-element-fire")!;
+    const names = ele.targets.map((t) => t.skillName);
+    expect(names[0]).toBe("Fire Attack");
+    expect(names).toContain("Burst");
+    expect(names).toContain("Master's Touch");
+    expect(names).toContain("Power Prolonger");
+    expect(metaProfilesForWeapon("dual-blades").length).toBeGreaterThanOrEqual(2);
+  });
 });

@@ -31,4 +31,11 @@ describe("wantsElementSkills", () => {
     expect(wantsElementSkills("fire", "long-sword", "affinity")).toBe(false);
     expect(wantsElementSkills("fire", "long-sword", "element")).toBe(true);
   });
+
+  it("is true for Dual Blades with an element regardless of Focus (element-skewed weapon)", () => {
+    expect(wantsElementSkills("fire", "dual-blades", "attack")).toBe(true);
+    expect(wantsElementSkills("fire", "dual-blades", "affinity")).toBe(true);
+    expect(wantsElementSkills("fire", "dual-blades", "element")).toBe(true);
+    expect(wantsElementSkills("raw", "dual-blades", "element")).toBe(false);
+  });
 });

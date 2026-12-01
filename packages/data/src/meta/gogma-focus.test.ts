@@ -117,4 +117,15 @@ describe("gogma focus overlays", () => {
       "Quick Sheathe",
     ]);
   });
+
+  it("maps Dual Blades Focus to Crit Boost / Master's Touch / Burst", () => {
+    const names = ammoSkillOverlayForGogmaFocus("dual-blades", "element").map(
+      (s) => s.skillName,
+    );
+    expect(names).toEqual([
+      "Critical Boost",
+      "Master's Touch",
+      "Burst",
+    ]);
+  });
 });

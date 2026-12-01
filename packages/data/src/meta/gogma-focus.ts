@@ -137,6 +137,17 @@ export function ammoSkillOverlayForGogmaFocus(
     ];
   }
 
+  if (weaponKind === "dual-blades") {
+    // Eternal Cusp: Element Focus is meta; Attack/Affinity Focus are DPS downgrades.
+    // Skill package stays Crit Boost + Master's Touch + Burst (DB Guide §2.1 / FAQ).
+    void focus;
+    return [
+      { skillName: "Critical Boost", weight: 3.2 },
+      { skillName: "Master's Touch", weight: 2.8 },
+      { skillName: "Burst", weight: 2.65 },
+    ];
+  }
+
   return [];
 }
 

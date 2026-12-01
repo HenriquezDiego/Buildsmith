@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultWeaponRegistry, enabledPlugins, getPlugin } from "./registry.js";
 
 describe("weapon registry", () => {
-  it("enables bow, LBG, HBG, Gunlance, and Long Sword as first-class weapons", () => {
+  it("enables bow, LBG, HBG, Gunlance, Long Sword, and Dual Blades as first-class weapons", () => {
     const kinds = enabledPlugins().map((p) => p.kind);
     expect(kinds).toEqual([
       "bow",
@@ -10,9 +10,10 @@ describe("weapon registry", () => {
       "heavy-bowgun",
       "gunlance",
       "long-sword",
+      "dual-blades",
     ]);
     expect(defaultWeaponRegistry.thirdWeaponKind).toBe("heavy-bowgun");
-    expect(getPlugin("long-sword")?.label).toBe("Long Sword");
+    expect(getPlugin("dual-blades")?.label).toBe("Dual Blades");
   });
 
   it("resolves damage types for enabled plugins", () => {
@@ -20,5 +21,6 @@ describe("weapon registry", () => {
     expect(getPlugin("light-bowgun")?.damageType).toBe("pierce");
     expect(getPlugin("gunlance")?.damageType).toBe("slash");
     expect(getPlugin("long-sword")?.damageType).toBe("slash");
+    expect(getPlugin("dual-blades")?.damageType).toBe("slash");
   });
 });

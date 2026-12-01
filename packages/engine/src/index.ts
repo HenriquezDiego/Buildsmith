@@ -76,6 +76,7 @@ export { lightBowgunPlugin } from "./plugins/light-bowgun.js";
 export { heavyBowgunPlugin } from "./plugins/heavy-bowgun.js";
 export { gunlancePlugin } from "./plugins/gunlance.js";
 export { longSwordPlugin } from "./plugins/long-sword.js";
+export { dualBladesPlugin } from "./plugins/dual-blades.js";
 
 export {
   estimateBuildDifficulty,

@@ -544,6 +544,93 @@ const RAW: WeaponSkillPriority[] = [
         "Best weapon = Headsman's Hamus (Gogma). Attack Focus for general raw/element-flavored; Element Focus for full-ele Odo/Grav/Gog. Weapon gems Crit Boost5 + Master's Touch. Armor Gore Magala's Tyranny + Antivirus; Quick Sheathe3 mandatory for Special Sheathe → ISS loop. Burst valued at 1 point on raw.",
     },
   },
+  {
+    id: "dual-blades-baseline-tu4",
+    weaponKind: "dual-blades",
+    name: "Dual Blades — TU4 baseline",
+    description:
+      "Wilds Dual Blades Guide FAQ: sharpness comfort + Burst1 → AR1 → WEX → CS1 → Burst2–5 → Agitator → CS3 → AR2–5. Element weapon: Crit Boost + Master's Touch + Ele Attack/Crit Element. Element Focus on Eternal Cusp.",
+    priorities: [
+      { rank: 1, skillName: "Critical Boost", weight: 3.35, role: "weapon" },
+      {
+        rank: 2,
+        skillName: "Burst",
+        weight: 3.25,
+        role: "core",
+        usefulLevel: 5,
+      },
+      { rank: 3, skillName: "Weakness Exploit", weight: 3.15, role: "core" },
+      {
+        rank: 4,
+        skillName: "Master's Touch",
+        weight: 3.0,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      {
+        rank: 5,
+        skillName: "Antivirus",
+        weight: 2.9,
+        role: "core",
+        usefulLevel: 3,
+      },
+      { rank: 6, skillName: "Adrenaline Rush", weight: 2.8, role: "core" },
+      { rank: 7, skillName: "Agitator", weight: 2.7, role: "core" },
+      {
+        rank: 8,
+        skillName: "Counterstrike",
+        weight: 2.55,
+        role: "core",
+        usefulLevel: 3,
+      },
+      {
+        rank: 9,
+        skillName: "Power Prolonger",
+        weight: 2.35,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 10,
+        skillName: "Critical Element",
+        weight: 2.2,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 11,
+        skillName: "Constitution",
+        weight: 1.9,
+        role: "comfort",
+        usefulLevel: 3,
+      },
+      {
+        rank: 12,
+        skillName: "Coalescence",
+        weight: 1.65,
+        role: "element",
+        usefulLevel: 3,
+      },
+      { rank: 13, skillName: "Critical Eye", weight: 1.25, role: "filler" },
+      {
+        rank: 14,
+        skillName: "Handicraft",
+        weight: 1.05,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      { rank: 15, skillName: "Attack Boost", weight: 0.85, role: "filler" },
+    ],
+    attribution: {
+      tag: "NO_VERIFICADO",
+      source:
+        "Wilds Dual Blades Guide (Pilgrim2092 / KreaTV1 / OreoPancakes) — §2.1 Gogma Focus / §4 Endgame / FAQ skill priority (https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc); https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta",
+      consultedAt: "2026-12-01",
+      patch: "TU4",
+      notes:
+        "Best weapon = Eternal Cusp (Gogma). Element Focus wins; Attack/Affinity Focus are DPS downgrades for DB. Weapon gems Crit Boost + Master's Touch + Ele Attack/Handicraft. Armor Gore Magala's Tyranny + Antivirus; Burst is maxed (unlike LS soft-cap 1). Power Prolonger helps Demon Gauge / Demon Boost uptime.",
+    },
+  },
 ];
 
 export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = RAW.map((p) =>
