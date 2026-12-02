@@ -13,8 +13,6 @@ import {
 import {
   enabledPlugins,
   getPlugin,
-  idealCharmFromTargets,
-  optimizeBuild,
   type GogmaFocus,
   type MarginalGain,
   type OptimizeRequest,
@@ -25,12 +23,17 @@ import {
 } from "@buildsmith/engine";
 import {
   findSkillIdByName,
-  reachableCatalog,
   targetsForElement,
   wantsElementSkills,
   type ElementKey,
 } from "../lib/objectives";
 import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
+import {
+  bumpOptimizeGeneration,
+  currentOptimizeGeneration,
+  ensureOptimizeWorkerReady,
+  optimizeInWorker,
+} from "../workers/optimize-client";
 import { useCatalogStore } from "./catalog";
 
 /** Objective is element-only in the primary flow (ADR flow redesign). */
@@ -78,6 +81,12 @@ export const useBuilderStore = defineStore("builder", () => {
     const hasGroup = pinGogmaGroupId.value !== null;
     return hasSet !== hasGroup;
   });
+
+  function clearOptimizeOutcome(): void {
+    bumpOptimizeGeneration();
+    result.value = null;
+    runError.value = null;
+  }
 
   function normalizeSkillId(id: number | null | undefined): number | null {
     if (id === null || id === undefined) return null;
@@ -206,13 +215,11 @@ export const useBuilderStore = defineStore("builder", () => {
     const catalogStore = useCatalogStore();
     if (!catalogStore.catalog || !catalogStore.snapshot) return;
 
+    const generation = bumpOptimizeGeneration();
     running.value = true;
     runError.value = null;
     result.value = null;
-    // Double rAF so the loader paints before the sync beam blocks the main thread.
-    await new Promise<void>((r) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => r()));
-    });
+
     try {
       const targets = resolveTargets();
       if (targets.length === 0) {
@@ -224,69 +231,73 @@ export const useBuilderStore = defineStore("builder", () => {
       const snap = catalogStore.snapshot;
       const baseReq = buildBaseRequest(targets);
 
-      if (buildMode.value === "ideal") {
-        const idealCharm = idealCharmFromTargets(cat, targets);
-        result.value = optimizeBuild(cat, {
-          ...baseReq,
-          mode: "ideal",
-          pins: { charm: idealCharm },
-          // After DPS gems, leftover holes get comfort jewels (marked swappable).
-          fillLeftoverWithComfort: true,
-        });
-        return;
-      }
+      if (buildMode.value === "pinned") {
+        const pins = currentPins();
+        if (!pins) {
+          runError.value =
+            "Fijá un talismán o el par Gogma set+group para calcular.";
+          result.value = {
+            mode: "pinned",
+            objective: "weighted-skills",
+            builds: [],
+          };
+          return;
+        }
+        if (gogmaPinIncomplete.value) {
+          runError.value =
+            "Gogma necesita set y group. Completá ambos o dejá los dos vacíos.";
+          return;
+        }
 
-      if (buildMode.value === "reachable") {
-        // Top weapons OK; craftable talisman; reserve armor holes for comfort jewels.
-        const reachCat = reachableCatalog(cat, snap);
-        result.value = optimizeBuild(reachCat, {
-          ...baseReq,
-          mode: "ideal",
-          reserveComfortSlots: 3,
-        });
-        return;
-      }
+        const includeElement = wantsElementSkills(
+          element.value,
+          weaponKind.value,
+          gogmaFocus.value,
+        );
+        const pinnedTargets = augmentTargetsWithPins(
+          (name) => findSkillIdByName(cat, name),
+          (id) => cat.skills.get(id)?.name,
+          targets,
+          pins,
+          { includeElementSynergies: includeElement },
+        );
 
-      // pinned
-      const pins = currentPins();
-      if (!pins) {
-        runError.value =
-          "Fijá un talismán o el par Gogma set+group para calcular.";
-        result.value = {
+        await ensureOptimizeWorkerReady(cat, snap);
+        if (generation !== currentOptimizeGeneration()) return;
+        const optimized = await optimizeInWorker({
           mode: "pinned",
-          objective: "weighted-skills",
-          builds: [],
-        };
-        return;
-      }
-      if (gogmaPinIncomplete.value) {
-        runError.value =
-          "Gogma necesita set y group. Completá ambos o dejá los dos vacíos.";
+          generation,
+          request: {
+            ...baseReq,
+            mode: "pinned",
+            pins,
+            targets: pinnedTargets,
+          },
+        });
+        if (generation !== currentOptimizeGeneration()) return;
+        result.value = optimized;
         return;
       }
 
-      const includeElement = wantsElementSkills(
-        element.value,
-        weaponKind.value,
-        gogmaFocus.value,
-      );
-      const pinnedTargets = augmentTargetsWithPins(
-        (name) => findSkillIdByName(cat, name),
-        (id) => cat.skills.get(id)?.name,
-        targets,
-        pins,
-        { includeElementSynergies: includeElement },
-      );
-      result.value = optimizeBuild(cat, {
-        ...baseReq,
-        mode: "pinned",
-        pins,
-        targets: pinnedTargets,
+      await ensureOptimizeWorkerReady(cat, snap);
+      if (generation !== currentOptimizeGeneration()) return;
+
+      const optimized = await optimizeInWorker({
+        mode: buildMode.value,
+        generation,
+        request: baseReq,
       });
+      if (generation !== currentOptimizeGeneration()) return;
+      result.value = optimized;
     } catch (e) {
-      runError.value = e instanceof Error ? e.message : String(e);
+      if (generation !== currentOptimizeGeneration()) return;
+      const message = e instanceof Error ? e.message : String(e);
+      if (message === "Optimize cancelled") return;
+      runError.value = message;
     } finally {
-      running.value = false;
+      if (generation === currentOptimizeGeneration()) {
+        running.value = false;
+      }
     }
   }
 
@@ -299,11 +310,25 @@ export const useBuilderStore = defineStore("builder", () => {
     (): ScoredBuild | undefined => result.value?.builds[0],
   );
 
-  watch(buildMode, () => {
-    // Clear stale result when switching modes; user recalculates.
-    result.value = null;
-    runError.value = null;
-  });
+  // Clear stale loadout when objectives / pins change; invalidate in-flight runs.
+  watch(
+    [
+      weaponKind,
+      element,
+      gogmaFocus,
+      hbgSpecialAmmo,
+      assumeTranscendence,
+      pinCharmSkillId,
+      pinCharmLevel,
+      pinGogmaSetId,
+      pinGogmaGroupId,
+      buildMode,
+    ],
+    () => {
+      clearOptimizeOutcome();
+      running.value = false;
+    },
+  );
 
   return {
     weaponKind,

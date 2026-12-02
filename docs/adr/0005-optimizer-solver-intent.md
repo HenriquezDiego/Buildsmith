@@ -2,7 +2,7 @@
 
 ## Estado
 
-Propuesto (intent Fase 1; decisión final en Fase 4 Bow)
+Propuesto (intent Fase 1; decisión final en Fase 4 Bow). **Actualización 2026-12-01:** el beam heurístico (ADR 0006) ya corre en un **Web Worker** en `apps/web`; HiGHS/ILP sigue diferido.
 
 ## Contexto
 
@@ -24,6 +24,9 @@ Evaluar **HiGHS** compilado a WASM como solver ILP por defecto: maduro, usado en
 
 Documentar el intent ahora; **elegir e integrar** al implementar el optimizador Bow (Fase 4), con benchmark mínimo y ADR de aceptación/rechazo.
 
+Entrega intermedia (2026-12-01): `optimizeBuild` se ejecuta fuera del main thread vía `apps/web/src/workers/optimize.worker.ts` (init de catalog una vez; request serializable por run). La UI ya no depende del doble `rAF` para pintar el overlay. Sustituir el beam por ILP no está en el alcance de ese cambio.
+
 ## Consecuencias
 
-Ninguna en el esqueleto actual; evita bloquear el monorepo.
+- Worker + cliente delgados en la web; el engine sigue puro (sin Vue).
+- ILP/HiGHS sigue abierto; el Worker es el vehículo previsto cuando se decida.
