@@ -53,7 +53,15 @@
     "metaProfile": "Perfil",
     "metaUnverified": "Los perfiles meta reusan prioridades por arma (guías community, NO VERIFICADO vs archivos del juego).",
     "skillPriorityTitle": "Prioridad de skills",
-    "skillPriorityHint": "Consenso community TU4 (NO VERIFICADO). ≤N = soft-cap: más niveles casi no suman (ej. Burst 2, Con 3).",
+    "skillPriorityHint": "Consenso community TU4 (NO VERIFICADO). Columnas por rol. ≤N = soft-cap; el número a la derecha es el peso del beam.",
+    "skillPriorityWeightHint": "Peso del beam (scoring)",
+    "skillPriorityRole": {
+      "weapon": "Arma",
+      "core": "Core",
+      "element": "Elemento",
+      "comfort": "Comodidad",
+      "filler": "Filler"
+    },
     "staminaFoodNote": "Bow DPS (Con ≤3): asume comida Black Belt Lo (BBLo). No es Black Belt Hi — Hi entra en builds raw Anti-Arkveld / Con más bajo. Sin BBLo, subí Constitution o usá el perfil Comfort (Con5).",
     "skillPriorityWeight": "p",
     "optimize": "Calcular build",

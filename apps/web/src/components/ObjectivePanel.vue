@@ -23,6 +23,17 @@ import PinsPanel from "./PinsPanel.vue";
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
 
+/** Column order for the skill-priority grid (roles with no rows are omitted). */
+const PRIORITY_ROLE_ORDER = [
+  "core",
+  "weapon",
+  "element",
+  "comfort",
+  "filler",
+] as const;
+
+type PriorityRole = (typeof PRIORITY_ROLE_ORDER)[number];
+
 const orderedPriorities = computed(() => {
   let rows = [...(builder.skillPriority?.priorities ?? [])].sort(
     (a, b) => a.rank - b.rank,
@@ -43,6 +54,18 @@ const orderedPriorities = computed(() => {
     rows = rows.filter((r) => !HBG_SPECIAL_AMMO_SKILL_NAMES.has(r.skillName));
   }
   return rows;
+});
+
+const prioritiesByRole = computed(() => {
+  const byRole = new Map<PriorityRole, typeof orderedPriorities.value>();
+  for (const role of PRIORITY_ROLE_ORDER) byRole.set(role, []);
+  for (const row of orderedPriorities.value) {
+    const role = row.role as PriorityRole;
+    byRole.get(role)?.push(row);
+  }
+  return PRIORITY_ROLE_ORDER.filter((role) => (byRole.get(role)?.length ?? 0) > 0).map(
+    (role) => ({ role, rows: byRole.get(role)! }),
+  );
 });
 
 const gogmaFocusOptions: GogmaFocus[] = ["attack", "affinity", "element"];
@@ -337,35 +360,58 @@ function setBuildMode(mode: BuildMode): void {
       >
         {{ $t("bow.staminaFoodNote") }}
       </p>
-      <ol class="max-h-48 space-y-1 overflow-y-auto text-xs text-bone-100">
-        <li
-          v-for="row in orderedPriorities"
-          :key="`${row.rank}-${row.skillName}`"
-          class="flex items-center justify-between gap-2 border-b border-ink-800/80 py-0.5 last:border-0"
+      <div
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        role="list"
+        :aria-label="$t('bow.skillPriorityTitle')"
+      >
+        <div
+          v-for="group in prioritiesByRole"
+          :key="group.role"
+          class="min-w-0 space-y-1.5"
+          role="group"
+          :aria-label="$t(`bow.skillPriorityRole.${group.role}`)"
         >
-          <span class="flex min-w-0 items-center gap-1.5 truncate">
-            <span class="text-gold-500">{{ row.rank }}.</span>
-            <GameIcon
-              name="skill-utility"
-              :skill-name="row.skillName"
-              :size="16"
-            />
-            <span class="truncate">
-              {{ row.skillName }}
-              <span class="text-bone-300/70">· {{ row.role }}</span>
+          <h4
+            class="border-b border-ink-700/80 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gold-400/90"
+          >
+            {{ $t(`bow.skillPriorityRole.${group.role}`) }}
+          </h4>
+          <ul class="space-y-1 text-xs text-bone-100">
+            <li
+              v-for="row in group.rows"
+              :key="`${row.rank}-${row.skillName}`"
+              class="flex items-center gap-1.5 py-0.5"
+            >
+              <span class="w-5 shrink-0 tabular-nums text-gold-500">
+                {{ row.rank }}.
+              </span>
+              <GameIcon
+                name="skill-utility"
+                :skill-name="row.skillName"
+                :size="16"
+              />
+              <span class="min-w-0 flex-1 truncate">
+                {{ row.skillName }}
+                <span
+                  v-if="row.usefulLevel !== undefined"
+                  class="text-ember-500/90"
+                >
+                  · ≤{{ row.usefulLevel }}<template
+                    v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
+                  > · BBLo</template>
+                </span>
+              </span>
               <span
-                v-if="row.usefulLevel !== undefined"
-                class="text-ember-500/90"
-              >· ≤{{ row.usefulLevel }}<template
-                v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
-              > · BBLo</template></span>
-            </span>
-          </span>
-          <span class="shrink-0 text-bone-300">
-            {{ $t("bow.skillPriorityWeight") }} {{ row.weight }}
-          </span>
-        </li>
-      </ol>
+                class="shrink-0 pl-1 tabular-nums text-bone-300"
+                :title="$t('bow.skillPriorityWeightHint')"
+              >
+                {{ row.weight }}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <!-- Pins only for "Con lo que tengo", before calculate -->

@@ -53,7 +53,15 @@
     "metaProfile": "Profile",
     "metaUnverified": "Meta profiles reuse weapon skill priorities (community guides, UNVERIFIED vs game files).",
     "skillPriorityTitle": "Skill priority",
-    "skillPriorityHint": "TU4 community consensus (UNVERIFIED). ≤N = soft-cap: extra levels barely score (e.g. Burst 2, Con 3).",
+    "skillPriorityHint": "TU4 community consensus (UNVERIFIED). Columns by role. ≤N = soft-cap; the number on the right is beam weight.",
+    "skillPriorityWeightHint": "Beam scoring weight",
+    "skillPriorityRole": {
+      "weapon": "Weapon",
+      "core": "Core",
+      "element": "Element",
+      "comfort": "Comfort",
+      "filler": "Filler"
+    },
     "staminaFoodNote": "Bow DPS (Con ≤3): assumes Black Belt Lo food (BBLo). Not Black Belt Hi — Hi is for raw Anti-Arkveld / lower-Con setups. Without BBLo, raise Constitution or use Comfort (Con5).",
     "skillPriorityWeight": "w",
     "optimize": "Calculate build",
