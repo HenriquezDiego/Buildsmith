@@ -40,6 +40,8 @@ const PINS_KEY = "buildsmith.pins.bow";
 
 export type StoredPins = {
   charmSkills: Array<{ skillId: number; level: number }>;
+  /** Decoration slot sizes (1–3), up to 3 entries. Omitted in older saves. */
+  charmSlots?: number[];
   gogmaSetSkillId: number | null;
   gogmaGroupSkillId: number | null;
 };

@@ -29,6 +29,15 @@ import {
 } from "../lib/objectives";
 import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
 import {
+  CHARM_PIN_MAX_SKILLS,
+  CHARM_PIN_MAX_SLOTS,
+  clampCharmSkillLevel,
+  clampCharmSlotSize,
+  emptyCharmSkillPins,
+  emptyCharmSlots,
+  type CharmSkillPin,
+} from "../lib/charm-pins";
+import {
   bumpOptimizeGeneration,
   currentOptimizeGeneration,
   ensureOptimizeWorkerReady,
@@ -52,8 +61,10 @@ export const useBuilderStore = defineStore("builder", () => {
   const hbgSpecialAmmo = ref<HbgSpecialAmmo>("wyvernblast");
   const buildMode = ref<BuildMode>("ideal");
 
-  const pinCharmSkillId = ref<number | null>(null);
-  const pinCharmLevel = ref(1);
+  /** Up to 3 RNG talisman skills (1st = weapon skill, Lv ≤3). */
+  const pinCharmSkills = ref<CharmSkillPin[]>(emptyCharmSkillPins());
+  /** Up to 3 decoration slot sizes (0 = unused, 1–3 = size). */
+  const pinCharmSlots = ref<number[]>(emptyCharmSlots());
   const pinGogmaSetId = ref<number | null>(null);
   const pinGogmaGroupId = ref<number | null>(null);
 
@@ -69,9 +80,15 @@ export const useBuilderStore = defineStore("builder", () => {
     weaponSkillPriorityFor(weaponKind.value as MetaProfile["weaponKind"]),
   );
 
+  const hasCharmPin = computed(
+    () =>
+      pinCharmSkills.value.some((s) => s.skillId !== null) ||
+      pinCharmSlots.value.some((s) => s > 0),
+  );
+
   const hasPins = computed(
     () =>
-      pinCharmSkillId.value !== null ||
+      hasCharmPin.value ||
       (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null),
   );
 
@@ -94,12 +111,44 @@ export const useBuilderStore = defineStore("builder", () => {
     return id;
   }
 
+  function normalizeCharmPinsInPlace(): void {
+    const skills = emptyCharmSkillPins();
+    for (let i = 0; i < CHARM_PIN_MAX_SKILLS; i++) {
+      const raw = pinCharmSkills.value[i];
+      skills[i] = {
+        skillId: normalizeSkillId(raw?.skillId ?? null),
+        level: clampCharmSkillLevel(i, raw?.level ?? 1),
+      };
+    }
+    pinCharmSkills.value = skills;
+
+    const slots = emptyCharmSlots();
+    for (let i = 0; i < CHARM_PIN_MAX_SLOTS; i++) {
+      slots[i] = clampCharmSlotSize(pinCharmSlots.value[i] ?? 0);
+    }
+    pinCharmSlots.value = slots;
+  }
+
   function loadPinsFromStorage(): void {
     const stored = readStoredPins();
     if (!stored) return;
-    const first = stored.charmSkills[0];
-    pinCharmSkillId.value = normalizeSkillId(first?.skillId ?? null);
-    pinCharmLevel.value = first?.level ?? 1;
+    const skills = emptyCharmSkillPins();
+    for (let i = 0; i < CHARM_PIN_MAX_SKILLS; i++) {
+      const raw = stored.charmSkills[i];
+      skills[i] = {
+        skillId: normalizeSkillId(raw?.skillId ?? null),
+        level: clampCharmSkillLevel(i, raw?.level ?? 1),
+      };
+    }
+    pinCharmSkills.value = skills;
+
+    const slots = emptyCharmSlots();
+    const storedSlots = stored.charmSlots ?? [];
+    for (let i = 0; i < CHARM_PIN_MAX_SLOTS; i++) {
+      slots[i] = clampCharmSlotSize(storedSlots[i] ?? 0);
+    }
+    pinCharmSlots.value = slots;
+
     pinGogmaSetId.value = normalizeSkillId(stored.gogmaSetSkillId);
     pinGogmaGroupId.value = normalizeSkillId(stored.gogmaGroupSkillId);
   }
@@ -107,27 +156,39 @@ export const useBuilderStore = defineStore("builder", () => {
   function persistPins(): void {
     pinGogmaSetId.value = normalizeSkillId(pinGogmaSetId.value);
     pinGogmaGroupId.value = normalizeSkillId(pinGogmaGroupId.value);
-    pinCharmSkillId.value = normalizeSkillId(pinCharmSkillId.value);
+    normalizeCharmPinsInPlace();
     writeStoredPins({
-      charmSkills:
-        pinCharmSkillId.value !== null
-          ? [{ skillId: pinCharmSkillId.value, level: pinCharmLevel.value }]
-          : [],
+      charmSkills: pinCharmSkills.value
+        .filter((s) => s.skillId !== null)
+        .map((s) => ({ skillId: s.skillId!, level: s.level })),
+      charmSlots: pinCharmSlots.value.filter((s) => s > 0),
       gogmaSetSkillId: pinGogmaSetId.value,
       gogmaGroupSkillId: pinGogmaGroupId.value,
     });
   }
 
+  function clearCharmPins(): void {
+    pinCharmSkills.value = emptyCharmSkillPins();
+    pinCharmSlots.value = emptyCharmSlots();
+  }
+
   function currentPins(): RandomPins | undefined {
     const pins: RandomPins = {};
-    const charmId = normalizeSkillId(pinCharmSkillId.value);
     const setId = normalizeSkillId(pinGogmaSetId.value);
     const groupId = normalizeSkillId(pinGogmaGroupId.value);
-    if (charmId !== null) {
-      pins.charm = {
-        skills: [{ skillId: charmId, level: pinCharmLevel.value }],
-        slots: [],
-      };
+
+    const skills = pinCharmSkills.value
+      .map((s, i) => ({
+        skillId: normalizeSkillId(s.skillId),
+        level: clampCharmSkillLevel(i, s.level),
+      }))
+      .filter((s) => s.skillId !== null)
+      .map((s) => ({ skillId: s.skillId!, level: s.level }));
+    const slots = pinCharmSlots.value
+      .map(clampCharmSlotSize)
+      .filter((s) => s > 0);
+    if (skills.length > 0 || slots.length > 0) {
+      pins.charm = { skills, slots };
     }
     // Gogma Artian always rolls set+group together — both pins required.
     if (setId !== null && groupId !== null) {
@@ -311,6 +372,7 @@ export const useBuilderStore = defineStore("builder", () => {
   );
 
   // Clear stale loadout when objectives / pins change; invalidate in-flight runs.
+  // Does NOT auto-run optimize — user must click Calcular.
   watch(
     [
       weaponKind,
@@ -318,8 +380,8 @@ export const useBuilderStore = defineStore("builder", () => {
       gogmaFocus,
       hbgSpecialAmmo,
       assumeTranscendence,
-      pinCharmSkillId,
-      pinCharmLevel,
+      pinCharmSkills,
+      pinCharmSlots,
       pinGogmaSetId,
       pinGogmaGroupId,
       buildMode,
@@ -328,6 +390,7 @@ export const useBuilderStore = defineStore("builder", () => {
       clearOptimizeOutcome();
       running.value = false;
     },
+    { deep: true },
   );
 
   return {
@@ -337,8 +400,8 @@ export const useBuilderStore = defineStore("builder", () => {
     gogmaFocus,
     hbgSpecialAmmo,
     buildMode,
-    pinCharmSkillId,
-    pinCharmLevel,
+    pinCharmSkills,
+    pinCharmSlots,
     pinGogmaSetId,
     pinGogmaGroupId,
     gogmaPinIncomplete,
@@ -349,11 +412,13 @@ export const useBuilderStore = defineStore("builder", () => {
     plugins,
     activePlugin,
     skillPriority,
+    hasCharmPin,
     hasPins,
     farmFirst,
     bestBuild,
     loadPinsFromStorage,
     persistPins,
+    clearCharmPins,
     runOptimize,
   };
 });
