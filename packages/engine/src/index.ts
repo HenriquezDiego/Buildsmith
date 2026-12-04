@@ -4,6 +4,7 @@ export type {
   SkillKind,
   BuildObjectiveKind,
   DecorationSlots,
+  CharmDecorationSlot,
   SkillGrant,
   GogmaFocus,
   ArtianReinforcement,

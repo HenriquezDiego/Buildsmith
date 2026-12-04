@@ -1,21 +1,33 @@
 import { maxSkillLevel, type EquipmentCatalog } from "../catalog/types.js";
-import type { DecorationSlots, SkillGrant } from "../domain/types.js";
+import type {
+  CharmDecorationSlot,
+  DecorationSlots,
+  SkillGrant,
+} from "../domain/types.js";
 import type { SkillTarget } from "./types.js";
 
-/** Assumed Golden-Age-ish talisman slots — NO VERIFICADO vs game files. */
+/** Assumed talisman armor slots — NO VERIFICADO vs game files. */
 export const IDEAL_CHARM_SLOTS: DecorationSlots = [2, 1];
+
+function asArmorCharmSlots(
+  slots: readonly number[],
+): CharmDecorationSlot[] {
+  return slots
+    .filter((size) => size > 0)
+    .map((size) => ({ size, kind: "armor" as const }));
+}
 
 /**
  * Synthesize an ideal RNG talisman from the top weighted targets.
- * Two armor/weapon skills at high level + assumed gem slots.
+ * Two armor/weapon skills at high level + assumed armor gem slots.
  */
 export function idealCharmFromTargets(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   options?: { skillCount?: number; slots?: DecorationSlots },
-): { skills: SkillGrant[]; slots: DecorationSlots } {
+): { skills: SkillGrant[]; slots: CharmDecorationSlot[] } {
   const skillCount = options?.skillCount ?? 2;
-  const slots = options?.slots ?? IDEAL_CHARM_SLOTS;
+  const rawSlots = options?.slots ?? IDEAL_CHARM_SLOTS;
 
   const ranked = [...targets]
     .filter((t) => {
@@ -39,5 +51,5 @@ export function idealCharmFromTargets(
     skills.push({ skillId: t.skillId, level });
   }
 
-  return { skills, slots: [...slots] };
+  return { skills, slots: asArmorCharmSlots(rawSlots) };
 }

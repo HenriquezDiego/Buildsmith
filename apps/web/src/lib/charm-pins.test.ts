@@ -9,6 +9,7 @@ import {
   clampCharmSlotSize,
   emptyCharmSkillPins,
   emptyCharmSlots,
+  normalizeCharmSlotPin,
 } from "./charm-pins";
 
 describe("charm-pins", () => {
@@ -17,6 +18,7 @@ describe("charm-pins", () => {
     expect(emptyCharmSlots()).toHaveLength(CHARM_PIN_MAX_SLOTS);
     expect(CHARM_PIN_MAX_SKILLS).toBe(3);
     expect(CHARM_PIN_MAX_SLOTS).toBe(3);
+    expect(emptyCharmSlots()[0]).toEqual({ size: 0, kind: "armor" });
   });
 
   it("limits first skill to Lv3 and later skills to Lv4", () => {
@@ -32,5 +34,17 @@ describe("charm-pins", () => {
     expect(clampCharmSlotSize(2)).toBe(2);
     expect(clampCharmSlotSize(9)).toBe(3);
     expect(clampCharmSlotSize(-1)).toBe(0);
+  });
+
+  it("migrates legacy numeric slots to armor-typed holes", () => {
+    expect(normalizeCharmSlotPin(3)).toEqual({ size: 3, kind: "armor" });
+    expect(normalizeCharmSlotPin({ size: 1, kind: "weapon" })).toEqual({
+      size: 1,
+      kind: "weapon",
+    });
+    expect(normalizeCharmSlotPin({ size: 2 })).toEqual({
+      size: 2,
+      kind: "armor",
+    });
   });
 });

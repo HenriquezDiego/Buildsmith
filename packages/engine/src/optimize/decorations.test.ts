@@ -33,9 +33,9 @@ describe("packDecorationsForBuild", () => {
     const levels = baseSkillLevels([{ skillId: 72, level: 4 }], catalog);
     const packed = packDecorationsForBuild(
       [
-        { owner: "weapon", size: 3 },
-        { owner: "weapon", size: 3 },
-        { owner: "weapon", size: 3 },
+        { owner: "weapon", size: 3, kind: "weapon" },
+        { owner: "weapon", size: 3, kind: "weapon" },
+        { owner: "weapon", size: 3, kind: "weapon" },
       ],
       levels,
       catalog,
@@ -48,7 +48,7 @@ describe("packDecorationsForBuild", () => {
   it("soft-fills armor holes when targets are weapon-only", () => {
     const levels = baseSkillLevels([], catalog);
     const packed = packDecorationsForBuild(
-      [{ owner: "head", size: 1 }],
+      [{ owner: "head", size: 1, kind: "armor" }],
       levels,
       catalog,
       [{ skillId: 72, weight: 2 }],
@@ -60,7 +60,7 @@ describe("packDecorationsForBuild", () => {
   it("does not soft-fill armor when the only armor skill is already capped", () => {
     const levels = baseSkillLevels([{ skillId: 3, level: 5 }], catalog);
     const packed = packDecorationsForBuild(
-      [{ owner: "head", size: 1 }],
+      [{ owner: "head", size: 1, kind: "armor" }],
       levels,
       catalog,
       [{ skillId: 72, weight: 2 }],
@@ -73,9 +73,9 @@ describe("packDecorationsForBuild", () => {
     const levels = baseSkillLevels([{ skillId: 72, level: 3 }], catalog);
     const packed = packDecorationsForBuild(
       [
-        { owner: "weapon", size: 3 },
-        { owner: "weapon", size: 3 },
-        { owner: "weapon", size: 3 },
+        { owner: "weapon", size: 3, kind: "weapon" },
+        { owner: "weapon", size: 3, kind: "weapon" },
+        { owner: "weapon", size: 3, kind: "weapon" },
       ],
       levels,
       catalog,
@@ -96,7 +96,7 @@ describe("packDecorationsForBuild", () => {
       catalog,
     );
     const packed = packDecorationsForBuild(
-      [{ owner: "head", size: 1 }],
+      [{ owner: "head", size: 1, kind: "armor" }],
       levels,
       catalog,
       [{ skillId: 72, weight: 2 }],
@@ -114,7 +114,7 @@ describe("packDecorationsForBuild", () => {
       catalog,
     );
     const packed = packDecorationsForBuild(
-      [{ owner: "head", size: 1 }],
+      [{ owner: "head", size: 1, kind: "armor" }],
       levels,
       catalog,
       [{ skillId: 72, weight: 2 }],
@@ -129,8 +129,8 @@ describe("packDecorationsForBuild", () => {
     const levels = baseSkillLevels([], catalog);
     const packed = packDecorationsForBuild(
       [
-        { owner: "weapon", size: 1 },
-        { owner: "head", size: 1 },
+        { owner: "weapon", size: 1, kind: "weapon" },
+        { owner: "head", size: 1, kind: "armor" },
       ],
       levels,
       catalog,
@@ -142,5 +142,56 @@ describe("packDecorationsForBuild", () => {
     expect(packed.comfortDecorationIds).toEqual([61]);
     // Weapon still packs Attack jewel for the target.
     expect(packed.weaponDecorationIds.length).toBeGreaterThan(0);
+  });
+
+  it("packs weapon jewels into charm weapon holes and armor into armor holes", () => {
+    const levels = baseSkillLevels([], catalog);
+    const packed = packDecorationsForBuild(
+      [
+        { owner: "charm", size: 1, kind: "weapon" },
+        { owner: "charm", size: 1, kind: "armor" },
+      ],
+      levels,
+      catalog,
+      [
+        { skillId: 72, weight: 2 },
+        { skillId: 3, weight: 1.5 },
+      ],
+    );
+    expect(packed.charmDecorationIds).toHaveLength(2);
+    const kinds = packed.charmDecorationIds.map(
+      (id) => catalog.decorations.get(id)?.kind,
+    );
+    expect(kinds).toContain("weapon");
+    expect(kinds).toContain("armor");
+  });
+
+  it("puts a ① jewel in a ① hole instead of wasting a ② hole", () => {
+    // Tenderizer [1] → Crit Eye. Prefer head① over chest②.
+    // usefulLevel 1 so soft-fill does not stack a second ① into the ②.
+    const levels = baseSkillLevels([], catalog);
+    const packed = packDecorationsForBuild(
+      [
+        { owner: "chest", size: 2, kind: "armor" },
+        { owner: "head", size: 1, kind: "armor" },
+      ],
+      levels,
+      catalog,
+      [{ skillId: 3, weight: 2, usefulLevel: 1 }],
+    );
+    expect(packed.armorDecorationIds.head).toEqual([60]);
+    expect(packed.armorDecorationIds.chest ?? []).not.toContain(60);
+  });
+
+  it("prefers an exact-fit ② jewel over a ① in a ② hole when scores tie-break", () => {
+    // Attack Jewel [2] and [1] both raise Attack Boost; ② hole should take [2].
+    const levels = baseSkillLevels([], catalog);
+    const packed = packDecorationsForBuild(
+      [{ owner: "weapon", size: 2, kind: "weapon" }],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2 }],
+    );
+    expect(packed.weaponDecorationIds).toEqual([51]);
   });
 });

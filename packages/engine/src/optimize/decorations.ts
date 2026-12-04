@@ -14,6 +14,8 @@ import type { SkillTarget } from "./types.js";
 export type OpenDecoSlot = {
   owner: "weapon" | "charm" | ArmorSlot;
   size: number;
+  /** Jewel pool this hole accepts. Charm R8 weapon holes use "weapon". */
+  kind: "weapon" | "armor";
 };
 
 /** Skills we never use as leftover fillers on DPS-oriented packs. */
@@ -262,6 +264,12 @@ type DecoPoolItem = {
   skills: readonly SkillGrant[];
 };
 
+/** Higher = better use of the hole (exact fit beats under-fill). */
+function decoFitRank(decoSlot: number, holeSize: number): number {
+  if (decoSlot === holeSize) return 1_000 + decoSlot;
+  return decoSlot;
+}
+
 function pickBestDeco(
   hole: OpenDecoSlot,
   pool: readonly DecoPoolItem[],
@@ -270,32 +278,31 @@ function pickBestDeco(
     grants: readonly SkillGrant[],
     levels: ReadonlyMap<number, number>,
   ) => number,
-  /** Hard pass: save big holes. Soft pass: use the hole. */
-  preferSmaller: boolean,
-): { id: number; score: number } | null {
-  // Charm holes take armor jewels (same pool as armor pieces).
-  const kind = hole.owner === "weapon" ? "weapon" : "armor";
+): { id: number; score: number; slot: number } | null {
   let bestId: number | null = null;
   let bestScore = 0;
-  let bestSlotSize = preferSmaller
-    ? Number.POSITIVE_INFINITY
-    : Number.NEGATIVE_INFINITY;
+  let bestFit = -1;
+  let bestSlot = 0;
 
   for (const deco of pool) {
-    if (deco.kind !== kind) continue;
+    if (deco.kind !== hole.kind) continue;
     if (deco.slot > hole.size) continue;
     const value = scoreFn(deco.skills, levels);
     if (value <= 0) continue;
-    const betterSize = preferSmaller
-      ? deco.slot < bestSlotSize
-      : deco.slot > bestSlotSize;
-    if (value > bestScore || (value === bestScore && betterSize)) {
+    const fit = decoFitRank(deco.slot, hole.size);
+    if (
+      value > bestScore ||
+      (value === bestScore && fit > bestFit)
+    ) {
       bestScore = value;
       bestId = deco.id;
-      bestSlotSize = deco.slot;
+      bestFit = fit;
+      bestSlot = deco.slot;
     }
   }
-  return bestId === null ? null : { id: bestId, score: bestScore };
+  return bestId === null
+    ? null
+    : { id: bestId, score: bestScore, slot: bestSlot };
 }
 
 /**
@@ -308,7 +315,7 @@ function takeComfortReserve(
 ): { reserved: OpenDecoSlot[]; rest: OpenDecoSlot[] } {
   if (count <= 0) return { reserved: [], rest: [...holes] };
   const armorish = holes
-    .filter((h) => h.owner !== "weapon")
+    .filter((h) => h.kind === "armor")
     .sort(
       (a, b) =>
         a.size - b.size || String(a.owner).localeCompare(String(b.owner)),
@@ -352,15 +359,17 @@ export function packDecorationsForBuild(
     reserveN,
   );
 
-  // Mix owners of equal size so armor is not starved after weapon 3-3-3.
+  // Smallest holes first so ① jewels land in ① holes instead of wasting ②/③.
+  // Mix owners of equal size so armor is not starved after weapon slots.
   const ordered = [...dpsHoles].sort((a, b) => {
-    if (b.size !== a.size) return b.size - a.size;
+    if (a.size !== b.size) return a.size - b.size;
     if (a.owner === "weapon" && b.owner !== "weapon") return 1;
     if (b.owner === "weapon" && a.owner !== "weapon") return -1;
     return 0;
   });
 
   const pending: OpenDecoSlot[] = [];
+  const stillOpen = [...ordered];
 
   for (const hole of ordered) {
     const pick = pickBestDeco(
@@ -368,9 +377,23 @@ export function packDecorationsForBuild(
       pool,
       levels,
       (grants, lv) => marginalTargetValue(grants, lv, targets, catalog),
-      true,
     );
+    stillOpen.shift();
     if (!pick) {
+      pending.push(hole);
+      continue;
+    }
+    // Defer under-filling a large hole when a *smaller* remaining hole can take
+    // this jewel (e.g. don't put Sane ① into a ② while a ① hole is free).
+    if (
+      pick.slot < hole.size &&
+      stillOpen.some(
+        (h) =>
+          h.kind === hole.kind &&
+          h.size >= pick.slot &&
+          h.size < hole.size,
+      )
+    ) {
       pending.push(hole);
       continue;
     }
@@ -383,16 +406,31 @@ export function packDecorationsForBuild(
     pushDeco(out, hole.owner, pick.id);
   }
 
+  // Soft pass: same small→large order on holes the hard pass deferred/skipped.
+  const softOrdered = [...pending].sort((a, b) => a.size - b.size);
   const leftoverAfterSoft: OpenDecoSlot[] = [];
-  for (const hole of pending) {
+  const softOpen = [...softOrdered];
+  for (const hole of softOrdered) {
     const pick = pickBestDeco(
       hole,
       pool,
       levels,
       (grants, lv) => marginalFillerValue(grants, lv, catalog, targets),
-      false,
     );
+    softOpen.shift();
     if (!pick) {
+      leftoverAfterSoft.push(hole);
+      continue;
+    }
+    if (
+      pick.slot < hole.size &&
+      softOpen.some(
+        (h) =>
+          h.kind === hole.kind &&
+          h.size >= pick.slot &&
+          h.size < hole.size,
+      )
+    ) {
       leftoverAfterSoft.push(hole);
       continue;
     }
@@ -409,16 +447,28 @@ export function packDecorationsForBuild(
   const comfortPassHoles = [
     ...comfortHoles,
     ...(options.fillLeftoverWithComfort ? leftoverAfterSoft : []),
-  ];
+  ].sort((a, b) => a.size - b.size);
+  const comfortOpen = [...comfortPassHoles];
   for (const hole of comfortPassHoles) {
     const pick = pickBestDeco(
       hole,
       pool,
       levels,
       (grants, lv) => marginalComfortValue(grants, lv, catalog),
-      false,
     );
+    comfortOpen.shift();
     if (!pick) continue;
+    if (
+      pick.slot < hole.size &&
+      comfortOpen.some(
+        (h) =>
+          h.kind === hole.kind &&
+          h.size >= pick.slot &&
+          h.size < hole.size,
+      )
+    ) {
+      continue;
+    }
     const deco = catalog.decorations.get(pick.id);
     if (!deco) continue;
     applyGrantsToLevels(levels, deco.skills, catalog);

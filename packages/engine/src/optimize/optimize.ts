@@ -42,7 +42,7 @@ const ARTIAN_FINAL_RARITY = 8;
 function pieceTargetScore(
   grants: readonly { skillId: number; level: number }[],
   targets: readonly SkillTarget[],
-  catalog: EquipmentCatalog,
+  _catalog: EquipmentCatalog,
 ): number {
   let s = 0;
   for (const g of grants) {
@@ -51,12 +51,50 @@ function pieceTargetScore(
       // Piece innate levels scored from 0 (no prior context on the piece alone).
       s += marginalSkillScore(0, g.level, t.weight, t.usefulLevel);
     }
-    const def = catalog.skills.get(g.skillId);
-    if (def?.kind === "set" || def?.kind === "group") {
-      s += 0.05;
-    }
+    // Set/group value is layout-level (Gogma thresholds / orphan penalty), not per-piece.
   }
   return s;
+}
+
+/** Soft cost per armor piece that contributes to an incomplete non-Gogma set/group. */
+const ORPHAN_SET_PENALTY = 0.6;
+
+/**
+ * Penalize incomplete set/group skills that are not the active Gogma pair.
+ * Weapon does not count toward normal armor set/group thresholds.
+ */
+function orphanSetGroupPenalty(
+  armor: Partial<Record<ArmorSlot, number>>,
+  catalog: EquipmentCatalog,
+  gogma?: GogmaPair,
+): number {
+  const counts = new Map<number, number>();
+  for (const slot of ARMOR_SLOTS) {
+    const id = armor[slot];
+    if (id === undefined) continue;
+    const piece = catalog.armor.get(id);
+    if (!piece) continue;
+    for (const g of piece.skills) {
+      const def = catalog.skills.get(g.skillId);
+      if (def?.kind !== "set" && def?.kind !== "group") continue;
+      if (
+        gogma &&
+        (g.skillId === gogma.setSkillId || g.skillId === gogma.groupSkillId)
+      ) {
+        continue;
+      }
+      counts.set(g.skillId, (counts.get(g.skillId) ?? 0) + 1);
+    }
+  }
+
+  let penalty = 0;
+  for (const [skillId, count] of counts) {
+    const need = firstRankNeed(catalog.skills.get(skillId));
+    if (need > 0 && count < need) {
+      penalty += count * ORPHAN_SET_PENALTY;
+    }
+  }
+  return penalty;
 }
 
 /** Estimate deco value of a piece's slots without overcapping within the piece. */
@@ -109,7 +147,7 @@ function fillBuildDecorations(
   if (weapon) {
     grants.push(...weapon.skills);
     for (const size of weapon.slots) {
-      open.push({ owner: "weapon", size });
+      open.push({ owner: "weapon", size, kind: "weapon" });
     }
   }
 
@@ -125,21 +163,23 @@ function fillBuildDecorations(
       grants.push(g);
     }
     for (const size of piece.slots) {
-      open.push({ owner: slot, size });
+      open.push({ owner: slot, size, kind: "armor" });
     }
   }
 
   if (base.pins?.charm) {
     grants.push(...base.pins.charm.skills);
-    for (const size of base.pins.charm.slots) {
-      open.push({ owner: "charm", size });
+    for (const hole of base.pins.charm.slots) {
+      if (hole.size <= 0) continue;
+      open.push({ owner: "charm", size: hole.size, kind: hole.kind });
     }
   } else if (base.charmId !== undefined) {
     const charm = catalog.charms.get(base.charmId);
     if (charm && !charm.random) {
       grants.push(...charm.skills);
       for (const size of charm.slots) {
-        open.push({ owner: "charm", size });
+        // Craftable charms are armor decoration slots.
+        open.push({ owner: "charm", size, kind: "armor" });
       }
     }
   }
@@ -317,6 +357,7 @@ function scoreArmorLayout(
     score += pieceTargetScore(piece.skills, flex, catalog);
     score += estimateSlotTargetValue(piece.slots, "armor", catalog, flex);
   }
+  score -= orphanSetGroupPenalty(armor, catalog, gogma);
   if (gogma) {
     const { setPieces, groupPieces } = countGogmaArmorPieces(
       armor,

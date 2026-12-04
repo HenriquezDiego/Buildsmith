@@ -1,8 +1,10 @@
 <script setup lang="ts">
 defineProps<{
+  /** Hole sizes, largest → smallest. */
   slots: number[];
-  filled: number[];
-  /** Parallel to filled — comfort/utility reserved jewels. */
+  /** Parallel to slots — deco id or empty. */
+  filled: (number | undefined)[];
+  /** Parallel to slots — comfort/utility reserved jewels. */
   comfortFilled?: boolean[];
 }>();
 </script>

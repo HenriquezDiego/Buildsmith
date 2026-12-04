@@ -35,6 +35,15 @@ export type BuildObjectiveKind =
 /** Slot levels accepted by a piece (decoration max level per slot). */
 export type DecorationSlots = readonly number[];
 
+/**
+ * Charm/talisman decoration hole with weapon vs armor jewel kind.
+ * R5–R7 appraised charms are armor-only; R8 always has a 1-slot weapon hole first.
+ */
+export type CharmDecorationSlot = {
+  size: number;
+  kind: "weapon" | "armor";
+};
+
 export type SkillGrant = {
   skillId: number;
   level: number;
@@ -68,7 +77,7 @@ export type BowgunAmmoRow = {
 export type RandomPins = {
   charm?: {
     skills: readonly SkillGrant[];
-    slots: DecorationSlots;
+    slots: readonly CharmDecorationSlot[];
   };
   gogma?: {
     setSkillId: number;

@@ -1,10 +1,26 @@
-import type { EquipmentCatalog } from "../catalog/types.js";
+import type {
+  ArmorDef,
+  CharmDef,
+  DecorationDef,
+  EquipmentCatalog,
+  SkillDef,
+  WeaponDef,
+} from "../catalog/types.js";
+
+/** Mutable catalog for tests that inject extra pieces mid-case. */
+export type MutableTestCatalog = {
+  skills: Map<number, SkillDef>;
+  weapons: Map<number, WeaponDef>;
+  armor: Map<number, ArmorDef>;
+  decorations: Map<number, DecorationDef>;
+  charms: Map<number, CharmDef>;
+};
 
 /**
  * Hand-built catalog mirroring mhdb field shapes (skills, slots, setPiecesRequired).
  * Not game-balance data — for unit tests only.
  */
-export function makeTestCatalog(): EquipmentCatalog {
+export function makeTestCatalog(): MutableTestCatalog & EquipmentCatalog {
   const skills = new Map([
     [
       72,

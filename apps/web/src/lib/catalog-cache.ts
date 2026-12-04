@@ -38,10 +38,18 @@ export async function writeCachedSnapshot(value: unknown): Promise<void> {
 
 const PINS_KEY = "buildsmith.pins.bow";
 
+export type StoredCharmSlot = {
+  size: number;
+  kind: "weapon" | "armor";
+};
+
 export type StoredPins = {
   charmSkills: Array<{ skillId: number; level: number }>;
-  /** Decoration slot sizes (1–3), up to 3 entries. Omitted in older saves. */
-  charmSlots?: number[];
+  /**
+   * Decoration holes (size 1–3 + kind). Older saves may store bare numbers
+   * (armor-only) — loaders migrate via normalizeCharmSlotPin.
+   */
+  charmSlots?: Array<number | StoredCharmSlot>;
   gogmaSetSkillId: number | null;
   gogmaGroupSkillId: number | null;
 };

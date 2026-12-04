@@ -38,12 +38,15 @@ export type SlotView = {
   key: string;
   labelKey: string;
   name: string;
+  /** Hole sizes, largest → smallest (game order). */
   slots: number[];
-  filled: number[];
-  /** Parallel to filled — true when that jewel is a reserved comfort pick. */
+  /** Parallel to slots — deco id in that hole, or undefined if empty. */
+  filled: (number | undefined)[];
+  /** Parallel to slots — true when that hole holds a reserved comfort pick. */
   comfortFilled: boolean[];
   /** Skills built into the piece (not from jewels). */
   innateSkills: PieceSkillView[];
+  /** Jewels in the same large→small hole order as `slots` / `filled`. */
   jewels: JewelView[];
 };
 
@@ -104,29 +107,96 @@ function takeComfortMark(
   return true;
 }
 
-function jewelsFor(
+function jewelViewFor(
+  decoId: number,
+  catalog: EquipmentCatalog,
+  comfortLeft: number[],
+): JewelView {
+  const deco = catalog.decorations.get(decoId);
+  const skillBits =
+    deco?.skills
+      .map((g) => {
+        const name = catalog.skills.get(g.skillId)?.name ?? `#${g.skillId}`;
+        return `${name} ${g.level}`;
+      })
+      .join(", ") ?? "";
+  const comfort = takeComfortMark(decoId, comfortLeft);
+  return {
+    id: decoId,
+    name: deco?.name ?? `#${decoId}`,
+    slot: deco?.slot ?? 0,
+    skillLabel: skillBits,
+    ...(comfort ? { comfort: true } : {}),
+  };
+}
+
+/**
+ * Place jewels onto holes (largest jewel → smallest fitting hole), then
+ * present holes large → small like the in-game equipment panel.
+ */
+export function orderPieceDecorations(
+  slots: readonly number[],
   decoIds: readonly number[],
   catalog: EquipmentCatalog,
   comfortLeft: number[],
-): JewelView[] {
-  return decoIds.map((id) => {
-    const deco = catalog.decorations.get(id);
-    const skillBits =
-      deco?.skills
-        .map((g) => {
-          const name = catalog.skills.get(g.skillId)?.name ?? `#${g.skillId}`;
-          return `${name} ${g.level}`;
-        })
-        .join(", ") ?? "";
-    const comfort = takeComfortMark(id, comfortLeft);
-    return {
-      id,
-      name: deco?.name ?? `#${id}`,
-      slot: deco?.slot ?? 0,
-      skillLabel: skillBits,
-      ...(comfort ? { comfort: true } : {}),
-    };
-  });
+): {
+  slots: number[];
+  filled: (number | undefined)[];
+  comfortFilled: boolean[];
+  jewels: JewelView[];
+} {
+  const holes: { size: number; decoId?: number }[] = slots.map((size) => ({
+    size,
+  }));
+
+  const pending = decoIds.map((id) => ({
+    id,
+    need: catalog.decorations.get(id)?.slot ?? 0,
+  }));
+  pending.sort((a, b) => b.need - a.need || a.id - b.id);
+
+  const placed = new Set<number>();
+  for (const deco of pending) {
+    let bestIdx = -1;
+    let bestSize = Infinity;
+    for (let i = 0; i < holes.length; i++) {
+      const h = holes[i]!;
+      if (h.decoId !== undefined) continue;
+      if (h.size < deco.need) continue;
+      if (h.size < bestSize) {
+        bestSize = h.size;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0) continue;
+    holes[bestIdx]!.decoId = deco.id;
+    placed.add(deco.id);
+  }
+
+  holes.sort((a, b) => b.size - a.size);
+
+  const outSlots = holes.map((h) => h.size);
+  const filled = holes.map((h) => h.decoId);
+  const jewels: JewelView[] = [];
+  const comfortFilled: boolean[] = [];
+
+  for (const h of holes) {
+    if (h.decoId === undefined) {
+      comfortFilled.push(false);
+      continue;
+    }
+    const jewel = jewelViewFor(h.decoId, catalog, comfortLeft);
+    jewels.push(jewel);
+    comfortFilled.push(jewel.comfort === true);
+  }
+
+  // Valid builds shouldn't leave orphans; keep them visible if they appear.
+  for (const id of decoIds) {
+    if (placed.has(id)) continue;
+    jewels.push(jewelViewFor(id, catalog, comfortLeft));
+  }
+
+  return { slots: outSlots, filled, comfortFilled, jewels };
 }
 
 function innateSkillsFor(
@@ -158,18 +228,22 @@ export function buildEquipmentRows(
   // Consumed as we walk rows so each comfort placement marks once.
   const comfortLeft = [...(b.comfortDecorationIds ?? [])];
 
-  const weaponFilled = decoIdsFor(b, "weapon");
-  const weaponJewels = jewelsFor(weaponFilled, catalog, comfortLeft);
+  const weaponDecos = orderPieceDecorations(
+    weapon?.slots ?? [],
+    decoIdsFor(b, "weapon"),
+    catalog,
+    comfortLeft,
+  );
   const rows: SlotView[] = [
     {
       key: "weapon",
       labelKey: "loadout.primary",
       name: weapon?.name ?? `#${b.weaponId}`,
-      slots: [...(weapon?.slots ?? [])],
-      filled: weaponFilled,
-      comfortFilled: weaponJewels.map((j) => j.comfort === true),
+      slots: weaponDecos.slots,
+      filled: weaponDecos.filled,
+      comfortFilled: weaponDecos.comfortFilled,
       innateSkills: innateSkillsFor(weapon?.skills ?? [], catalog),
-      jewels: weaponJewels,
+      jewels: weaponDecos.jewels,
     },
   ];
 
@@ -181,17 +255,22 @@ export function buildEquipmentRows(
       assume && piece
         ? predictTranscendenceSlots(baseSlots, piece.rarity, rule)
         : baseSlots;
-    const filled = id !== undefined ? decoIdsFor(b, slot) : [];
-    const jewels = jewelsFor(filled, catalog, comfortLeft);
+    const filledIds = id !== undefined ? decoIdsFor(b, slot) : [];
+    const ordered = orderPieceDecorations(
+      slots,
+      filledIds,
+      catalog,
+      comfortLeft,
+    );
     rows.push({
       key: slot,
       labelKey: `loadout.${slot}`,
       name: piece?.name ?? "—",
-      slots,
-      filled,
-      comfortFilled: jewels.map((j) => j.comfort === true),
+      slots: ordered.slots,
+      filled: ordered.filled,
+      comfortFilled: ordered.comfortFilled,
       innateSkills: innateSkillsFor(piece?.skills ?? [], catalog),
-      jewels,
+      jewels: ordered.jewels,
     });
   }
 
@@ -215,25 +294,32 @@ export function buildEquipmentRows(
   })();
 
   const charmSlots = (() => {
-    if (b.pins?.charm) return [...b.pins.charm.slots];
+    if (b.pins?.charm) {
+      // UI slot icons use sizes only; packing already respected weapon/armor kind.
+      return b.pins.charm.slots.map((s) => s.size);
+    }
     if (b.charmId !== undefined) {
       return [...(catalog.charms.get(b.charmId)?.slots ?? [])];
     }
     return [];
   })();
 
-  const charmFilled = [...(b.charmDecorationIds ?? [])];
-  const charmJewels = jewelsFor(charmFilled, catalog, comfortLeft);
+  const charmDecos = orderPieceDecorations(
+    charmSlots,
+    b.charmDecorationIds ?? [],
+    catalog,
+    comfortLeft,
+  );
 
   rows.push({
     key: "charm",
     labelKey: "loadout.talisman",
     name: charmName,
-    slots: charmSlots,
-    filled: charmFilled,
-    comfortFilled: charmJewels.map((j) => j.comfort === true),
+    slots: charmDecos.slots,
+    filled: charmDecos.filled,
+    comfortFilled: charmDecos.comfortFilled,
     innateSkills: innateSkillsFor(charmGrants, catalog),
-    jewels: charmJewels,
+    jewels: charmDecos.jewels,
   });
 
   return rows;

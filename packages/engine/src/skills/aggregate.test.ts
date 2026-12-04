@@ -57,7 +57,7 @@ describe("aggregateSkills", () => {
         pins: {
           charm: {
             skills: [{ skillId: 72, level: 2 }],
-            slots: [1],
+            slots: [{ size: 1, kind: "armor" }],
           },
         },
       },

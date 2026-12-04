@@ -164,11 +164,27 @@ export function validateBuild(
     }
   }
 
-  const charmSlots =
-    build.pins?.charm?.slots ??
-    (build.charmId !== undefined
-      ? (catalog.charms.get(build.charmId)?.slots ?? [])
-      : []);
+  const charmHoles = (() => {
+    if (build.pins?.charm) {
+      return {
+        weapon: build.pins.charm.slots
+          .filter((s) => s.kind === "weapon" && s.size > 0)
+          .map((s) => s.size),
+        armor: build.pins.charm.slots
+          .filter((s) => s.kind === "armor" && s.size > 0)
+          .map((s) => s.size),
+      };
+    }
+    if (build.charmId !== undefined) {
+      // Craftable charms are armor decoration slots only.
+      return {
+        weapon: [] as number[],
+        armor: [...(catalog.charms.get(build.charmId)?.slots ?? [])],
+      };
+    }
+    return { weapon: [] as number[], armor: [] as number[] };
+  })();
+
   if ((build.charmDecorationIds?.length ?? 0) > 0) {
     const charmDecos = (build.charmDecorationIds ?? []).map((id) => ({
       id,
@@ -180,25 +196,29 @@ export function validateBuild(
           code: "unknown-decoration",
           message: `charm decoration id ${id} not in catalog`,
         });
-        continue;
-      }
-      if (deco.kind !== "armor") {
-        issues.push({
-          code: "decoration-kind",
-          message: `decoration ${id} (${deco.name}) is ${deco.kind}, not armor (charm)`,
-        });
       }
     }
-    const slotCheck = assertValidEquipmentSlots(
-      charmSlots,
-      charmDecos
-        .filter((d) => d.deco)
-        .map((d) => ({ requiredSlot: d.deco!.slot })),
+    const known = charmDecos.filter((d) => d.deco);
+    const weaponDecos = known.filter((d) => d.deco!.kind === "weapon");
+    const armorDecos = known.filter((d) => d.deco!.kind === "armor");
+    const weaponCheck = assertValidEquipmentSlots(
+      charmHoles.weapon,
+      weaponDecos.map((d) => ({ requiredSlot: d.deco!.slot })),
     );
-    if (!slotCheck.ok) {
+    if (!weaponCheck.ok) {
       issues.push({
         code: "charm-slots",
-        message: `charm decorations: ${slotCheck.reason}`,
+        message: `charm weapon decorations: ${weaponCheck.reason}`,
+      });
+    }
+    const armorCheck = assertValidEquipmentSlots(
+      charmHoles.armor,
+      armorDecos.map((d) => ({ requiredSlot: d.deco!.slot })),
+    );
+    if (!armorCheck.ok) {
+      issues.push({
+        code: "charm-slots",
+        message: `charm armor decorations: ${armorCheck.reason}`,
       });
     }
   }

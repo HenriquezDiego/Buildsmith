@@ -4,7 +4,7 @@
  * - Up to 3 innate skills; first skill is always a weapon skill.
  * - First skill levels observed ≤3 for most weapon skills.
  * - Later skills can be armor (e.g. Constitution up to 4) or extra weapon skills.
- * - Up to 3 decoration slots (sizes 1–3 depending on rarity; R8 is typically 1+1+1).
+ * - Up to 3 decoration slots; R5–R7 are armor-only; R8 always starts with a 1-slot weapon hole.
  */
 
 export const CHARM_PIN_MAX_SKILLS = 3;
@@ -19,6 +19,14 @@ export type CharmSkillPin = {
   level: number;
 };
 
+export type CharmSlotKind = "weapon" | "armor";
+
+export type CharmSlotPin = {
+  /** 0 = unused. */
+  size: number;
+  kind: CharmSlotKind;
+};
+
 export function emptyCharmSkillPins(): CharmSkillPin[] {
   return Array.from({ length: CHARM_PIN_MAX_SKILLS }, () => ({
     skillId: null,
@@ -26,8 +34,11 @@ export function emptyCharmSkillPins(): CharmSkillPin[] {
   }));
 }
 
-export function emptyCharmSlots(): number[] {
-  return Array.from({ length: CHARM_PIN_MAX_SLOTS }, () => 0);
+export function emptyCharmSlots(): CharmSlotPin[] {
+  return Array.from({ length: CHARM_PIN_MAX_SLOTS }, () => ({
+    size: 0,
+    kind: "armor" as const,
+  }));
 }
 
 export function charmSkillMaxLevel(slotIndex: number): number {
@@ -50,4 +61,22 @@ export function clampCharmSlotSize(size: number): number {
   const n = Math.floor(size);
   if (n <= 0) return 0;
   return Math.min(3, n);
+}
+
+export function clampCharmSlotKind(kind: unknown): CharmSlotKind {
+  return kind === "weapon" ? "weapon" : "armor";
+}
+
+export function normalizeCharmSlotPin(raw: unknown): CharmSlotPin {
+  if (typeof raw === "number") {
+    return { size: clampCharmSlotSize(raw), kind: "armor" };
+  }
+  if (raw && typeof raw === "object") {
+    const row = raw as { size?: unknown; kind?: unknown };
+    return {
+      size: clampCharmSlotSize(Number(row.size ?? 0)),
+      kind: clampCharmSlotKind(row.kind),
+    };
+  }
+  return { size: 0, kind: "armor" };
 }

@@ -194,6 +194,42 @@ describe("optimizeBuild", () => {
     expect(groupPieces).toBeGreaterThanOrEqual(2);
   });
 
+  it("prefers flex-equivalent head over orphan incomplete set", () => {
+    const catalog2 = makeTestCatalog();
+    // Festival Set (102) needs 2 pieces — a lone carrier is an orphan.
+    catalog2.armor.set(30, {
+      id: 30,
+      name: "Orphan Helm",
+      kind: "head",
+      slots: [1],
+      skills: [
+        { skillId: 72, level: 2 },
+        { skillId: 102, level: 1 },
+      ],
+      armorSetId: 99,
+      rarity: 8,
+    });
+    catalog2.armor.set(31, {
+      id: 31,
+      name: "Clean Flex Helm",
+      kind: "head",
+      slots: [1],
+      skills: [{ skillId: 72, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+
+    const result = optimizeBuild(catalog2, {
+      weaponKind: "bow",
+      mode: "ideal",
+      gogmaFocus: "element",
+      targets: [{ skillId: 72, weight: 3 }],
+      beamPerSlot: 4,
+      topN: 1,
+    });
+    expect(result.builds[0]?.build.armor.head).toBe(31);
+  });
+
   it("pinned Gogma skills force a Gogma weapon (not craftable / base Artian)", () => {
     const result = optimizeBuild(catalog, {
       weaponKind: "bow",

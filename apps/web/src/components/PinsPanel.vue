@@ -6,7 +6,9 @@ import {
   CHARM_PIN_MAX_SLOTS,
   charmSkillMaxLevel,
   clampCharmSkillLevel,
+  clampCharmSlotKind,
   clampCharmSlotSize,
+  normalizeCharmSlotPin,
 } from "../lib/charm-pins";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
@@ -117,9 +119,12 @@ function onCharmLevelChange(index: number): void {
 }
 
 function onCharmSlotChange(index: number): void {
-  builder.pinCharmSlots[index] = clampCharmSlotSize(
-    builder.pinCharmSlots[index] ?? 0,
-  );
+  const raw = builder.pinCharmSlots[index];
+  const normalized = normalizeCharmSlotPin(raw);
+  builder.pinCharmSlots[index] = {
+    size: clampCharmSlotSize(normalized.size),
+    kind: clampCharmSlotKind(normalized.kind),
+  };
   onChange();
 }
 
@@ -204,32 +209,53 @@ function clearPins(): void {
           </label>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <label
+        <div class="space-y-2">
+          <p class="text-[11px] leading-snug text-bone-300">
+            {{ $t("bow.pinCharmSlotsHint") }}
+          </p>
+          <div
             v-for="index in slotIndexes"
             :key="`charm-slot-${index}`"
-            class="block text-sm text-bone-300"
+            class="grid grid-cols-2 gap-2"
           >
-            {{ $t("bow.pinCharmSlotN", { n: index + 1 }) }}
-            <select
-              v-model.number="builder.pinCharmSlots[index]"
-              class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
-              @change="onCharmSlotChange(index)"
-            >
-              <option :value="0">
-                {{ $t("bow.pinCharmSlotEmpty") }}
-              </option>
-              <option :value="1">
-                ①
-              </option>
-              <option :value="2">
-                ②
-              </option>
-              <option :value="3">
-                ③
-              </option>
-            </select>
-          </label>
+            <label class="block text-sm text-bone-300">
+              {{ $t("bow.pinCharmSlotN", { n: index + 1 }) }}
+              <select
+                v-model.number="builder.pinCharmSlots[index]!.size"
+                class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
+                @change="onCharmSlotChange(index)"
+              >
+                <option :value="0">
+                  {{ $t("bow.pinCharmSlotEmpty") }}
+                </option>
+                <option :value="1">
+                  ①
+                </option>
+                <option :value="2">
+                  ②
+                </option>
+                <option :value="3">
+                  ③
+                </option>
+              </select>
+            </label>
+            <label class="block text-sm text-bone-300">
+              {{ $t("bow.pinCharmSlotKind") }}
+              <select
+                v-model="builder.pinCharmSlots[index]!.kind"
+                class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
+                :disabled="(builder.pinCharmSlots[index]?.size ?? 0) <= 0"
+                @change="onCharmSlotChange(index)"
+              >
+                <option value="armor">
+                  {{ $t("bow.pinCharmSlotKindArmor") }}
+                </option>
+                <option value="weapon">
+                  {{ $t("bow.pinCharmSlotKindWeapon") }}
+                </option>
+              </select>
+            </label>
+          </div>
         </div>
       </div>
 

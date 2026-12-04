@@ -12,7 +12,9 @@ describe("idealCharmFromTargets", () => {
       { skillId: 3, weight: 2.5 },
       { skillId: 100, weight: 9 },
     ]);
-    expect(charm.slots).toEqual([...IDEAL_CHARM_SLOTS]);
+    expect(charm.slots).toEqual(
+      IDEAL_CHARM_SLOTS.map((size) => ({ size, kind: "armor" as const })),
+    );
     expect(charm.skills).toHaveLength(2);
     expect(charm.skills.map((g) => g.skillId)).toEqual([72, 3]);
     expect(charm.skills.every((g) => g.level >= 1)).toBe(true);
