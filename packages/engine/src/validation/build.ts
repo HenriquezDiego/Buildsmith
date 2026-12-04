@@ -150,13 +150,19 @@ export function validateBuild(
 
   if (build.pins?.gogma) {
     const { setSkillId, groupSkillId } = build.pins.gogma;
-    if (!catalog.skills.get(setSkillId)) {
+    if (setSkillId === undefined && groupSkillId === undefined) {
+      issues.push({
+        code: "empty-gogma-pin",
+        message: "gogma pin needs at least setSkillId or groupSkillId",
+      });
+    }
+    if (setSkillId !== undefined && !catalog.skills.get(setSkillId)) {
       issues.push({
         code: "unknown-gogma-set-skill",
         message: `gogma setSkillId ${setSkillId} not in catalog`,
       });
     }
-    if (!catalog.skills.get(groupSkillId)) {
+    if (groupSkillId !== undefined && !catalog.skills.get(groupSkillId)) {
       issues.push({
         code: "unknown-gogma-group-skill",
         message: `gogma groupSkillId ${groupSkillId} not in catalog`,

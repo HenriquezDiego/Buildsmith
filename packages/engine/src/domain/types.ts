@@ -79,9 +79,13 @@ export type RandomPins = {
     skills: readonly SkillGrant[];
     slots: readonly CharmDecorationSlot[];
   };
+  /**
+   * Pinned Gogma rolls. Either half may be omitted (`none` in UI) so a bad
+   * set or group does not force armor around a useless skill.
+   */
   gogma?: {
-    setSkillId: number;
-    groupSkillId: number;
+    setSkillId?: number;
+    groupSkillId?: number;
   };
   /** Fully reinforced Artian/Gogma weapon bonuses (ideal or pinned). */
   reinforcements?: readonly ArtianReinforcement[];

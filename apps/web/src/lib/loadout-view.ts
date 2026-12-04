@@ -343,18 +343,22 @@ export function buildGogmaView(
   const focus = weapon?.gogmaFocus ?? null;
   if (!g && !focus) return null;
   return {
-    setName: g
-      ? (catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`)
-      : "—",
-    groupName: g
-      ? (catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`)
-      : "—",
-    setLevel: g
-      ? (scored.skills.find((s) => s.skillId === g.setSkillId)?.level ?? 0)
-      : 0,
-    groupLevel: g
-      ? (scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0)
-      : 0,
+    setName:
+      g?.setSkillId !== undefined
+        ? (catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`)
+        : "—",
+    groupName:
+      g?.groupSkillId !== undefined
+        ? (catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`)
+        : "—",
+    setLevel:
+      g?.setSkillId !== undefined
+        ? (scored.skills.find((s) => s.skillId === g.setSkillId)?.level ?? 0)
+        : 0,
+    groupLevel:
+      g?.groupSkillId !== undefined
+        ? (scored.skills.find((s) => s.skillId === g.groupSkillId)?.level ?? 0)
+        : 0,
     focus,
     focusLabel: focus ? gogmaFocusLabel(focus) : null,
     mechanic: weapon ? gogmaFocusMechanicSummary(weapon) : null,

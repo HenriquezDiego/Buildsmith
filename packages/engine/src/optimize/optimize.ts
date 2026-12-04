@@ -79,7 +79,10 @@ function orphanSetGroupPenalty(
       if (def?.kind !== "set" && def?.kind !== "group") continue;
       if (
         gogma &&
-        (g.skillId === gogma.setSkillId || g.skillId === gogma.groupSkillId)
+        ((gogma.setSkillId !== undefined &&
+          g.skillId === gogma.setSkillId) ||
+          (gogma.groupSkillId !== undefined &&
+            g.skillId === gogma.groupSkillId))
       ) {
         continue;
       }
@@ -227,10 +230,18 @@ function flexTargets(
   gogma?: GogmaPair,
 ): SkillTarget[] {
   if (!gogma) return [...targets];
-  return targets.filter(
-    (t) =>
-      t.skillId !== gogma.setSkillId && t.skillId !== gogma.groupSkillId,
-  );
+  return targets.filter((t) => {
+    if (gogma.setSkillId !== undefined && t.skillId === gogma.setSkillId) {
+      return false;
+    }
+    if (
+      gogma.groupSkillId !== undefined &&
+      t.skillId === gogma.groupSkillId
+    ) {
+      return false;
+    }
+    return true;
+  });
 }
 
 function pieceCarriesSkill(
@@ -275,15 +286,17 @@ function topArmorBySlot(
       if (picked.length >= Math.max(2, beam - 1)) break;
       pushUnique(row.id);
     }
-    // Ensure set/group carriers remain available for threshold mixing.
-    if (gogma) {
+    // Ensure pinned set/group carriers remain available for threshold mixing.
+    if (gogma?.setSkillId !== undefined) {
       const setCarrier = scored.find((r) =>
-        pieceCarriesSkill(r.skills, gogma.setSkillId),
-      );
-      const groupCarrier = scored.find((r) =>
-        pieceCarriesSkill(r.skills, gogma.groupSkillId),
+        pieceCarriesSkill(r.skills, gogma.setSkillId!),
       );
       if (setCarrier) pushUnique(setCarrier.id);
+    }
+    if (gogma?.groupSkillId !== undefined) {
+      const groupCarrier = scored.find((r) =>
+        pieceCarriesSkill(r.skills, gogma.groupSkillId!),
+      );
       if (groupCarrier) pushUnique(groupCarrier.id);
     }
     for (const row of scored) {
@@ -307,8 +320,18 @@ function countGogmaArmorPieces(
     if (id === undefined) continue;
     const piece = catalog.armor.get(id);
     if (!piece) continue;
-    if (pieceCarriesSkill(piece.skills, gogma.setSkillId)) setPieces += 1;
-    if (pieceCarriesSkill(piece.skills, gogma.groupSkillId)) groupPieces += 1;
+    if (
+      gogma.setSkillId !== undefined &&
+      pieceCarriesSkill(piece.skills, gogma.setSkillId)
+    ) {
+      setPieces += 1;
+    }
+    if (
+      gogma.groupSkillId !== undefined &&
+      pieceCarriesSkill(piece.skills, gogma.groupSkillId)
+    ) {
+      groupPieces += 1;
+    }
   }
   return { setPieces, groupPieces };
 }
@@ -332,9 +355,15 @@ function layoutUnlocksGogma(
     catalog,
     gogma,
   );
-  // Weapon contributes +1 to both.
-  const setNeed = firstRankNeed(catalog.skills.get(gogma.setSkillId));
-  const groupNeed = firstRankNeed(catalog.skills.get(gogma.groupSkillId));
+  // Weapon +1 only for pinned halves; omitted half counts as already "ok".
+  const setNeed =
+    gogma.setSkillId !== undefined
+      ? firstRankNeed(catalog.skills.get(gogma.setSkillId))
+      : 0;
+  const groupNeed =
+    gogma.groupSkillId !== undefined
+      ? firstRankNeed(catalog.skills.get(gogma.groupSkillId))
+      : 0;
   return {
     setOk: setNeed <= 0 || setPieces + 1 >= setNeed,
     groupOk: groupNeed <= 0 || groupPieces + 1 >= groupNeed,
@@ -625,14 +654,18 @@ export function optimizeBuild(
                 row.skills,
                 request.gogmaRng?.skillPreferences,
               );
-              const setOn =
-                (row.skills.find((s) => s.skillId === gogma.setSkillId)
-                  ?.level ?? 0) > 0;
-              const groupOn =
-                (row.skills.find((s) => s.skillId === gogma.groupSkillId)
-                  ?.level ?? 0) > 0;
-              if (setOn) row.score += 12;
-              if (groupOn) row.score += 12;
+              if (gogma.setSkillId !== undefined) {
+                const setOn =
+                  (row.skills.find((s) => s.skillId === gogma.setSkillId)
+                    ?.level ?? 0) > 0;
+                if (setOn) row.score += 12;
+              }
+              if (gogma.groupSkillId !== undefined) {
+                const groupOn =
+                  (row.skills.find((s) => s.skillId === gogma.groupSkillId)
+                    ?.level ?? 0) > 0;
+                if (groupOn) row.score += 12;
+              }
             }
 
             const difficultyOpts: Parameters<typeof estimateBuildDifficulty>[2] =

@@ -107,4 +107,33 @@ describe("aggregateSkills", () => {
     );
     expect(withGroup.find((r) => r.skillId === 200)?.level).toBe(1);
   });
+
+  it("ignores omitted Gogma group when only set is pinned", () => {
+    const rows = aggregateSkills(
+      {
+        weaponId: 3,
+        armor: { arms: 12, waist: 13 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: { gogma: { setSkillId: 100 } },
+      },
+      catalog,
+    );
+    // Weapon + head-less set pieces: set 100 needs 2 → weapon alone is not enough;
+    // no set armor here, so set stays off. Group must not appear at all.
+    expect(rows.find((r) => r.skillId === 200)).toBeUndefined();
+
+    const withSetArmor = aggregateSkills(
+      {
+        weaponId: 3,
+        armor: { head: 10 },
+        weaponDecorationIds: [],
+        armorDecorationIds: {},
+        pins: { gogma: { setSkillId: 100 } },
+      },
+      catalog,
+    );
+    expect(withSetArmor.find((r) => r.skillId === 100)?.level).toBe(1);
+    expect(withSetArmor.find((r) => r.skillId === 200)).toBeUndefined();
+  });
 });

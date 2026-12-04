@@ -259,6 +259,10 @@ function clearPins(): void {
         </div>
       </div>
 
+      <p class="text-[11px] leading-snug text-bone-300">
+        {{ $t("bow.gogmaPinOptionalHint") }}
+      </p>
+
       <label class="block text-sm text-bone-300">
         {{ $t("bow.pinGogmaSet") }}
         <select
@@ -284,7 +288,6 @@ function clearPins(): void {
         <select
           v-model="groupModel"
           class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
-          :class="builder.gogmaPinIncomplete ? 'border-ember-500' : ''"
           @change="onChange"
         >
           <option value="">
@@ -299,14 +302,6 @@ function clearPins(): void {
           </option>
         </select>
       </label>
-
-      <p
-        v-if="builder.gogmaPinIncomplete"
-        class="text-sm text-ember-400"
-        role="alert"
-      >
-        {{ $t("bow.gogmaPinIncomplete") }}
-      </p>
 
       <button
         type="button"

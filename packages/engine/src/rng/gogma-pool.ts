@@ -11,9 +11,10 @@ export type GogmaSkillPool = {
   groups: SkillDef[];
 };
 
+/** Ideal picks always fill both; pinned mode may omit a useless half. */
 export type GogmaPair = {
-  setSkillId: number;
-  groupSkillId: number;
+  setSkillId?: number;
+  groupSkillId?: number;
 };
 
 export type GogmaPreferenceMap = Readonly<Record<string, number>>;
@@ -197,12 +198,18 @@ export function estimateGogmaPairScore(
     preferences,
   );
   if (!pair) return 0;
-  const set = catalog.skills.get(pair.setSkillId);
-  const group = catalog.skills.get(pair.groupSkillId);
   let s = 0;
-  if (set) s += scoreGogmaSkillActivability(catalog, set, targets, preferences);
-  if (group) {
-    s += scoreGogmaSkillActivability(catalog, group, targets, preferences);
+  if (pair.setSkillId !== undefined) {
+    const set = catalog.skills.get(pair.setSkillId);
+    if (set) {
+      s += scoreGogmaSkillActivability(catalog, set, targets, preferences);
+    }
+  }
+  if (pair.groupSkillId !== undefined) {
+    const group = catalog.skills.get(pair.groupSkillId);
+    if (group) {
+      s += scoreGogmaSkillActivability(catalog, group, targets, preferences);
+    }
   }
   return s * 0.01 + 0.5;
 }
@@ -217,6 +224,7 @@ export function gogmaActivationScoreBonus(
   let bonus = 0;
   for (const key of ["setSkillId", "groupSkillId"] as const) {
     const id = gogma[key];
+    if (id === undefined) continue;
     const def = catalog.skills.get(id);
     const level = skills.find((s) => s.skillId === id)?.level ?? 0;
     if (!def || level <= 0) continue;
@@ -237,8 +245,18 @@ export function gogmaArmorPieceBonus(
   if (!gogma) return 0;
   let bonus = 0;
   for (const g of pieceSkills) {
-    if (g.skillId === gogma.setSkillId) bonus += 0.35;
-    if (g.skillId === gogma.groupSkillId) bonus += 0.25;
+    if (
+      gogma.setSkillId !== undefined &&
+      g.skillId === gogma.setSkillId
+    ) {
+      bonus += 0.35;
+    }
+    if (
+      gogma.groupSkillId !== undefined &&
+      g.skillId === gogma.groupSkillId
+    ) {
+      bonus += 0.25;
+    }
   }
   return bonus;
 }
@@ -254,13 +272,21 @@ export function gogmaThresholdBonus(
   armorGroupPieces: number,
 ): number {
   if (!gogma) return 0;
-  // Weapon contributes +1 to both.
-  const setPieces = armorSetPieces + 1;
-  const groupPieces = armorGroupPieces + 1;
-  return (
-    thresholdUnlockScore(catalog.skills.get(gogma.setSkillId), setPieces) +
-    thresholdUnlockScore(catalog.skills.get(gogma.groupSkillId), groupPieces)
-  );
+  // Weapon contributes +1 only for halves that are actually pinned/rolled.
+  let bonus = 0;
+  if (gogma.setSkillId !== undefined) {
+    bonus += thresholdUnlockScore(
+      catalog.skills.get(gogma.setSkillId),
+      armorSetPieces + 1,
+    );
+  }
+  if (gogma.groupSkillId !== undefined) {
+    bonus += thresholdUnlockScore(
+      catalog.skills.get(gogma.groupSkillId),
+      armorGroupPieces + 1,
+    );
+  }
+  return bonus;
 }
 
 function thresholdUnlockScore(

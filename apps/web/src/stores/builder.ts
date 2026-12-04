@@ -90,15 +90,9 @@ export const useBuilderStore = defineStore("builder", () => {
   const hasPins = computed(
     () =>
       hasCharmPin.value ||
-      (pinGogmaSetId.value !== null && pinGogmaGroupId.value !== null),
+      pinGogmaSetId.value !== null ||
+      pinGogmaGroupId.value !== null,
   );
-
-  /** Set XOR group selected — Gogma pin needs both or it is silently dropped. */
-  const gogmaPinIncomplete = computed(() => {
-    const hasSet = pinGogmaSetId.value !== null;
-    const hasGroup = pinGogmaGroupId.value !== null;
-    return hasSet !== hasGroup;
-  });
 
   function clearOptimizeOutcome(): void {
     bumpOptimizeGeneration();
@@ -193,9 +187,12 @@ export const useBuilderStore = defineStore("builder", () => {
     if (skills.length > 0 || slots.length > 0) {
       pins.charm = { skills, slots };
     }
-    // Gogma Artian always rolls set+group together — both pins required.
-    if (setId !== null && groupId !== null) {
-      pins.gogma = { setSkillId: setId, groupSkillId: groupId };
+    // Either half may be "none" so a bad roll does not skew the calc.
+    if (setId !== null || groupId !== null) {
+      pins.gogma = {
+        ...(setId !== null ? { setSkillId: setId } : {}),
+        ...(groupId !== null ? { groupSkillId: groupId } : {}),
+      };
     }
     if (!pins.charm && !pins.gogma) return undefined;
     return pins;
@@ -299,17 +296,12 @@ export const useBuilderStore = defineStore("builder", () => {
         const pins = currentPins();
         if (!pins) {
           runError.value =
-            "Fijá un talismán o el par Gogma set+group para calcular.";
+            "Fijá un talismán y/o al menos un skill Gogma (set o group) para calcular.";
           result.value = {
             mode: "pinned",
             objective: "weighted-skills",
             builds: [],
           };
-          return;
-        }
-        if (gogmaPinIncomplete.value) {
-          runError.value =
-            "Gogma necesita set y group. Completá ambos o dejá los dos vacíos.";
           return;
         }
 
@@ -407,7 +399,6 @@ export const useBuilderStore = defineStore("builder", () => {
     pinCharmSlots,
     pinGogmaSetId,
     pinGogmaGroupId,
-    gogmaPinIncomplete,
     result,
     running,
     runError,

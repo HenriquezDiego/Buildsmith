@@ -40,4 +40,16 @@ describe("augmentTargetsWithPins", () => {
     expect(out.find((t) => t.skillId === 200)?.weight).toBe(3.2);
     expect(out.find((t) => t.skillId === 201)?.weight).toBe(2.4);
   });
+
+  it("skips synergies for an omitted Gogma half", () => {
+    const out = augmentTargetsWithPins(
+      (n) => byName[n],
+      (id) => skills[id],
+      [{ skillId: 72, weight: 2 }],
+      { gogma: { setSkillId: 106 } },
+    );
+    expect(out.find((t) => t.skillId === 200)?.weight).toBe(3.2);
+    // Lord's Soul (group) was not pinned — no Agitator/Heroics bump from it.
+    expect(out.find((t) => t.skillId === 131)).toBeUndefined();
+  });
 });

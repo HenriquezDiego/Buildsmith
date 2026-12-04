@@ -98,10 +98,14 @@ export function aggregateSkills(
     if (deco) for (const g of deco.skills) addGrant(levelSums, g);
   }
 
-  // Gogma Artian: weapon contributes one piece to set + one to group (not full unlock).
+  // Gogma Artian: weapon +1 per pinned half (omit unused set/group in "none").
   if (build.pins?.gogma) {
-    addPiece(setPieceCounts, build.pins.gogma.setSkillId);
-    addPiece(setPieceCounts, build.pins.gogma.groupSkillId);
+    if (build.pins.gogma.setSkillId !== undefined) {
+      addPiece(setPieceCounts, build.pins.gogma.setSkillId);
+    }
+    if (build.pins.gogma.groupSkillId !== undefined) {
+      addPiece(setPieceCounts, build.pins.gogma.groupSkillId);
+    }
   }
 
   const out: AggregatedSkill[] = [];

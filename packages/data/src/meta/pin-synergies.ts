@@ -40,7 +40,7 @@ export type PinSkillGrant = { skillId: number; level: number };
 
 export type PinTargetAugment = {
   charm?: { skills: readonly PinSkillGrant[] };
-  gogma?: { setSkillId: number; groupSkillId: number };
+  gogma?: { setSkillId?: number; groupSkillId?: number };
 };
 
 /**
@@ -80,6 +80,7 @@ export function augmentTargetsWithPins(
   // Complementary skills for the rolled Gogma pair (Antivirus for Gore, etc.).
   if (pins.gogma) {
     for (const id of [pins.gogma.setSkillId, pins.gogma.groupSkillId]) {
+      if (id === undefined) continue;
       const name = skillNameById(id);
       if (!name) continue;
       const synergies = GOGMA_PIN_SYNERGIES[name] ?? [];
