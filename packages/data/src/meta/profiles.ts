@@ -251,13 +251,13 @@ const RAW: MetaProfile[] = [
     name: "Dual Blades — Fire element (baseline + Fire Attack)",
     weaponKind: "dual-blades",
     description:
-      "Eternal Cusp Element Focus path: Crit Boost + Master's Touch + Burst/WEX/AR + Fire Attack/Crit Element.",
+      "Eternal Cusp Element Focus: Crit Boost + Master's Touch + FAQ Burst/AR/WEX/CS + Fire Attack/Crit Element.",
     targets: withElementOverlay("dual-blades", "Fire Attack", 3.2),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority dual-blades-baseline-tu4 + Fire Attack — Wilds Dual Blades Guide §4 Endgame / Mobalytics TU4",
-      consultedAt: "2026-12-01",
+        "WeaponSkillPriority dual-blades-baseline-tu4 + Fire Attack — Wilds Dual Blades Guide §4 Endgame / FAQ §7.6",
+      consultedAt: "2026-12-09",
       patch: "TU4",
       notes: "Craft one Eternal Cusp per element; swap Fire Attack for matchup element.",
     },
@@ -275,8 +275,8 @@ const RAW: MetaProfile[] = [
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority dual-blades-baseline-tu4 comfort overlay — Wilds Dual Blades Guide §4 leftover Lv1 slots",
-      consultedAt: "2026-12-01",
+        "WeaponSkillPriority dual-blades-baseline-tu4 comfort overlay — Wilds Dual Blades Guide §1.3 Constitution",
+      consultedAt: "2026-12-09",
       patch: "TU4",
     },
   },

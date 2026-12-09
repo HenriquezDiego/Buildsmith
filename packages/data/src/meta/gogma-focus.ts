@@ -149,13 +149,21 @@ export function ammoSkillOverlayForGogmaFocus(
   }
 
   if (weaponKind === "dual-blades") {
-    // Eternal Cusp: Element Focus is meta; Attack/Affinity Focus are DPS downgrades.
-    // Skill package stays Crit Boost + Master's Touch + Burst (DB Guide §2.1 / FAQ).
-    void focus;
+    // Eternal Cusp: Element Focus wins by landslide (§2.1); Attack/Affinity are DPS downgrades.
+    // Weapon gems: Crit Boost + Master's Touch + Crit Element (Ele Attack comes from profile overlay).
+    // Burst / AR / WEX / CS stay on the armor baseline (FAQ §7.6).
+    if (focus === "element") {
+      return [
+        { skillName: "Critical Boost", weight: 3.35 },
+        { skillName: "Master's Touch", weight: 3.15 },
+        { skillName: "Critical Element", weight: 2.95 },
+      ];
+    }
+    // Non-meta focuses still keep sharpness / crit package if the hunter forces them.
     return [
-      { skillName: "Critical Boost", weight: 3.2 },
-      { skillName: "Master's Touch", weight: 2.8 },
-      { skillName: "Burst", weight: 2.65 },
+      { skillName: "Critical Boost", weight: 3.25 },
+      { skillName: "Master's Touch", weight: 3.05 },
+      { skillName: "Handicraft", weight: 1.25 },
     ];
   }
 

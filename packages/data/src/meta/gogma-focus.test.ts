@@ -154,14 +154,25 @@ describe("gogma focus overlays", () => {
     ]);
   });
 
-  it("maps Dual Blades Focus to Crit Boost / Master's Touch / Burst", () => {
+  it("maps Dual Blades Element Focus to Crit Boost / Master's Touch / Crit Element", () => {
     const names = ammoSkillOverlayForGogmaFocus("dual-blades", "element").map(
       (s) => s.skillName,
     );
     expect(names).toEqual([
       "Critical Boost",
       "Master's Touch",
-      "Burst",
+      "Critical Element",
+    ]);
+  });
+
+  it("keeps Dual Blades non-meta Focus on Crit Boost / Master's Touch / Handicraft", () => {
+    const names = ammoSkillOverlayForGogmaFocus("dual-blades", "attack").map(
+      (s) => s.skillName,
+    );
+    expect(names).toEqual([
+      "Critical Boost",
+      "Master's Touch",
+      "Handicraft",
     ]);
   });
 

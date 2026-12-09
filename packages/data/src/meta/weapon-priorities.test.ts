@@ -186,19 +186,38 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("prioritizes Crit Boost, Burst5, and Master's Touch on Dual Blades", () => {
+  it("prioritizes FAQ Burst/AR/WEX/CS order on Dual Blades", () => {
     const db = weaponSkillPriorityFor("dual-blades")!;
-    const crit = db.priorities.find((x) => x.skillName === "Critical Boost")!;
-    const burst = db.priorities.find((x) => x.skillName === "Burst")!;
-    const touch = db.priorities.find((x) => x.skillName === "Master's Touch")!;
-    const pp = db.priorities.find((x) => x.skillName === "Power Prolonger")!;
-    const attack = db.priorities.find((x) => x.skillName === "Attack Boost")!;
+    const by = (name: string) =>
+      db.priorities.find((x) => x.skillName === name)!;
+    const crit = by("Critical Boost");
+    const touch = by("Master's Touch");
+    const burst = by("Burst");
+    const ar = by("Adrenaline Rush");
+    const wex = by("Weakness Exploit");
+    const cs = by("Counterstrike");
+    const agitator = by("Agitator");
+    const pp = by("Power Prolonger");
+    const focus = by("Focus");
+    const coal = by("Coalescence");
+    const attack = by("Attack Boost");
     expect(crit.rank).toBe(1);
-    expect(burst.usefulLevel).toBe(5);
+    expect(touch.rank).toBe(2);
     expect(touch.usefulLevel).toBe(1);
+    expect(burst.usefulLevel).toBe(5);
+    expect(cs.usefulLevel).toBe(3);
     expect(pp.usefulLevel).toBe(3);
+    expect(focus.usefulLevel).toBe(3);
+    // FAQ: AR1 before WEX block; CS1 before finishing Burst/Agitator stack.
+    expect(ar.weight).toBeGreaterThan(wex.weight);
+    expect(wex.weight).toBeGreaterThan(cs.weight);
+    expect(cs.weight).toBeGreaterThan(agitator.weight);
+    expect(burst.weight).toBeGreaterThan(ar.weight);
+    // §1.3: Coalescence near-worthless without Black Eclipse.
+    expect(coal.weight).toBeLessThan(1.2);
     expect(crit.weight).toBeGreaterThan(attack.weight);
     expect(db.attribution.source).toMatch(/Dual Blades Guide|Eternal Cusp/);
+    expect(db.attribution.notes).toMatch(/Element Focus|Lord's Soul|Max Might/);
   });
 
   it("prioritizes Crit Boost, Offensive Guard, and Burst1 on Sword & Shield", () => {

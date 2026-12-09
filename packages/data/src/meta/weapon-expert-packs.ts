@@ -471,18 +471,30 @@ const PACKS: readonly WeaponExpertPack[] = [
     weaponKind: "dual-blades",
     preferredFocus: "element",
     gogmaSkillPreferences: {
-      "Gore Magala's Tyranny": 12,
-      Gogmapocalypse: 11,
-      "Lord's Soul": 9,
+      // §2.1 TU4.1: Gore + Lord's Soul are the tight meta pair; Gogmapocalypse for Gog P3.
+      "Gore Magala's Tyranny": 14,
+      "Lord's Soul": 13,
+      Gogmapocalypse: 10,
+      "Ebony Odogaron's Power": 8,
+      "Rathalos's Flare": 6,
       "Festival Spirit": 0.01,
     },
     excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
-    dpsNeverSkills: ["Carving Master"],
+    dpsNeverSkills: [
+      "Carving Master",
+      // FAQ: Evade Extender often overshoots DB positioning.
+      "Evade Extender",
+      // §1.3: Max Might ~10% uptime without Second Wind — not default DPS.
+      "Maximum Might",
+    ],
     softCaps: {
       Burst: 5,
       Antivirus: 3,
       "Master's Touch": 1,
       "Power Prolonger": 3,
+      Focus: 3,
+      Counterstrike: 3,
+      "Adrenaline Rush": 5,
       Constitution: 3,
       "Critical Element": 3,
     },
@@ -491,14 +503,18 @@ const PACKS: readonly WeaponExpertPack[] = [
     referenceBuilds: [
       {
         id: "db-ele",
-        label: "Element Focus Eternal Cusp — Burst maxed + Crit Element",
+        label:
+          "Element Focus Eternal Cusp — FAQ Burst/AR/WEX/CS + Crit Element",
         mustInclude: [
           "Critical Boost",
           "Burst",
           "Master's Touch",
-          "Critical Element",
+          "Adrenaline Rush",
           "Weakness Exploit",
+          "Counterstrike",
+          "Critical Element",
         ],
+        mustExclude: ["Maximum Might", "Evade Extender"],
       },
     ],
     sources: [
@@ -508,7 +524,7 @@ const PACKS: readonly WeaponExpertPack[] = [
     consultedAt: "2026-12-09",
     patch: "TU4",
     notes:
-      "Eternal Cusp Element Focus wins. Burst is maxed (unlike LS). Attack/Affinity Focus are DPS downgrades.",
+      "Eternal Cusp Element Focus (§2.1). FAQ §7.6: Burst1→AR1→WEX→CS1→Burst2–5→Agitator→CS3→AR2–5. Burst always maxed. Gore+Lord's Soul+Antivirus. Focus/Power Prolonger for Demon Gauge/Boost.",
   },
   {
     weaponKind: "sword-shield",
