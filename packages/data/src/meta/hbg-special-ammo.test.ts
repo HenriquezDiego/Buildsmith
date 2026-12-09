@@ -29,10 +29,18 @@ describe("hbgSpecialAmmoOverlay", () => {
     expect(HBG_SPECIAL_AMMO_SKILL_NAMES.has("Ballistics")).toBe(false);
   });
 
-  it("boosts Counterstrike / Offensive Guard for Wyverncounter", () => {
-    const names = hbgSpecialAmmoOverlay("wyverncounter").map((s) => s.skillName);
+  it("boosts Counterstrike / Offensive Guard for Wyverncounter (no Artillery)", () => {
+    const overlay = hbgSpecialAmmoOverlay("wyverncounter");
+    const names = overlay.map((s) => s.skillName);
     expect(names).toContain("Counterstrike");
     expect(names).toContain("Offensive Guard");
     expect(names).toContain("Focus");
+    expect(names).toContain("Special Ammo Boost");
+    expect(names).not.toContain("Artillery");
+    expect(
+      overlay.find((s) => s.skillName === "Counterstrike")!.weight,
+    ).toBeGreaterThan(
+      overlay.find((s) => s.skillName === "Critical Boost")!.weight,
+    );
   });
 });

@@ -42,16 +42,17 @@ describe("HBG priority audit (baseline vs overlays)", () => {
   it("keeps universal armor DPS cores in baseline", () => {
     const names = new Set(baseline.priorities.map((p) => p.skillName));
     for (const need of [
-      "Weakness Exploit",
       "Agitator",
-      "Critical Boost",
       "Maximum Might",
       "Peak Performance",
+      "Critical Boost",
       "Antivirus",
       "Burst",
       "Opening Shot",
       "Ballistics",
       "Tetrad Shot",
+      "Offensive Guard",
+      "Weakness Exploit",
       "Counterstrike",
       "Attack Boost",
     ]) {
@@ -99,11 +100,16 @@ describe("HBG priority audit (baseline vs overlays)", () => {
     expect(w.get("Piercing Shots") ?? 0).toBeGreaterThan(2.5);
   });
 
-  it("Wyverncounter restores Offensive Guard + Counterstrike + SAB", () => {
+  it("Wyverncounter restores Offensive Guard + Counterstrike + SAB (no Artillery)", () => {
     const w = effectiveNames("wyverncounter", "attack");
+    for (const row of hbgSpecialAmmoOverlay("wyverncounter")) {
+      w.set(row.skillName, row.weight);
+    }
     expect(w.get("Offensive Guard") ?? 0).toBeGreaterThan(3);
     expect(w.get("Counterstrike") ?? 0).toBeGreaterThan(3);
     expect(w.get("Special Ammo Boost") ?? 0).toBeGreaterThan(2.5);
+    expect(w.get("Focus") ?? 0).toBeGreaterThan(3);
+    expect(w.get("Artillery") ?? 0).toBe(0);
   });
 
   it("none omits ignition package but keeps Focus ammo skills", () => {

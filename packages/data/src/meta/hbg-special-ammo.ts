@@ -1,10 +1,13 @@
 /**
  * HBG Primary Special Ammo (Ignition Mode).
- * Sources: Mobalytics TU4 HBG, Switchblade HBG 2026, Redgauge HBG guide, MHGH §4.
- * Artillery / SAB / Focus are ignition-package skills — not universal HBG DPS.
+ * Sources: MHGH HBG Guide §1.1.3 / §4.3 / §6 (Wyvernblast vs Heart/Piercer/Counter),
+ * Mobalytics TU4 HBG, community hybrid Ele+Blast sets.
+ *
+ * In-game: Heart/Piercer = primary slots; Blast/Counter = secondary (mutually exclusive).
+ * UI exposes one playstyle pick so overlays can retarget the DPS beam.
  *
  * Weights must beat universal cores that also use **weapon** jewels
- * (Critical Boost 3.0, Opening Shot, …) or Wyvernblast builds never gem Artillery.
+ * (Critical Boost, Opening Shot, …) or Wyvernblast builds never gem Artillery.
  */
 
 export type HbgSpecialAmmo =
@@ -44,51 +47,63 @@ export function hbgSpecialAmmoOverlay(
   if (special === "none") return [];
 
   if (special === "wyvernblast") {
-    // Explosive ignition — Artillery/SAB/Focus own weapon holes.
-    // Crit Boost demoted: special ammo does not crit (community consensus).
+    // §1.1.3: Artillery3 → SAB2 → Attack Boost → Focus3.
+    // Armor: Agitator → Burst1 → Peak → Counterstrike. Blast does not crit.
     return [
-      { skillName: "Artillery", weight: 3.6, usefulLevel: 3 },
-      { skillName: "Special Ammo Boost", weight: 3.45, usefulLevel: 2 },
-      { skillName: "Focus", weight: 3.25, usefulLevel: 3 },
-      { skillName: "Attack Boost", weight: 2.35 },
-      { skillName: "Counterstrike", weight: 1.7, usefulLevel: 3 },
-      { skillName: "Critical Boost", weight: 1.35 },
+      { skillName: "Artillery", weight: 3.7, usefulLevel: 3 },
+      { skillName: "Special Ammo Boost", weight: 3.55, usefulLevel: 2 },
+      { skillName: "Focus", weight: 3.35, usefulLevel: 3 },
+      { skillName: "Peak Performance", weight: 3.2, usefulLevel: 5 },
+      { skillName: "Agitator", weight: 3.15 },
+      { skillName: "Attack Boost", weight: 2.95 },
+      { skillName: "Burst", weight: 2.85, usefulLevel: 1 },
+      { skillName: "Counterstrike", weight: 2.7, usefulLevel: 3 },
+      // Hybrid ele+blast drops OG/Ballistics for Artillery/SAB — demote here.
+      { skillName: "Offensive Guard", weight: 1.25, usefulLevel: 3 },
+      { skillName: "Ballistics", weight: 1.35, usefulLevel: 3 },
+      { skillName: "Maximum Might", weight: 1.45, usefulLevel: 3 },
+      { skillName: "Weakness Exploit", weight: 1.35 },
+      { skillName: "Critical Boost", weight: 1.15 },
     ];
   }
 
   if (special === "wyvernheart") {
-    // Sustained ignition — SAB/Focus/Artillery on weapon; demote Crit Boost.
+    // Guide §6: main raw ignition option; SAB/Focus/Artillery on weapon.
     return [
-      { skillName: "Special Ammo Boost", weight: 3.5, usefulLevel: 2 },
-      { skillName: "Focus", weight: 3.3, usefulLevel: 3 },
-      { skillName: "Artillery", weight: 3.15, usefulLevel: 3 },
-      { skillName: "Attack Boost", weight: 2.2 },
+      { skillName: "Special Ammo Boost", weight: 3.55, usefulLevel: 2 },
+      { skillName: "Focus", weight: 3.35, usefulLevel: 3 },
+      { skillName: "Artillery", weight: 3.2, usefulLevel: 3 },
+      { skillName: "Agitator", weight: 3.15 },
+      { skillName: "Attack Boost", weight: 2.4 },
       { skillName: "Maximum Might", weight: 2.95, usefulLevel: 3 },
-      { skillName: "Critical Boost", weight: 1.5 },
+      { skillName: "Critical Boost", weight: 1.55 },
     ];
   }
 
   if (special === "wyvernpiercer") {
-    // Long pierce ticks — Ballistics + gauge + Pierce ammo.
+    // Long pierce ticks — Ballistics + gauge + Pierce ammo (guide §6.1.2).
     return [
-      { skillName: "Ballistics", weight: 3.4, usefulLevel: 3 },
-      { skillName: "Special Ammo Boost", weight: 3.25, usefulLevel: 2 },
-      { skillName: "Focus", weight: 3.15, usefulLevel: 3 },
-      { skillName: "Piercing Shots", weight: 3.05 },
-      { skillName: "Opening Shot", weight: 2.75, usefulLevel: 3 },
-      { skillName: "Artillery", weight: 2.55, usefulLevel: 3 },
-      { skillName: "Critical Boost", weight: 1.6 },
+      { skillName: "Ballistics", weight: 3.45, usefulLevel: 3 },
+      { skillName: "Special Ammo Boost", weight: 3.3, usefulLevel: 2 },
+      { skillName: "Focus", weight: 3.2, usefulLevel: 3 },
+      { skillName: "Piercing Shots", weight: 3.1 },
+      { skillName: "Opening Shot", weight: 2.8, usefulLevel: 3 },
+      { skillName: "Artillery", weight: 2.6, usefulLevel: 3 },
+      { skillName: "Critical Boost", weight: 1.55 },
     ];
   }
 
-  // wyverncounter — offset / Perfect Guard play.
+  // wyverncounter — offset / Perfect Guard (secondary special; exclusive vs blast).
+  // Guide: Counterstrike procs off offsets; Focus for gauge; SAB on special damage.
+  // Community offset sets also stack Agitator. No Artillery listed for counter.
   return [
-    { skillName: "Offensive Guard", weight: 3.35, usefulLevel: 3 },
-    { skillName: "Counterstrike", weight: 3.15, usefulLevel: 3 },
-    { skillName: "Special Ammo Boost", weight: 3.0, usefulLevel: 2 },
-    { skillName: "Focus", weight: 2.9, usefulLevel: 3 },
-    { skillName: "Attack Boost", weight: 1.7 },
-    { skillName: "Critical Boost", weight: 1.45 },
+    { skillName: "Counterstrike", weight: 3.55, usefulLevel: 3 },
+    { skillName: "Offensive Guard", weight: 3.4, usefulLevel: 3 },
+    { skillName: "Focus", weight: 3.25, usefulLevel: 3 },
+    { skillName: "Special Ammo Boost", weight: 3.1, usefulLevel: 2 },
+    { skillName: "Agitator", weight: 3.05 },
+    { skillName: "Attack Boost", weight: 1.85 },
+    { skillName: "Critical Boost", weight: 1.4 },
   ];
 }
 

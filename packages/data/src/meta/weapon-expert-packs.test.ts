@@ -157,6 +157,36 @@ describe("light-bowgun expert pack (MHGH guide)", () => {
   });
 });
 
+describe("heavy-bowgun expert pack (MHGH guide)", () => {
+  const pack = () => weaponExpertPackFor("heavy-bowgun")!;
+
+  it("prefers Element Focus with Gore + Gog + Lord's Soul", () => {
+    const p = pack();
+    expect(p.preferredFocus).toBe("element");
+    expect(p.softCaps.Artillery).toBe(3);
+    expect(p.softCaps["Special Ammo Boost"]).toBe(2);
+    expect(p.softCaps.Counterstrike).toBe(3);
+    expect(p.softCaps["Offensive Guard"]).toBe(3);
+    expect(p.preferredSets).toEqual(
+      expect.arrayContaining(["Gore Magala's Tyranny", "Gogmapocalypse"]),
+    );
+    expect(p.preferredGroups).toContain("Lord's Soul");
+  });
+
+  it("documents blast and counter reference builds", () => {
+    const ids = pack().referenceBuilds.map((r) => r.id);
+    expect(ids).toContain("hbg-wyvernblast");
+    expect(ids).toContain("hbg-wyverncounter");
+    expect(ids).toContain("hbg-spread-none");
+    expect(ids).toContain("hbg-ele");
+  });
+
+  it("keeps Constitution out of DPS but leaves Counterstrike for blast/counter", () => {
+    expect(pack().dpsNeverSkills).toContain("Constitution");
+    expect(pack().dpsNeverSkills).not.toContain("Counterstrike");
+  });
+});
+
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {
@@ -168,24 +198,38 @@ describe("weapon expert reference builds (priority audit)", () => {
             (/guard/i.test(ref.id) && pack.weaponKind !== "sword-shield");
           const isEle = /ele|pierce|eternal|kyrie/i.test(ref.id) && !isRaw;
           const isWyvernblast = /wyvernblast/i.test(ref.id);
-          // LBG prefers Element Focus in the pack, but raw refs still audit Attack Focus ammo.
+          const isWyverncounter = /wyverncounter/i.test(ref.id);
+          const isWyvernheart = /wyvernheart/i.test(ref.id);
+          const isWyvernpiercer = /wyvernpiercer/i.test(ref.id);
+          // LBG/HBG packs prefer Element Focus, but raw/spread-none refs audit Attack Focus.
           const focus =
-            pack.weaponKind === "light-bowgun" && isRaw
+            (pack.weaponKind === "light-bowgun" ||
+              pack.weaponKind === "heavy-bowgun") &&
+            isRaw
               ? "attack"
               : pack.weaponKind === "dual-blades" ||
                   (pack.weaponKind === "bow" && isEle) ||
                   (pack.weaponKind === "sword-shield" && isEle) ||
                   (pack.weaponKind === "long-sword" && isEle) ||
-                  (pack.weaponKind === "light-bowgun" && isEle)
+                  (pack.weaponKind === "light-bowgun" && isEle) ||
+                  (pack.weaponKind === "heavy-bowgun" && isEle)
                 ? "element"
                 : pack.preferredFocus;
+
+          const hbgSpecial = isWyvernblast
+            ? "wyvernblast"
+            : isWyverncounter
+              ? "wyverncounter"
+              : isWyvernheart
+                ? "wyvernheart"
+                : isWyvernpiercer
+                  ? "wyvernpiercer"
+                  : "none";
 
           const weights = effectiveNames(pack.weaponKind, {
             element: isEle || (!isRaw && pack.preferredFocus === "element"),
             focus,
-            ...(pack.weaponKind === "heavy-bowgun"
-              ? { hbgSpecial: isWyvernblast ? "wyvernblast" : "none" }
-              : {}),
+            ...(pack.weaponKind === "heavy-bowgun" ? { hbgSpecial } : {}),
           });
 
           for (const name of ref.mustInclude) {

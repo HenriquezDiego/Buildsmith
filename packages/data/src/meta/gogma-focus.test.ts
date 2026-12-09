@@ -68,12 +68,13 @@ describe("gogma focus overlays", () => {
     );
   });
 
-  it("maps HBG Element Focus to Pure Ele Ballistics/Opening", () => {
+  it("maps HBG Element Focus to Opening / Ballistics / Tetrad", () => {
     const element = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "element").map(
       (s) => s.skillName,
     );
+    expect(element[0]).toBe("Opening Shot");
     expect(element).toContain("Ballistics");
-    expect(element).toContain("Opening Shot");
+    expect(element).toContain("Tetrad Shot");
     expect(element).not.toContain("Artillery");
   });
 

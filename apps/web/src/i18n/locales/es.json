@@ -192,19 +192,19 @@
       }
     },
     "hbgSpecialTitle": "Munición especial",
-    "hbgSpecialHint": "Especial del Ignition Mode (Meta Builds MHGH). Cambia Artillery / Special Ammo Boost / Focus vs Spread o Element puro.",
+    "hbgSpecialHint": "Elige el playstyle de Ignition (guía MHGH §1.1 / §6). Blast y Counter son secundarios y se excluyen entre sí.",
     "hbgSpecialOverlay": "Sesgo por munición especial:",
     "hbgSpecial": {
-      "none": "Ninguna (Spread / Element)",
-      "noneHint": "Pure Spread o Pure Elemental — sin paquete Artillery / Special Ammo Boost / Focus.",
-      "wyvernblast": "Wyvernblast",
-      "wyvernblastHint": "Meta Hybrid + blast: Artillery 3, Special Ammo Boost 2, Focus. Con elemento = Hybrid.",
+      "none": "Ninguna (Spread / Element puro)",
+      "noneHint": "Sin paquete Artillery / SAB / Focus — solo munición estándar o elemental.",
+      "wyvernblast": "Wyvernblast (explosiva)",
+      "wyvernblastHint": "§1.1.3: Artillery 3 + SAB 2 + Focus 3. Con elemento = Hybrid Ele+Blast.",
       "wyvernheart": "Wyvernheart",
-      "wyvernheartHint": "Especial alternativo: Special Ammo Boost + Focus + raw; gauge con focus strikes / counter.",
+      "wyvernheartHint": "Primario raw: SAB + Focus + Artillery; gauge con focus strikes.",
       "wyvernpiercer": "Wyvernpiercer",
-      "wyvernpiercerHint": "Primario — ticks al atravesar: Special Ammo Boost + Focus + Ballistics.",
-      "wyverncounter": "Wyverncounter",
-      "wyverncounterHint": "Secundario offset — matchups con powerclash/offset + Heart; Focus + Counterstrike + Offensive Guard."
+      "wyvernpiercerHint": "Primario situacional: Ballistics + SAB + Focus + Pierce.",
+      "wyverncounter": "Wyverncounter (offset)",
+      "wyverncounterHint": "Offset: Counterstrike + Offensive Guard + Focus/SAB (sin Artillery)."
     }
   }
 }

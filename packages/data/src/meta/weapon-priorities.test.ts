@@ -94,19 +94,24 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     );
   });
 
-  it("aligns HBG TU4 universal DPS (WEX/Agitator first; no ignition package; no Constitution)", () => {
+  it("aligns HBG TU4 universal DPS (Agitator/Peak first; ignition only via overlay)", () => {
     const hbg = weaponSkillPriorityFor("heavy-bowgun")!;
-    const wex = hbg.priorities.find((x) => x.skillName === "Weakness Exploit")!;
-    const agitator = hbg.priorities.find((x) => x.skillName === "Agitator")!;
-    const peak = hbg.priorities.find((x) => x.skillName === "Peak Performance")!;
-    const burst = hbg.priorities.find((x) => x.skillName === "Burst")!;
-    const ballistics = hbg.priorities.find((x) => x.skillName === "Ballistics")!;
-    expect(wex.rank).toBe(1);
-    expect(agitator.rank).toBe(2);
-    expect(wex.weight).toBeGreaterThanOrEqual(agitator.weight);
-    expect(burst.usefulLevel).toBe(1);
+    const by = (name: string) =>
+      hbg.priorities.find((x) => x.skillName === name)!;
+    const agitator = by("Agitator");
+    const peak = by("Peak Performance");
+    const burst = by("Burst");
+    const ballistics = by("Ballistics");
+    const tetrad = by("Tetrad Shot");
+    const coal = by("Coalescence");
+    const wex = by("Weakness Exploit");
+    expect(agitator.rank).toBe(1);
     expect(peak.usefulLevel).toBe(5);
+    expect(burst.usefulLevel).toBe(1);
     expect(ballistics.usefulLevel).toBe(3);
+    expect(tetrad.usefulLevel).toBe(1);
+    expect(coal.role).toBe("element");
+    expect(agitator.weight).toBeGreaterThan(wex.weight);
     expect(hbg.priorities.find((x) => x.skillName === "Artillery")).toBeUndefined();
     expect(
       hbg.priorities.find((x) => x.skillName === "Special Ammo Boost"),
@@ -115,7 +120,9 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(
       hbg.priorities.find((x) => x.skillName === "Constitution"),
     ).toBeUndefined();
-    expect(hbg.attribution.source).toMatch(/mobalytics|switchblade/i);
+    expect(hbg.attribution.source).toMatch(
+      /Heavy Bowgun|17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8/,
+    );
   });
 
   it("exports optimizer targets sorted by rank with soft-caps", () => {

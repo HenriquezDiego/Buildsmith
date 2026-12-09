@@ -137,7 +137,7 @@ const RAW: MetaProfile[] = [
     name: "HBG — Raw / Spread-Pierce (baseline)",
     weaponKind: "heavy-bowgun",
     description:
-      "Raw HBG path: drops Crit Element / Coalescence / Offensive Guard; keeps Agitator/Max Might/Ballistics/Opening Shot/ammo.",
+      "Raw HBG path (§1.1.2): drops Crit Element/Coalescence; keeps Agitator/Max Might/Ballistics/Opening Shot/Crit Boost. Pick Special Ammo in UI for blast/counter.",
     targets: baselineTargets("heavy-bowgun").filter((t) => {
       const base = weaponSkillPriorityFor("heavy-bowgun");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)
@@ -147,8 +147,8 @@ const RAW: MetaProfile[] = [
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority hbg-baseline-tu4 (raw filter) — Mobalytics/Switchblade TU4",
-      consultedAt: "2026-12-05",
+        "WeaponSkillPriority hbg-baseline-tu4 (raw filter) — MHGH HBG Guide §1.1.2",
+      consultedAt: "2026-12-09",
       patch: "TU4",
     },
   },
@@ -157,15 +157,15 @@ const RAW: MetaProfile[] = [
     name: "HBG — Fire elemental (baseline + Fire Attack)",
     weaponKind: "heavy-bowgun",
     description:
-      "Elemental HBG: Fire Attack + Crit Element / Coalescence from baseline element role.",
-    targets: withElementOverlay("heavy-bowgun", "Fire Attack", 3.2),
+      "Elemental HBG (§1.1.1): Fire Attack3 + Coalescence/Crit Element/Opening/Tetrad/OG. Hybrid blast adds Artillery via Special Ammo UI.",
+    targets: withElementOverlay("heavy-bowgun", "Fire Attack", 3.5),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority hbg-baseline-tu4 + Fire Attack overlay — Mobalytics TU4",
-      consultedAt: "2026-12-05",
+        "WeaponSkillPriority hbg-baseline-tu4 + Fire Attack overlay — MHGH HBG Guide §1.1.1",
+      consultedAt: "2026-12-09",
       patch: "TU4",
-      notes: "Swap Fire Attack for Water/Thunder/Ice Attack on other elements.",
+      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon Attack on other elements.",
     },
   },
   {

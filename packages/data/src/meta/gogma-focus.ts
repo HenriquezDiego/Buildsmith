@@ -89,32 +89,32 @@ export function ammoSkillOverlayForGogmaFocus(
 
   if (weaponKind === "heavy-bowgun") {
     // Ammo-table bias only. Ignition specials = hbgSpecialAmmoOverlay.
-    // Attack Focus ≈ raw Spread capacity; Affinity ≈ Pierce; Element ≈ ele ammo.
+    // Attack≈Spread (Insurrection), Affinity≈Pierce gauge, Element≈ele table (§1.1.1).
     if (focus === "attack") {
       return [
-        { skillName: "Spread/Power Shots", weight: 2.85 },
-        { skillName: "Opening Shot", weight: 2.55 },
-        { skillName: "Tetrad Shot", weight: 2.25 },
-        { skillName: "Normal Shots", weight: 2.05 },
-        { skillName: "Ballistics", weight: 1.85 },
+        { skillName: "Spread/Power Shots", weight: 2.9 },
+        { skillName: "Ballistics", weight: 2.75 },
+        { skillName: "Opening Shot", weight: 2.6 },
+        { skillName: "Tetrad Shot", weight: 2.15 },
+        { skillName: "Normal Shots", weight: 2.0 },
       ];
     }
     if (focus === "affinity") {
       return [
-        { skillName: "Piercing Shots", weight: 2.85 },
-        { skillName: "Ballistics", weight: 2.7 },
-        { skillName: "Opening Shot", weight: 2.45 },
-        { skillName: "Tetrad Shot", weight: 2.2 },
+        { skillName: "Piercing Shots", weight: 2.9 },
+        { skillName: "Ballistics", weight: 2.8 },
+        { skillName: "Opening Shot", weight: 2.55 },
+        { skillName: "Tetrad Shot", weight: 2.15 },
         { skillName: "Normal Shots", weight: 1.9 },
       ];
     }
-    // Element Focus — elemental ammo + range skills; Crit Element stays in baseline role.
+    // Element Focus — Opening → Tetrad1 → Ballistics (Crit Element stays baseline role).
     return [
-      { skillName: "Ballistics", weight: 2.65 },
-      { skillName: "Opening Shot", weight: 2.5 },
-      { skillName: "Tetrad Shot", weight: 2.15 },
-      { skillName: "Piercing Shots", weight: 1.75 },
-      { skillName: "Spread/Power Shots", weight: 1.65 },
+      { skillName: "Opening Shot", weight: 2.85 },
+      { skillName: "Ballistics", weight: 2.7 },
+      { skillName: "Tetrad Shot", weight: 2.4 },
+      { skillName: "Piercing Shots", weight: 1.7 },
+      { skillName: "Spread/Power Shots", weight: 1.6 },
     ];
   }
 
