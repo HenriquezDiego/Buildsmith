@@ -1,7 +1,5 @@
-<script setup lang="ts">
-import { computed, ref, watch } from "vue";
+<script lang="ts">
 import type { SkillIconKind, WeaponKind } from "@buildsmith/engine";
-import { wikiIconUrl } from "../../lib/wiki-icons";
 
 export type GameIconName =
   | "weapon-bow"
@@ -28,6 +26,43 @@ export type GameIconName =
   | "resist-dragon"
   | `skill-${SkillIconKind}`;
 
+export function skillIconName(
+  iconKind: SkillIconKind | undefined,
+  skillKind?: string,
+): GameIconName {
+  if (iconKind) return `skill-${iconKind}`;
+  if (skillKind === "set") return "skill-set";
+  if (skillKind === "group") return "skill-group";
+  return "skill-utility";
+}
+
+export function weaponIconName(kind: WeaponKind): GameIconName {
+  if (kind === "bow") return "weapon-bow";
+  if (kind === "light-bowgun") return "weapon-light-bowgun";
+  if (kind === "heavy-bowgun") return "weapon-heavy-bowgun";
+  if (kind === "gunlance") return "weapon-gunlance";
+  if (kind === "long-sword") return "weapon-long-sword";
+  if (kind === "dual-blades") return "weapon-dual-blades";
+  if (kind === "sword-shield") return "weapon-sword-shield";
+  return "slot-weapon";
+}
+
+export function slotIconName(key: string): GameIconName {
+  if (key === "weapon") return "slot-weapon";
+  if (key === "head") return "slot-head";
+  if (key === "chest") return "slot-chest";
+  if (key === "arms") return "slot-arms";
+  if (key === "waist") return "slot-waist";
+  if (key === "legs") return "slot-legs";
+  if (key === "charm") return "slot-charm";
+  return "slot-weapon";
+}
+</script>
+
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { wikiIconUrl } from "../../lib/wiki-icons";
+
 const props = withDefaults(
   defineProps<{
     name: GameIconName;
@@ -36,7 +71,7 @@ const props = withDefaults(
     /** English skill name → Fextralife wiki skill icon when available. */
     skillName?: string;
   }>(),
-  { size: 20 },
+  { size: 20, label: undefined, skillName: undefined },
 );
 
 const imgFailed = ref(false);
@@ -70,40 +105,6 @@ const tone = computed(() => {
 
 function onImgError() {
   imgFailed.value = true;
-}
-</script>
-
-<script lang="ts">
-export function skillIconName(
-  iconKind: SkillIconKind | undefined,
-  skillKind?: string,
-): GameIconName {
-  if (iconKind) return `skill-${iconKind}`;
-  if (skillKind === "set") return "skill-set";
-  if (skillKind === "group") return "skill-group";
-  return "skill-utility";
-}
-
-export function weaponIconName(kind: WeaponKind): GameIconName {
-  if (kind === "bow") return "weapon-bow";
-  if (kind === "light-bowgun") return "weapon-light-bowgun";
-  if (kind === "heavy-bowgun") return "weapon-heavy-bowgun";
-  if (kind === "gunlance") return "weapon-gunlance";
-  if (kind === "long-sword") return "weapon-long-sword";
-  if (kind === "dual-blades") return "weapon-dual-blades";
-  if (kind === "sword-shield") return "weapon-sword-shield";
-  return "slot-weapon";
-}
-
-export function slotIconName(key: string): GameIconName {
-  if (key === "weapon") return "slot-weapon";
-  if (key === "head") return "slot-head";
-  if (key === "chest") return "slot-chest";
-  if (key === "arms") return "slot-arms";
-  if (key === "waist") return "slot-waist";
-  if (key === "legs") return "slot-legs";
-  if (key === "charm") return "slot-charm";
-  return "slot-weapon";
 }
 </script>
 
