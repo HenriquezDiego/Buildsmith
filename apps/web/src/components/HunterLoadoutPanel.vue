@@ -11,6 +11,9 @@ import {
 } from "../lib/loadout-view";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
+import decoLevel1 from "../assets/deco-slots/level-1.webp";
+import decoLevel2 from "../assets/deco-slots/level-2.webp";
+import decoLevel3 from "../assets/deco-slots/level-3.webp";
 import DecorationSlots from "./DecorationSlots.vue";
 import GameIcon, {
   skillIconName,
@@ -18,6 +21,13 @@ import GameIcon, {
   weaponIconName,
 } from "./icons/GameIcon.vue";
 import SkillLevelBar from "./SkillLevelBar.vue";
+
+function decoSlotIcon(size: number): string {
+  const n = Math.min(3, Math.max(1, Math.round(size) || 1));
+  if (n === 3) return decoLevel3;
+  if (n === 2) return decoLevel2;
+  return decoLevel1;
+}
 
 const props = defineProps<{
   title: string;
@@ -304,8 +314,16 @@ const gogmaOdds = computed(() => {
                   class="piece-gem-row space-y-1 text-[11px] leading-snug"
                   :class="j.comfort ? 'border border-dashed border-moss-500/55 bg-moss-500/10' : ''"
                 >
-                  <div class="flex items-baseline gap-1.5">
-                    <span class="shrink-0 tabular-nums text-gold-500">[{{ j.slot }}]</span>
+                  <div class="flex items-center gap-1.5">
+                    <img
+                      class="deco-slot-icon is-filled h-4 w-4 shrink-0"
+                      :class="j.comfort ? 'is-comfort' : undefined"
+                      :src="decoSlotIcon(j.slot)"
+                      :alt="`[${j.slot}]`"
+                      width="16"
+                      height="16"
+                      draggable="false"
+                    >
                     <span class="min-w-0 truncate text-bone-300">{{ j.name }}</span>
                     <span
                       v-if="j.comfort"
