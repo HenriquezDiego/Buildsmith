@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { wantsElementSkills } from "./objectives";
+import { effectivePriorityRows, wantsElementSkills } from "./objectives";
+
+describe("effectivePriorityRows", () => {
+  it("injects Artillery/SAB/Focus and demotes Crit Boost for Wyvernblast", () => {
+    const rows = effectivePriorityRows(
+      "heavy-bowgun",
+      "raw",
+      "attack",
+      "wyvernblast",
+    );
+    const artillery = rows.find((r) => r.skillName === "Artillery");
+    const sab = rows.find((r) => r.skillName === "Special Ammo Boost");
+    const focus = rows.find((r) => r.skillName === "Focus");
+    const critBoost = rows.find((r) => r.skillName === "Critical Boost");
+    expect(artillery?.usefulLevel).toBe(3);
+    expect(sab).toBeDefined();
+    expect(focus).toBeDefined();
+    expect(artillery!.weight).toBeGreaterThan(critBoost?.weight ?? 0);
+    expect(sab!.weight).toBeGreaterThan(critBoost?.weight ?? 0);
+    expect(artillery!.rank).toBeLessThan(critBoost?.rank ?? 999);
+    // Special ammo does not crit — overlay must demote Crit Boost below 2.
+    expect(critBoost!.weight).toBeLessThan(2);
+  });
+
+  it("omits Artillery when HBG special ammo is none", () => {
+    const rows = effectivePriorityRows(
+      "heavy-bowgun",
+      "raw",
+      "attack",
+      "none",
+    );
+    expect(rows.find((r) => r.skillName === "Artillery")).toBeUndefined();
+  });
+});
 
 describe("wantsElementSkills", () => {
   it("is false for Raw objective", () => {

@@ -194,4 +194,63 @@ describe("packDecorationsForBuild", () => {
     );
     expect(packed.weaponDecorationIds).toEqual([51]);
   });
+
+  it("prefers any exact-fit jewel over a higher-scoring underfill in a ② hole", () => {
+    // Crit Eye only has Tenderizer① (high weight). Attack gets an armor ② jewel (low weight).
+    // Charm ② must take the exact ② — not waste the hole on Tenderizer①.
+    catalog.decorations.set(90, {
+      id: 90,
+      name: "Attack Armor Jewel [2]",
+      slot: 2,
+      kind: "armor",
+      skills: [{ skillId: 72, level: 1 }],
+    });
+    const packed = packDecorationsForBuild(
+      [{ owner: "charm", size: 2, kind: "armor" }],
+      baseSkillLevels([], catalog),
+      catalog,
+      [
+        { skillId: 3, weight: 9 },
+        { skillId: 72, weight: 1 },
+      ],
+    );
+    expect(packed.charmDecorationIds).toEqual([90]);
+  });
+
+  it("does not soft-fill Constitution into leftover holes", () => {
+    catalog.skills.set(42, {
+      id: 42,
+      name: "Constitution",
+      kind: "armor",
+      ranks: [
+        { level: 1 },
+        { level: 2 },
+        { level: 3 },
+        { level: 4 },
+        { level: 5 },
+      ],
+    });
+    catalog.decorations.set(91, {
+      id: 91,
+      name: "Physiology Jewel [1]",
+      slot: 1,
+      kind: "armor",
+      skills: [{ skillId: 42, level: 1 }],
+    });
+    const levels = baseSkillLevels(
+      [
+        { skillId: 72, level: 5 },
+        { skillId: 3, level: 5 },
+      ],
+      catalog,
+    );
+    const packed = packDecorationsForBuild(
+      [{ owner: "charm", size: 2, kind: "armor" }],
+      levels,
+      catalog,
+      [{ skillId: 72, weight: 2 }],
+    );
+    expect(packed.charmDecorationIds).not.toContain(91);
+    expect(levels.get(42) ?? 0).toBe(0);
+  });
 });

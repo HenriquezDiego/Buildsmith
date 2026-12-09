@@ -4,7 +4,6 @@ import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 import {
   ammoSkillOverlayForGogmaFocus,
   HBG_SPECIAL_AMMO_OPTIONS,
-  HBG_SPECIAL_AMMO_SKILL_NAMES,
   hbgSpecialAmmoOverlay,
   type HbgSpecialAmmo,
 } from "@buildsmith/data";
@@ -14,7 +13,7 @@ import {
 } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import {
-  wantsElementSkills,
+  effectivePriorityRows,
   type ElementKey,
 } from "../lib/objectives";
 import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
@@ -34,27 +33,17 @@ const PRIORITY_ROLE_ORDER = [
 
 type PriorityRole = (typeof PRIORITY_ROLE_ORDER)[number];
 
-const orderedPriorities = computed(() => {
-  let rows = [...(builder.skillPriority?.priorities ?? [])].sort(
-    (a, b) => a.rank - b.rank,
-  );
-  if (
-    !wantsElementSkills(
-      builder.element,
-      builder.weaponKind,
-      builder.gogmaFocus,
-    )
-  ) {
-    rows = rows.filter((r) => r.role !== "element");
-  }
-  if (
-    builder.weaponKind === "heavy-bowgun" &&
-    builder.hbgSpecialAmmo === "none"
-  ) {
-    rows = rows.filter((r) => !HBG_SPECIAL_AMMO_SKILL_NAMES.has(r.skillName));
-  }
-  return rows;
-});
+/** Baseline + Focus ammo + HBG ignition overlays (so Wyvernblast shows Artillery). */
+const orderedPriorities = computed(() =>
+  effectivePriorityRows(
+    builder.weaponKind,
+    builder.element,
+    builder.gogmaFocus,
+    builder.weaponKind === "heavy-bowgun"
+      ? builder.hbgSpecialAmmo
+      : undefined,
+  ),
+);
 
 const prioritiesByRole = computed(() => {
   const byRole = new Map<PriorityRole, typeof orderedPriorities.value>();

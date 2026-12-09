@@ -20,6 +20,62 @@ describe("optimizeBuild", () => {
     expect(result.builds[0]?.score).toBeGreaterThan(0);
   });
 
+  it("prefers equal slots+skills without a useless group over Gala+Festival Spirit", () => {
+    // Same Coalescence 2 + ②②①: Flex Blast Chest (32) beats Gala (30) because
+    // Festival Spirit is untargeted baggage — scored by group, not a name ban.
+    const result = optimizeBuild(catalog, {
+      weaponKind: "bow",
+      weaponId: 1,
+      mode: "ideal",
+      targets: [
+        { skillId: 88, weight: 3 },
+        { skillId: 72, weight: 1 },
+      ],
+      beamPerSlot: 4,
+      topN: 3,
+    });
+    expect(result.builds.length).toBeGreaterThan(0);
+    expect(result.builds[0]?.build.armor.chest).toBe(32);
+    const gala = result.builds.find((r) => r.build.armor.chest === 30);
+    if (gala) {
+      expect(result.builds[0]!.score).toBeGreaterThan(gala.score);
+    }
+  });
+
+  it("can still pick Gala when Festival Spirit is an explicit target", () => {
+    const cat = makeTestCatalog();
+    // Need 3 Festival Spirit pieces to unlock — prove the group is scored, not banned.
+    for (const [id, kind] of [
+      [33, "arms"],
+      [34, "waist"],
+    ] as const) {
+      cat.armor.set(id, {
+        id,
+        name: `Festival ${kind}`,
+        kind,
+        slots: [],
+        skills: [
+          { skillId: 74, level: 1 },
+          { skillId: 88, level: 1 },
+        ],
+        armorSetId: null,
+        rarity: 8,
+      });
+    }
+    const result = optimizeBuild(cat, {
+      weaponKind: "bow",
+      weaponId: 1,
+      mode: "ideal",
+      targets: [
+        { skillId: 74, weight: 5 },
+        { skillId: 88, weight: 2 },
+      ],
+      beamPerSlot: 5,
+      topN: 1,
+    });
+    expect(result.builds[0]?.build.armor.chest).toBe(30);
+  });
+
   it("respects pinned charm and reports marginal gain", () => {
     const result = optimizeBuild(catalog, {
       weaponKind: "bow",

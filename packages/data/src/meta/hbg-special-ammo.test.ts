@@ -9,15 +9,18 @@ describe("hbgSpecialAmmoOverlay", () => {
     expect(hbgSpecialAmmoOverlay("none")).toEqual([]);
   });
 
-  it("boosts Artillery + SAB + Focus for Wyvernblast", () => {
-    const names = hbgSpecialAmmoOverlay("wyvernblast").map((s) => s.skillName);
+  it("boosts Artillery + SAB + Focus for Wyvernblast above Crit Boost weight", () => {
+    const overlay = hbgSpecialAmmoOverlay("wyvernblast");
+    const names = overlay.map((s) => s.skillName);
     expect(names).toContain("Artillery");
     expect(names).toContain("Special Ammo Boost");
     expect(names).toContain("Focus");
+    const artillery = overlay.find((s) => s.skillName === "Artillery")!;
+    expect(artillery.usefulLevel).toBe(3);
+    // Must outrank Critical Boost (3.0) or weapon holes never take Artillery.
+    expect(artillery.weight).toBeGreaterThan(3.0);
     expect(
-      hbgSpecialAmmoOverlay("wyvernblast").find(
-        (s) => s.skillName === "Special Ammo Boost",
-      )?.usefulLevel,
+      overlay.find((s) => s.skillName === "Special Ammo Boost")?.usefulLevel,
     ).toBe(2);
   });
 

@@ -48,6 +48,14 @@ export {
   IDEAL_CHARM_SLOTS,
 } from "./optimize/ideal-charm.js";
 export {
+  CHARM_SKILL1_LEVEL_CAP,
+  CHARM_OTHER_LEVEL_CAP,
+  CHARM_MAX_INNATE_SKILLS,
+  cheapestDecoSlotForSkill,
+  charmInnateMaxLevel,
+  clampCharmInnateLevel,
+} from "./rng/charm-rules.js";
+export {
   scoreSkills,
   scoreSkillLevels,
   marginalSkillScore,

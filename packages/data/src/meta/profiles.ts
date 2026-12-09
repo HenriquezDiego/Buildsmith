@@ -144,9 +144,10 @@ const RAW: MetaProfile[] = [
     }),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority hbg-baseline-tu4 (raw filter) — MHGH HBG 1.4.5",
-      consultedAt: "2026-11-27",
-      patch: "TU4.5",
+      source:
+        "WeaponSkillPriority hbg-baseline-tu4 (raw filter) — Mobalytics/Switchblade TU4",
+      consultedAt: "2026-12-05",
+      patch: "TU4",
     },
   },
   {
@@ -154,14 +155,14 @@ const RAW: MetaProfile[] = [
     name: "HBG — Fire elemental (baseline + Fire Attack)",
     weaponKind: "heavy-bowgun",
     description:
-      "Elemental HBG: Fire Attack over Coalescence/Crit Element/Offensive Guard package.",
+      "Elemental HBG: Fire Attack + Crit Element / Coalescence from baseline element role.",
     targets: withElementOverlay("heavy-bowgun", "Fire Attack", 3.2),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority hbg-baseline-tu4 + Fire Attack overlay — MHGH HBG 1.4.5",
-      consultedAt: "2026-11-27",
-      patch: "TU4.5",
+        "WeaponSkillPriority hbg-baseline-tu4 + Fire Attack overlay — Mobalytics TU4",
+      consultedAt: "2026-12-05",
+      patch: "TU4",
       notes: "Swap Fire Attack for Water/Thunder/Ice Attack on other elements.",
     },
   },

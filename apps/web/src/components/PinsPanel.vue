@@ -210,9 +210,18 @@ function clearPins(): void {
         </div>
 
         <div class="space-y-2">
-          <p class="text-[11px] leading-snug text-bone-300">
-            {{ $t("bow.pinCharmSlotsHint") }}
-          </p>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <p class="min-w-0 flex-1 text-[11px] leading-snug text-bone-300">
+              {{ $t("bow.pinCharmSlotsHint") }}
+            </p>
+            <button
+              type="button"
+              class="shrink-0 text-[11px] text-ember-500 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+              @click="builder.clearCharmSlotsOnly()"
+            >
+              {{ $t("bow.pinCharmSlotsNone") }}
+            </button>
+          </div>
           <div
             v-for="index in slotIndexes"
             :key="`charm-slot-${index}`"

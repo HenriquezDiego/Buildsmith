@@ -27,7 +27,7 @@ import {
   packDecorationsForBuild,
   type OpenDecoSlot,
 } from "./decorations.js";
-import { marginalSkillScore, scoreSkills } from "./score.js";
+import { marginalSkillScore, scoreSkillLevels, scoreSkills } from "./score.js";
 import type {
   MarginalGain,
   OptimizeRequest,
@@ -42,30 +42,90 @@ const ARTIAN_FINAL_RARITY = 8;
 function pieceTargetScore(
   grants: readonly { skillId: number; level: number }[],
   targets: readonly SkillTarget[],
-  _catalog: EquipmentCatalog,
+  catalog: EquipmentCatalog,
+  gogma?: GogmaPair,
 ): number {
   let s = 0;
   for (const g of grants) {
+    const def = catalog.skills.get(g.skillId);
+    // Set/group: valued via carrier nudge / baggage / layout unlock — not innate levels.
+    if (def?.kind === "set" || def?.kind === "group") continue;
     const t = targets.find((x) => x.skillId === g.skillId);
     if (t) {
       // Piece innate levels scored from 0 (no prior context on the piece alone).
       s += marginalSkillScore(0, g.level, t.weight, t.usefulLevel);
     }
-    // Set/group value is layout-level (Gogma thresholds / orphan penalty), not per-piece.
+  }
+  s += setGroupPieceScore(grants, catalog, targets, gogma);
+  return s;
+}
+
+/**
+ * Soft cost per armor piece on an incomplete non-Gogma set/group.
+ * High enough that juicy slots alone cannot justify Festival Spirit orphans.
+ */
+const ORPHAN_SET_PENALTY = 2.75;
+
+/**
+ * Per-piece opportunity cost for carrying a set/group that is not targeted and
+ * not the active Gogma pair. Scales with threshold so 3-piece junk groups hurt more.
+ */
+function untargetedSetGroupBaggage(
+  need: number,
+): number {
+  return Math.max(2.0, need * 0.9);
+}
+
+/**
+ * Score set/group on a single piece:
+ * - Gogma / targeted carriers: small positive so they stay in the beam
+ * - Untargeted non-Gogma: baggage (Festival Spirit etc. lose vs equal slots+skills)
+ */
+function setGroupPieceScore(
+  grants: readonly { skillId: number }[],
+  catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
+  gogma?: GogmaPair,
+): number {
+  let s = 0;
+  for (const g of grants) {
+    const def = catalog.skills.get(g.skillId);
+    if (def?.kind !== "set" && def?.kind !== "group") continue;
+    const isGogma =
+      gogma !== undefined &&
+      ((gogma.setSkillId !== undefined && g.skillId === gogma.setSkillId) ||
+        (gogma.groupSkillId !== undefined &&
+          g.skillId === gogma.groupSkillId));
+    if (isGogma) continue; // gogmaArmorPieceBonus handles pin carriers
+    const target = targets.find((t) => t.skillId === g.skillId);
+    const need = firstRankNeed(def);
+    if (target && target.weight > 0) {
+      // Wanted group/set: keep carriers available; unlock scored at layout.
+      s += Math.min(1.2, target.weight * 0.25);
+    } else {
+      s -= untargetedSetGroupBaggage(need);
+    }
   }
   return s;
 }
 
-/** Soft cost per armor piece that contributes to an incomplete non-Gogma set/group. */
-const ORPHAN_SET_PENALTY = 0.6;
+function isPinnedGogmaSkill(skillId: number, gogma?: GogmaPair): boolean {
+  if (!gogma) return false;
+  return (
+    (gogma.setSkillId !== undefined && skillId === gogma.setSkillId) ||
+    (gogma.groupSkillId !== undefined && skillId === gogma.groupSkillId)
+  );
+}
 
 /**
  * Penalize incomplete set/group skills that are not the active Gogma pair.
  * Weapon does not count toward normal armor set/group thresholds.
+ * Completed but untargeted set/group still gets 0 (no reward for Carving Master).
  */
 function orphanSetGroupPenalty(
   armor: Partial<Record<ArmorSlot, number>>,
   catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
   gogma?: GogmaPair,
 ): number {
   const counts = new Map<number, number>();
@@ -77,27 +137,67 @@ function orphanSetGroupPenalty(
     for (const g of piece.skills) {
       const def = catalog.skills.get(g.skillId);
       if (def?.kind !== "set" && def?.kind !== "group") continue;
-      if (
-        gogma &&
-        ((gogma.setSkillId !== undefined &&
-          g.skillId === gogma.setSkillId) ||
-          (gogma.groupSkillId !== undefined &&
-            g.skillId === gogma.groupSkillId))
-      ) {
-        continue;
-      }
+      if (isPinnedGogmaSkill(g.skillId, gogma)) continue;
       counts.set(g.skillId, (counts.get(g.skillId) ?? 0) + 1);
     }
   }
 
   let penalty = 0;
   for (const [skillId, count] of counts) {
-    const need = firstRankNeed(catalog.skills.get(skillId));
-    if (need > 0 && count < need) {
-      penalty += count * ORPHAN_SET_PENALTY;
+    const def = catalog.skills.get(skillId);
+    const need = firstRankNeed(def);
+    const wanted = targets.some((t) => t.skillId === skillId && t.weight > 0);
+    if (need <= 0) continue;
+    if (count < need) {
+      // Incomplete: harsh when the group isn't wanted; mild when building toward a target.
+      penalty += count * (wanted ? ORPHAN_SET_PENALTY * 0.2 : ORPHAN_SET_PENALTY);
+    } else if (!wanted) {
+      // Completed junk group (e.g. Festival Spirit): no scoreSkills reward, but
+      // still spent armor pieces that could have carried a useful group.
+      penalty += need * (ORPHAN_SET_PENALTY * 0.35);
     }
   }
   return penalty;
+}
+
+/** Layout bonus when a targeted (non-Gogma) set/group actually unlocks. */
+function targetedSetGroupUnlockBonus(
+  armor: Partial<Record<ArmorSlot, number>>,
+  catalog: EquipmentCatalog,
+  targets: readonly SkillTarget[],
+  gogma?: GogmaPair,
+): number {
+  const counts = new Map<number, number>();
+  for (const slot of ARMOR_SLOTS) {
+    const id = armor[slot];
+    if (id === undefined) continue;
+    const piece = catalog.armor.get(id);
+    if (!piece) continue;
+    for (const g of piece.skills) {
+      const def = catalog.skills.get(g.skillId);
+      if (def?.kind !== "set" && def?.kind !== "group") continue;
+      if (isPinnedGogmaSkill(g.skillId, gogma)) continue;
+      counts.set(g.skillId, (counts.get(g.skillId) ?? 0) + 1);
+    }
+  }
+
+  let bonus = 0;
+  for (const t of targets) {
+    if (t.weight <= 0) continue;
+    if (isPinnedGogmaSkill(t.skillId, gogma)) continue;
+    const def = catalog.skills.get(t.skillId);
+    if (def?.kind !== "set" && def?.kind !== "group") continue;
+    const pieces = counts.get(t.skillId) ?? 0;
+    const need = firstRankNeed(def);
+    if (need > 0 && pieces >= need) {
+      bonus += scoreSkillLevels(
+        1,
+        t.weight,
+        t.usefulLevel,
+      );
+    }
+  }
+  return bonus;
 }
 
 /** Estimate deco value of a piece's slots without overcapping within the piece. */
@@ -217,11 +317,17 @@ function evaluate(
   build: BuildLoadout,
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
+  gogma?: GogmaPair,
 ): ScoredBuild | null {
   const validation = validateBuild(build, catalog);
   if (!validation.ok) return null;
   const skills = aggregateSkills(build, catalog);
-  return { build, skills, score: scoreSkills(skills, targets) };
+  // Skills drive the score; untargeted/incomplete set/group is real opportunity cost
+  // (Festival Spirit orphans lose to equal slots+skills without the junk group).
+  const score =
+    scoreSkills(skills, targets) -
+    orphanSetGroupPenalty(build.armor, catalog, targets, gogma);
+  return { build, skills, score };
 }
 
 /** Drop set/group skill IDs from piece scoring so every slot does not go mono-set. */
@@ -252,8 +358,8 @@ function pieceCarriesSkill(
 }
 
 /**
- * Rank armor per slot by flex skills/slots, keeping a few set/group carriers
- * in the beam so thresholds can be met without filling every slot with Gore.
+ * Rank armor per slot by skills + slots + set/group value (wanted vs baggage),
+ * keeping pinned Gogma carriers in the beam for thresholds.
  */
 function topArmorBySlot(
   catalog: EquipmentCatalog,
@@ -270,7 +376,7 @@ function topArmorBySlot(
         id: a.id,
         skills: a.skills,
         score:
-          pieceTargetScore(a.skills, flex, catalog) +
+          pieceTargetScore(a.skills, flex, catalog, gogma) +
           gogmaArmorPieceBonus(a.skills, gogma) +
           estimateSlotTargetValue(a.slots, "armor", catalog, flex),
       }))
@@ -383,10 +489,11 @@ function scoreArmorLayout(
     if (id === undefined) continue;
     const piece = catalog.armor.get(id);
     if (!piece) continue;
-    score += pieceTargetScore(piece.skills, flex, catalog);
+    score += pieceTargetScore(piece.skills, flex, catalog, gogma);
     score += estimateSlotTargetValue(piece.slots, "armor", catalog, flex);
   }
-  score -= orphanSetGroupPenalty(armor, catalog, gogma);
+  score -= orphanSetGroupPenalty(armor, catalog, targets, gogma);
+  score += targetedSetGroupUnlockBonus(armor, catalog, targets, gogma);
   if (gogma) {
     const { setPieces, groupPieces } = countGogmaArmorPieces(
       armor,
@@ -644,7 +751,7 @@ export function optimizeBuild(
                 : {}),
             },
           );
-          const row = evaluate(build, workingCatalog, request.targets);
+          const row = evaluate(build, workingCatalog, request.targets, gogma);
           if (row) {
             // Prefer activating the rolled/pinned Gogma set+group.
             if (gogma) {

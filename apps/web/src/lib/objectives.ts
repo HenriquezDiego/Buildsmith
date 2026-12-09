@@ -76,6 +76,105 @@ export type ResolvedSkillTarget = {
   usefulLevel?: number;
 };
 
+/** UI priority row after Focus + HBG special overlays are merged in. */
+export type PriorityDisplayRow = {
+  rank: number;
+  skillName: string;
+  weight: number;
+  role: string;
+  usefulLevel?: number;
+};
+
+/**
+ * Baseline priorities + Gogma Focus ammo overlay + HBG ignition overlay,
+ * re-ranked by effective weight so Wyvernblast shows Artillery on top.
+ */
+export function effectivePriorityRows(
+  weaponKind: WeaponKind,
+  element: ElementKey,
+  gogmaFocus: GogmaFocus,
+  hbgSpecialAmmo?: HbgSpecialAmmo,
+): PriorityDisplayRow[] {
+  const profile = weaponSkillPriorityFor(weaponKind);
+  if (!profile) return [];
+
+  const includeElement = wantsElementSkills(element, weaponKind, gogmaFocus);
+  const stripSpecial =
+    weaponKind === "heavy-bowgun" &&
+    (hbgSpecialAmmo === undefined || hbgSpecialAmmo === "none");
+
+  const map = new Map<string, PriorityDisplayRow>();
+  for (const t of profile.priorities) {
+    if (!includeElement && t.role === "element") continue;
+    if (gogmaFocus && BASELINE_AMMO_SKILL_NAMES.has(t.skillName)) continue;
+    if (stripSpecial && HBG_SPECIAL_AMMO_SKILL_NAMES.has(t.skillName)) {
+      continue;
+    }
+    const row: PriorityDisplayRow = {
+      rank: t.rank,
+      skillName: t.skillName,
+      weight: t.weight,
+      role: t.role,
+    };
+    if (t.usefulLevel !== undefined) row.usefulLevel = t.usefulLevel;
+    map.set(t.skillName, row);
+  }
+
+  const bump = (
+    skillName: string,
+    weight: number,
+    role: string,
+    opts?: { replace?: boolean; usefulLevel?: number },
+  ) => {
+    const existing = map.get(skillName);
+    if (existing) {
+      if (opts?.replace || weight >= existing.weight) {
+        existing.weight = weight;
+        if (opts?.usefulLevel !== undefined) {
+          existing.usefulLevel = opts.usefulLevel;
+        }
+        if (role === "weapon") existing.role = "weapon";
+      } else if (
+        opts?.usefulLevel !== undefined &&
+        existing.usefulLevel === undefined
+      ) {
+        existing.usefulLevel = opts.usefulLevel;
+      }
+      return;
+    }
+    const row: PriorityDisplayRow = {
+      rank: 99,
+      skillName,
+      weight,
+      role,
+    };
+    if (opts?.usefulLevel !== undefined) row.usefulLevel = opts.usefulLevel;
+    map.set(skillName, row);
+  };
+
+  for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
+    bump(t.skillName, t.weight, "weapon", { replace: true });
+  }
+  if (
+    weaponKind === "heavy-bowgun" &&
+    hbgSpecialAmmo &&
+    hbgSpecialAmmo !== "none"
+  ) {
+    for (const t of hbgSpecialAmmoOverlay(hbgSpecialAmmo)) {
+      bump(t.skillName, t.weight, "weapon", {
+        replace: true,
+        ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+      });
+    }
+  }
+
+  return [...map.values()]
+    .sort(
+      (a, b) => b.weight - a.weight || a.skillName.localeCompare(b.skillName),
+    )
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
 export function targetsForElement(
   catalog: EquipmentCatalog,
   element: ElementKey,

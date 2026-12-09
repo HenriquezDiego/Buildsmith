@@ -112,6 +112,24 @@ export function makeTestCatalog(): MutableTestCatalog & EquipmentCatalog {
         ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
       },
     ],
+    [
+      74,
+      {
+        id: 74,
+        name: "Festival Spirit",
+        kind: "group" as const,
+        ranks: [{ level: 1, setPiecesRequired: 3 }],
+      },
+    ],
+    [
+      88,
+      {
+        id: 88,
+        name: "Coalescence",
+        kind: "armor" as const,
+        ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+      },
+    ],
   ]);
 
   const weapons = new Map([
@@ -289,6 +307,35 @@ export function makeTestCatalog(): MutableTestCatalog & EquipmentCatalog {
         slots: [],
         skills: [],
         armorSetId: null,
+      },
+    ],
+    // Same slots + Coalescence as Gala, but no Festival Spirit baggage.
+    [
+      32,
+      {
+        id: 32,
+        name: "Flex Blast Chest",
+        kind: "chest" as const,
+        slots: [2, 2, 1],
+        skills: [{ skillId: 88, level: 2 }],
+        armorSetId: null,
+        rarity: 8,
+      },
+    ],
+    // Gala: same skills/slots as flex, plus Festival Spirit (Carving Master) group.
+    [
+      30,
+      {
+        id: 30,
+        name: "Gala Suit Jacket α",
+        kind: "chest" as const,
+        slots: [2, 2, 1],
+        skills: [
+          { skillId: 88, level: 2 },
+          { skillId: 74, level: 1 },
+        ],
+        armorSetId: null,
+        rarity: 8,
       },
     ],
   ]);

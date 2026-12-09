@@ -1,18 +1,23 @@
 /**
  * Appraised / RNG talisman pin limits (MH Wilds TU4 community docs — NO VERIFICADO).
- * Sources: Game8 Appraised Talismans, Mobalytics Appraised Talismans guide.
+ * Sources: Game8 / Mobalytics / MHHQ Dtlnor groups.
  * - Up to 3 innate skills; first skill is always a weapon skill.
- * - First skill levels observed ≤3 for most weapon skills.
- * - Later skills can be armor (e.g. Constitution up to 4) or extra weapon skills.
- * - Up to 3 decoration slots; R5–R7 are armor-only; R8 always starts with a 1-slot weapon hole.
+ * - Levels track cheapest jewel size (③→1, ②→2, ①→3 / armor ①→4).
+ * - These UI caps are absolute ceilings; ideal mode uses deco-based rules in engine.
+ * - Up to 3 decoration slots; R5–R7 armor-only; R8 starts with a 1-slot weapon hole.
  */
+import {
+  CHARM_MAX_INNATE_SKILLS,
+  CHARM_OTHER_LEVEL_CAP,
+  CHARM_SKILL1_LEVEL_CAP,
+} from "@buildsmith/engine";
 
-export const CHARM_PIN_MAX_SKILLS = 3;
+export const CHARM_PIN_MAX_SKILLS = CHARM_MAX_INNATE_SKILLS;
 export const CHARM_PIN_MAX_SLOTS = 3;
 /** Soft max for the first (weapon) skill roll. */
-export const CHARM_PIN_SKILL1_MAX_LEVEL = 3;
+export const CHARM_PIN_SKILL1_MAX_LEVEL = CHARM_SKILL1_LEVEL_CAP;
 /** Soft max for 2nd/3rd skills (armor rolls like Constitution). */
-export const CHARM_PIN_OTHER_MAX_LEVEL = 4;
+export const CHARM_PIN_OTHER_MAX_LEVEL = CHARM_OTHER_LEVEL_CAP;
 
 export type CharmSkillPin = {
   skillId: number | null;

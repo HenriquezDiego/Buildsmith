@@ -44,13 +44,25 @@ describe("gogma focus overlays", () => {
     expect(names).toContain("Tetrad Shot");
   });
 
-  it("maps HBG Attack Focus to ammo capacity bias (not Artillery)", () => {
-    const attack = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "attack").map(
-      (s) => s.skillName,
+  it("maps HBG Attack Focus to Spread ammo bias (not Artillery)", () => {
+    const attack = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "attack");
+    const names = attack.map((s) => s.skillName);
+    expect(names[0]).toBe("Spread/Power Shots");
+    expect(names).toContain("Opening Shot");
+    expect(names).not.toContain("Artillery");
+    expect(
+      attack.find((s) => s.skillName === "Spread/Power Shots")!.weight,
+    ).toBeGreaterThan(
+      attack.find((s) => s.skillName === "Ballistics")!.weight,
     );
-    expect(attack).toContain("Opening Shot");
-    expect(attack).toContain("Spread/Power Shots");
-    expect(attack).not.toContain("Artillery");
+  });
+
+  it("maps HBG Affinity Focus to Pierce + Ballistics", () => {
+    const aff = ammoSkillOverlayForGogmaFocus("heavy-bowgun", "affinity");
+    expect(aff.map((s) => s.skillName)[0]).toBe("Piercing Shots");
+    expect(aff.find((s) => s.skillName === "Ballistics")!.weight).toBeGreaterThan(
+      2.5,
+    );
   });
 
   it("maps HBG Element Focus to Pure Ele Ballistics/Opening", () => {

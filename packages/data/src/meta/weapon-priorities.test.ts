@@ -74,22 +74,28 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(antivirus.weight).toBeGreaterThan(attack.weight);
   });
 
-  it("aligns HBG Meta Builds (Hybrid Artillery/SAB, Peak, Burst1, Ballistics≤2)", () => {
+  it("aligns HBG TU4 universal DPS (WEX/Agitator first; no ignition package; no Constitution)", () => {
     const hbg = weaponSkillPriorityFor("heavy-bowgun")!;
+    const wex = hbg.priorities.find((x) => x.skillName === "Weakness Exploit")!;
     const agitator = hbg.priorities.find((x) => x.skillName === "Agitator")!;
     const peak = hbg.priorities.find((x) => x.skillName === "Peak Performance")!;
     const burst = hbg.priorities.find((x) => x.skillName === "Burst")!;
-    const artillery = hbg.priorities.find((x) => x.skillName === "Artillery")!;
-    const sab = hbg.priorities.find((x) => x.skillName === "Special Ammo Boost")!;
     const ballistics = hbg.priorities.find((x) => x.skillName === "Ballistics")!;
-    const guard = hbg.priorities.find((x) => x.skillName === "Offensive Guard")!;
+    expect(wex.rank).toBe(1);
+    expect(agitator.rank).toBe(2);
+    expect(wex.weight).toBeGreaterThanOrEqual(agitator.weight);
     expect(burst.usefulLevel).toBe(1);
-    expect(sab.usefulLevel).toBe(2);
-    expect(ballistics.usefulLevel).toBe(2);
-    expect(peak.rank).toBeLessThan(artillery.rank);
-    expect(artillery.weight).toBeGreaterThan(guard.weight);
-    expect(agitator.rank).toBe(1);
-    expect(hbg.attribution.source).toMatch(/Meta Builds/);
+    expect(peak.usefulLevel).toBe(5);
+    expect(ballistics.usefulLevel).toBe(3);
+    expect(hbg.priorities.find((x) => x.skillName === "Artillery")).toBeUndefined();
+    expect(
+      hbg.priorities.find((x) => x.skillName === "Special Ammo Boost"),
+    ).toBeUndefined();
+    expect(hbg.priorities.find((x) => x.skillName === "Focus")).toBeUndefined();
+    expect(
+      hbg.priorities.find((x) => x.skillName === "Constitution"),
+    ).toBeUndefined();
+    expect(hbg.attribution.source).toMatch(/mobalytics|switchblade/i);
   });
 
   it("exports optimizer targets sorted by rank with soft-caps", () => {

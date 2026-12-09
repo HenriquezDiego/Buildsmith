@@ -216,141 +216,112 @@ const RAW: WeaponSkillPriority[] = [
   {
     id: "hbg-baseline-tu4",
     weaponKind: "heavy-bowgun",
-    name: "HBG — TU4.5 baseline",
+    name: "HBG — TU4 baseline (universal DPS)",
     description:
-      "MHGH HBG Meta Builds: Hybrid Ele+Wyvernblast (top) → Pure Ele / Spread / Wyvernblast. Agitator+Peak+Artillery/SAB; Burst1; Ballistics soft 2 for Spread.",
+      "Universal HBG DPS cores only. Ammo table = Gogma Focus overlay; Ignition specials = Primary Special Ammo overlay. Constitution is comfort — not an HBG DPS priority.",
     priorities: [
-      // Shared armor cores (Hybrid + Pure Ele + Wyvernblast screenshots)
-      { rank: 1, skillName: "Agitator", weight: 3.15, role: "core" },
+      // Mobalytics TU4 + Switchblade 2026: WEX / Agitator first, then crit package.
+      { rank: 1, skillName: "Weakness Exploit", weight: 3.3, role: "core" },
+      { rank: 2, skillName: "Agitator", weight: 3.2, role: "core" },
+      { rank: 3, skillName: "Critical Boost", weight: 3.0, role: "core" },
       {
-        rank: 2,
-        skillName: "Peak Performance",
-        weight: 2.95,
-        role: "core",
-        usefulLevel: 5,
-      },
-      {
-        rank: 3,
+        rank: 4,
         skillName: "Maximum Might",
-        weight: 2.75,
+        weight: 2.85,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 4,
-        skillName: "Burst",
-        weight: 2.65,
+        rank: 5,
+        skillName: "Peak Performance",
+        weight: 2.7,
         role: "core",
-        usefulLevel: 1,
+        usefulLevel: 5,
       },
       {
-        rank: 5,
+        rank: 6,
         skillName: "Antivirus",
         weight: 2.55,
         role: "core",
         usefulLevel: 3,
       },
-      // Hybrid meta weapon gems: Artillery III + Opener + Crit Ele (drops Guard/Ballistics)
-      {
-        rank: 6,
-        skillName: "Artillery",
-        weight: 2.5,
-        role: "weapon",
-        usefulLevel: 3,
-      },
       {
         rank: 7,
-        skillName: "Special Ammo Boost",
+        skillName: "Burst",
         weight: 2.4,
-        role: "weapon",
-        usefulLevel: 2,
+        role: "core",
+        usefulLevel: 1,
       },
+      // Soft ammo/weapon fillers — Focus overlays raise the ones that match the table.
       {
         rank: 8,
         skillName: "Opening Shot",
-        weight: 2.3,
+        weight: 2.15,
         role: "weapon",
         usefulLevel: 3,
       },
-      // Element package (Pure Ele / Hybrid)
       {
         rank: 9,
+        skillName: "Ballistics",
+        weight: 2.05,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 10,
+        skillName: "Tetrad Shot",
+        weight: 1.95,
+        role: "weapon",
+        usefulLevel: 3,
+      },
+      {
+        rank: 11,
         skillName: "Coalescence",
         weight: 2.2,
         role: "element",
         usefulLevel: 3,
       },
       {
-        rank: 10,
+        rank: 12,
         skillName: "Critical Element",
         weight: 2.1,
         role: "element",
         usefulLevel: 3,
       },
-      // Pure Spread: Crit Boost 5 + WEX 5 + Ballistics ≥2 on Seregios
-      { rank: 11, skillName: "Critical Boost", weight: 2.0, role: "core" },
       {
-        rank: 12,
-        skillName: "Ballistics",
-        weight: 1.95,
-        role: "weapon",
-        // Spread meta needs 2; Pure Ele takes 3; Hybrid often drops it.
-        usefulLevel: 2,
+        rank: 13,
+        skillName: "Counterstrike",
+        weight: 1.55,
+        role: "core",
+        usefulLevel: 3,
       },
-      { rank: 13, skillName: "Weakness Exploit", weight: 1.85, role: "core" },
+      // Soft presence for Guard HBG / Pure Ele shield play; Wyverncounter overlay raises it.
       {
         rank: 14,
-        skillName: "Spread/Power Shots",
-        weight: 1.75,
-        role: "weapon",
-      },
-      {
-        rank: 15,
-        skillName: "Focus",
-        weight: 1.65,
+        skillName: "Offensive Guard",
+        weight: 1.35,
         role: "weapon",
         usefulLevel: 3,
       },
+      { rank: 15, skillName: "Attack Boost", weight: 1.2, role: "filler" },
       {
         rank: 16,
-        skillName: "Tetrad Shot",
-        weight: 1.55,
-        role: "weapon",
-        usefulLevel: 1,
-      },
-      // Pure Elemental only — Hybrid explicitly drops Offensive Guard for Artillery/SAB
-      {
-        rank: 17,
-        skillName: "Offensive Guard",
-        weight: 1.45,
-        role: "element",
-        usefulLevel: 3,
-      },
-      {
-        rank: 18,
-        skillName: "Counterstrike",
-        weight: 1.3,
-        role: "core",
-        usefulLevel: 3,
-      },
-      // Wyvernblast craftable runs Attack Boost 5; Pure Ele god-charm can too
-      { rank: 19, skillName: "Attack Boost", weight: 1.05, role: "filler" },
-      {
-        rank: 20,
         skillName: "Flayer",
-        weight: 0.75,
+        weight: 0.7,
         role: "core",
         usefulLevel: 1,
       },
+      // Artillery / SAB / Focus are NOT baseline — only via hbgSpecialAmmoOverlay.
+      // Spread / Pierce / Normal ammo skills come from ammoSkillOverlayForGogmaFocus.
     ],
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "https://docs.google.com/document/d/17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8 §3 Meta Builds (Hybrid Ele+Wyvernblast / Pure Spread / Pure Elemental / Wyvernblast) — MHGH HBG Guide v1.4.5",
-      consultedAt: "2026-11-27",
-      patch: "TU4.5",
+        "https://mobalytics.gg/mhw/builds/endgame-heavy-bowgun-meta ; https://www.switchbladegaming.com/monster-hunter-wilds/heavy-bowgun-build/ ; https://wilds.redgauge.app/en/guides/weapons/heavy-bowgun/ ; MHGH HBG Guide (specials only)",
+      consultedAt: "2026-12-05",
+      patch: "TU4",
       notes:
-        "Top meta = Hybrid: Artillery3 + SAB2 + Opening/Crit Ele gems; drops Offensive Guard + Ballistics; Agitator5 + Peak5 + Coalescence + Antivirus; Burst1; Gogmapocalypse. Pure Ele keeps Guard+Ballistics3. Pure Spread (Seregios): Crit Boost5 + WEX5 + Ballistics2 + Spread1 + Evade Window + Tumbler Hi. Wyvernblast: Artillery+SAB+Focus+Attack Boost5+Counterstrike. Ideal Artian still 3 Atk + 2 Cap; Hybrid notes Attack Focus + CapEX status as minor opt.",
+        "Baseline = universal armor DPS (WEX/Agitator/CB/MaxMight/Peak/Antivirus/Burst1). Ammo skills via Gogma Focus (Attack≈Spread, Affinity≈Pierce, Element≈ele table). Ignition specials via Primary Special Ammo. No Constitution in DPS beam — stamina comfort only.",
     },
   },
   {

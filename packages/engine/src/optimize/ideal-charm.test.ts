@@ -12,12 +12,42 @@ describe("idealCharmFromTargets", () => {
       { skillId: 3, weight: 2.5 },
       { skillId: 100, weight: 9 },
     ]);
-    expect(charm.slots).toEqual(
-      IDEAL_CHARM_SLOTS.map((size) => ({ size, kind: "armor" as const })),
-    );
+    expect(charm.slots).toEqual([]);
+    expect(IDEAL_CHARM_SLOTS).toEqual([]);
     expect(charm.skills).toHaveLength(2);
     expect(charm.skills.map((g) => g.skillId)).toEqual([72, 3]);
     expect(charm.skills.every((g) => g.level >= 1)).toBe(true);
+  });
+
+  it("never rolls Peak Performance above jewel-based RNG max (not usefulLevel 5)", () => {
+    catalog.skills.set(41, {
+      id: 41,
+      name: "Peak Performance",
+      kind: "armor",
+      ranks: [
+        { level: 1 },
+        { level: 2 },
+        { level: 3 },
+        { level: 4 },
+        { level: 5 },
+      ],
+    });
+    catalog.decorations.set(80, {
+      id: 80,
+      name: "Peak Jewel [2]",
+      slot: 2,
+      kind: "armor",
+      skills: [{ skillId: 41, level: 1 }],
+    });
+
+    const charm = idealCharmFromTargets(catalog, [
+      { skillId: 41, weight: 9, usefulLevel: 5 },
+      { skillId: 72, weight: 3 },
+    ]);
+
+    // Skill 1 must be weapon (Attack), Peak only as later innate ≤ Lv2.
+    expect(charm.skills[0]).toEqual({ skillId: 72, level: 3 });
+    expect(charm.skills[1]).toEqual({ skillId: 41, level: 2 });
   });
 
   it("ideal optimize uses synthetic charm skills in the build", () => {

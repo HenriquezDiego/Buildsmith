@@ -18,14 +18,19 @@ export type OpenDecoSlot = {
   kind: "weapon" | "armor";
 };
 
-/** Skills we never use as leftover fillers on DPS-oriented packs. */
+/**
+ * Skills we never use as leftover fillers on DPS-oriented packs.
+ * Constitution / Stamina Surge are stamina skills — not universal fillers
+ * (HBG barely spends stamina; Bow gets Con via explicit targets, not soft-fill).
+ */
 const FILLER_DENY =
-  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance|critical element|critical status|fire attack|water attack|thunder attack|ice attack|dragon attack|charge master|convert element|quick sheathe|sheathe|evade window|evade extender|earplugs|marathon runner/i;
+  /resistance|resist|hunger|entomologist|aquatic|oilsilt|survival|jump master|adaptability|self-improvement|geologist|botanist|special ammo|item prolonger|wide-range|free meal|speed eating|mushroomancer|fortify|iron skin|defense boost|recovery (speed|up)|windproof|outdoorsman|blindsider|bombardier|cliffhanger|intimidator|leap of faith|shock absorber|flinch free|divine blessing|tool specialist|bind|bleeding|sleep|paralysis|poison|stun|muck|blast resistance|critical element|critical status|fire attack|water attack|thunder attack|ice attack|dragon attack|charge master|convert element|quick sheathe|sheathe|evade window|evade extender|earplugs|marathon runner|constitution|stamina surge/i;
 
 /**
  * Soft-fill whitelist for leftover Ideal/DPS holes.
  * Only listed combat skills; unknown / QoL jewels score 0 and leave the slot empty.
  * Comfort (Earplugs, Blessing, Evade…) belongs in reserveComfortSlots, not here.
+ * No Constitution / Stamina Surge — those are weapon-specific (Bow targets), not fillers.
  */
 const FILLER_WEIGHT: Readonly<Record<string, number>> = {
   "weakness exploit": 1.25,
@@ -43,8 +48,6 @@ const FILLER_WEIGHT: Readonly<Record<string, number>> = {
   resentment: 0.85,
   heroics: 0.8,
   antivirus: 0.8,
-  constitution: 0.95,
-  "stamina surge": 0.9,
   "critical eye": 0.75,
   "attack boost": 0.55,
   ambush: 0.5,
@@ -264,12 +267,11 @@ type DecoPoolItem = {
   skills: readonly SkillGrant[];
 };
 
-/** Higher = better use of the hole (exact fit beats under-fill). */
-function decoFitRank(decoSlot: number, holeSize: number): number {
-  if (decoSlot === holeSize) return 1_000 + decoSlot;
-  return decoSlot;
-}
-
+/**
+ * Prefer an exact-size jewel whenever one scores > 0.
+ * Only under-fill (① into ②/③) when no exact-fit candidate exists — otherwise
+ * charm/armor ② holes get wasted on ① fillers while a real ② jewel sits unused.
+ */
 function pickBestDeco(
   hole: OpenDecoSlot,
   pool: readonly DecoPoolItem[],
@@ -279,30 +281,22 @@ function pickBestDeco(
     levels: ReadonlyMap<number, number>,
   ) => number,
 ): { id: number; score: number; slot: number } | null {
-  let bestId: number | null = null;
-  let bestScore = 0;
-  let bestFit = -1;
-  let bestSlot = 0;
+  let bestExact: { id: number; score: number; slot: number } | null = null;
+  let bestUnder: { id: number; score: number; slot: number } | null = null;
 
   for (const deco of pool) {
     if (deco.kind !== hole.kind) continue;
     if (deco.slot > hole.size) continue;
     const value = scoreFn(deco.skills, levels);
     if (value <= 0) continue;
-    const fit = decoFitRank(deco.slot, hole.size);
-    if (
-      value > bestScore ||
-      (value === bestScore && fit > bestFit)
-    ) {
-      bestScore = value;
-      bestId = deco.id;
-      bestFit = fit;
-      bestSlot = deco.slot;
+    const row = { id: deco.id, score: value, slot: deco.slot };
+    if (deco.slot === hole.size) {
+      if (!bestExact || value > bestExact.score) bestExact = row;
+    } else if (!bestUnder || value > bestUnder.score) {
+      bestUnder = row;
     }
   }
-  return bestId === null
-    ? null
-    : { id: bestId, score: bestScore, slot: bestSlot };
+  return bestExact ?? bestUnder;
 }
 
 /**

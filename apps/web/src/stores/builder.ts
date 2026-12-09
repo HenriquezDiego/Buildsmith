@@ -59,7 +59,8 @@ export const useBuilderStore = defineStore("builder", () => {
   /** Gogma Tarred Device Focus — drives weapon row + ammo/coating overlay. */
   const gogmaFocus = ref<GogmaFocus>("element");
   /** HBG Ignition Mode primary special — Wyvernblast / Heart / Piercer / none. */
-  const hbgSpecialAmmo = ref<HbgSpecialAmmo>("wyvernblast");
+  /** Default none — ignition package is opt-in (Artillery/SAB/Focus). */
+  const hbgSpecialAmmo = ref<HbgSpecialAmmo>("none");
   const buildMode = ref<BuildMode>("ideal");
 
   /** Up to 3 RNG talisman skills (1st = weapon skill, Lv ≤3). */
@@ -167,6 +168,12 @@ export const useBuilderStore = defineStore("builder", () => {
   function clearCharmPins(): void {
     pinCharmSkills.value = emptyCharmSkillPins();
     pinCharmSlots.value = emptyCharmSlots();
+  }
+
+  /** Explicitly pin a charm with skills but zero decoration holes. */
+  function clearCharmSlotsOnly(): void {
+    pinCharmSlots.value = emptyCharmSlots();
+    persistPins();
   }
 
   function currentPins(): RandomPins | undefined {
@@ -413,6 +420,7 @@ export const useBuilderStore = defineStore("builder", () => {
     loadPinsFromStorage,
     persistPins,
     clearCharmPins,
+    clearCharmSlotsOnly,
     runOptimize,
   };
 });
