@@ -156,16 +156,37 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
 
   it("prioritizes Crit Boost, Offensive Guard, and Burst1 on Sword & Shield", () => {
     const sns = weaponSkillPriorityFor("sword-shield")!;
-    const crit = sns.priorities.find((x) => x.skillName === "Critical Boost")!;
-    const og = sns.priorities.find((x) => x.skillName === "Offensive Guard")!;
-    const burst = sns.priorities.find((x) => x.skillName === "Burst")!;
-    const touch = sns.priorities.find((x) => x.skillName === "Master's Touch")!;
-    const attack = sns.priorities.find((x) => x.skillName === "Attack Boost")!;
+    const by = (name: string) =>
+      sns.priorities.find((x) => x.skillName === name)!;
+    const crit = by("Critical Boost");
+    const wex = by("Weakness Exploit");
+    const maxMight = by("Maximum Might");
+    const antivirus = by("Antivirus");
+    const og = by("Offensive Guard");
+    const burst = by("Burst");
+    const touch = by("Master's Touch");
+    const attack = by("Attack Boost");
+    const latent = by("Latent Power");
+    const critEle = by("Critical Element");
+    const coal = by("Coalescence");
     expect(crit.rank).toBe(1);
+    expect(wex.weight).toBeGreaterThan(og.weight);
+    expect(maxMight.usefulLevel).toBe(3);
+    expect(antivirus.usefulLevel).toBe(3);
     expect(og.usefulLevel).toBe(3);
     expect(burst.usefulLevel).toBe(1);
     expect(touch.usefulLevel).toBe(1);
+    expect(attack.usefulLevel).toBe(3);
     expect(crit.weight).toBeGreaterThan(attack.weight);
-    expect(sns.attribution.source).toMatch(/Sword and Shield|Kyrie Verd|SnS/);
+    expect(latent.weight).toBeGreaterThan(critEle.weight);
+    expect(critEle.weight).toBeLessThan(1);
+    expect(coal.weight).toBeLessThan(1);
+    expect(sns.attribution.source).toMatch(
+      /Sword and Shield|Kyrie Verd|1AUrozQQ77v71PAN/,
+    );
+    expect(sns.attribution.tag).toBe("NO_VERIFICADO");
+    if (sns.attribution.tag === "NO_VERIFICADO") {
+      expect(sns.attribution.notes).toMatch(/Lord'?s Soul|Gore|Burst/);
+    }
   });
 });

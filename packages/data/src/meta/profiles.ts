@@ -280,8 +280,15 @@ const RAW: MetaProfile[] = [
     name: "Sword & Shield — Raw / affinity (baseline)",
     weaponKind: "sword-shield",
     description:
-      "Guide raw-skewed path: Crit Boost + Master's Touch + Offensive Guard + WEX/Max Might; drops Crit Element/Coalescence.",
+      "Guide raw-skewed path: Crit Boost + Master's Touch + Offensive Guard + WEX/Max Might; drops Crit Element/Coalescence (near-worthless per §2.1).",
     targets: baselineTargets("sword-shield").filter((t) => {
+      // Crit Element / Coalescence sit as filler now (guide: do not gem); still strip from raw path.
+      if (
+        t.skillName === "Critical Element" ||
+        t.skillName === "Coalescence"
+      ) {
+        return false;
+      }
       const base = weaponSkillPriorityFor("sword-shield");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)
         ?.role;
@@ -291,9 +298,10 @@ const RAW: MetaProfile[] = [
       tag: "NO_VERIFICADO",
       source:
         "WeaponSkillPriority sword-shield-baseline-tu4 (raw filter) — Wilds SnS Guide §2.1 / §3.2",
-      consultedAt: "2026-12-01",
+      consultedAt: "2026-12-09",
       patch: "TU4",
-      notes: "SnS is raw-skewed; element-matched Kyrie Verd still fine with raw skill package.",
+      notes:
+        "SnS is raw-skewed; element-matched Kyrie Verd still uses the same raw skill package + Element Attack gem.",
     },
   },
   {
@@ -301,13 +309,15 @@ const RAW: MetaProfile[] = [
     name: "Sword & Shield — Fire element (baseline + Fire Attack)",
     weaponKind: "sword-shield",
     description:
-      "Kyrie Verd Element Focus path: same cores + Fire Attack (Crit Element still low value).",
-    targets: withElementOverlay("sword-shield", "Fire Attack", 2.9),
+      "Kyrie Verd Element Focus path: same cores + Fire Attack (Crit Element still near-worthless).",
+    targets: withElementOverlay("sword-shield", "Fire Attack", 2.9).filter(
+      (t) => t.skillName !== "Critical Element" && t.skillName !== "Coalescence",
+    ),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
         "WeaponSkillPriority sword-shield-baseline-tu4 + Fire Attack — Wilds SnS Guide §3.1 Kyrie Verd",
-      consultedAt: "2026-12-01",
+      consultedAt: "2026-12-09",
       patch: "TU4",
       notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon on other matchups.",
     },

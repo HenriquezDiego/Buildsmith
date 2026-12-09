@@ -1,0 +1,487 @@
+import type { WeaponKind } from "@buildsmith/engine";
+
+/**
+ * Expert meta packs per enabled weapon (ADR 0009).
+ *
+ * Order = expertization queue. HBG already has the deepest overlays;
+ * Bow is first because it is the default UI path and TU4 Gogmazios meta
+ * shifted set preference to Gogmapocalypse.
+ *
+ * All packs are NO_VERIFICADO community consensus — not game files.
+ */
+
+export const WEAPON_EXPERT_ORDER = [
+  "bow",
+  "light-bowgun",
+  "heavy-bowgun",
+  "gunlance",
+  "long-sword",
+  "dual-blades",
+  "sword-shield",
+] as const satisfies readonly WeaponKind[];
+
+export type EnabledExpertWeapon = (typeof WEAPON_EXPERT_ORDER)[number];
+
+export type ReferenceBuildCheck = {
+  /** Short label for audits / docs. */
+  id: string;
+  /** Human-readable scenario. */
+  label: string;
+  /** Skills that must appear in the effective priority list for this scenario. */
+  mustInclude: readonly string[];
+  /** Skills that must NOT appear (or weight 0) in this scenario. */
+  mustExclude?: readonly string[];
+};
+
+export type WeaponExpertPack = {
+  weaponKind: EnabledExpertWeapon;
+  /** Preferred Gogma Focus for ideal DPS (UI default bias). */
+  preferredFocus: "attack" | "affinity" | "element";
+  /**
+   * Gogma set/group preference weights merged on top of GOGMA_RNG_PROFILE
+   * when optimizing this weapon (higher = ideal beam prefers that roll).
+   */
+  gogmaSkillPreferences: Readonly<Record<string, number>>;
+  /** Extra name substrings to exclude from Gogma rolls (fashion / carve). */
+  excludeNameSubstrings: readonly string[];
+  /**
+   * Skills that must never be treated as DPS beam targets for this weapon
+   * (comfort / wrong package). Baseline may still list comfort with role
+   * comfort — these are hard "do not promote" names for audits.
+   */
+  dpsNeverSkills: readonly string[];
+  /** Soft-caps called out for audits (skill → usefulLevel). */
+  softCaps: Readonly<Record<string, number>>;
+  /** Preferred set/group skill names for notes + audits. */
+  preferredSets: readonly string[];
+  preferredGroups: readonly string[];
+  referenceBuilds: readonly ReferenceBuildCheck[];
+  sources: readonly string[];
+  consultedAt: string;
+  patch: string;
+  notes: string;
+};
+
+const PACKS: readonly WeaponExpertPack[] = [
+  {
+    weaponKind: "bow",
+    preferredFocus: "element",
+    gogmaSkillPreferences: {
+      Gogmapocalypse: 14,
+      "Gore Magala's Tyranny": 9,
+      "Ebony Odogaron's Power": 8,
+      "Rathalos's Flare": 6,
+      "Lord's Soul": 4,
+      // Group rarely fits meta 4p Gog — keep low so orphans lose.
+      "Lord's Fury": 2,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: ["Carving Master", "Diversion", "Geologist"],
+    softCaps: {
+      Burst: 2,
+      Constitution: 3,
+      "Stamina Surge": 3,
+      "Charge Master": 3,
+      "Peak Performance": 5,
+      "Maximum Might": 3,
+    },
+    preferredSets: ["Gogmapocalypse", "Gore Magala's Tyranny"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "bow-ele-pierce",
+        label: "Element Focus / pierce coating — Charge Master package",
+        mustInclude: [
+          "Weakness Exploit",
+          "Agitator",
+          "Constitution",
+          "Charge Master",
+          "Spread/Power Shots",
+          "Peak Performance",
+        ],
+        mustExclude: ["Artillery", "Carving Master"],
+      },
+      {
+        id: "bow-raw-ark",
+        label: "Raw Anti-Arkveld path drops element role skills",
+        mustInclude: ["Weakness Exploit", "Agitator", "Critical Boost"],
+        mustExclude: ["Critical Element"],
+      },
+    ],
+    sources: [
+      "https://mobalytics.gg/mhw/builds/endgame-bow-meta",
+      "https://docs.google.com/document/d/1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE",
+      "https://www.reddit.com/r/MonsterHunterMeta/comments/1qgputy/which_set_bonuses_do_i_want_for_a_gogma_bow/",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "TU4 ideal = Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Con≤3 + BBLo. Peak Performance valued with Gog shield uptime. Affinity Focus / power coating is a downgrade.",
+  },
+  {
+    weaponKind: "light-bowgun",
+    preferredFocus: "attack",
+    gogmaSkillPreferences: {
+      "Gore Magala's Tyranny": 12,
+      Gogmapocalypse: 10,
+      "Lord's Soul": 10,
+      "Ebony Odogaron's Power": 7,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: ["Carving Master", "Constitution", "Artillery"],
+    softCaps: {
+      Burst: 1,
+      "Maximum Might": 3,
+      Antivirus: 3,
+      Ballistics: 3,
+      "Opening Shot": 3,
+      "Rapid Fire Up": 3,
+    },
+    preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "lbg-raw-spread",
+        label: "Attack Focus raw Spread/Normal RF",
+        mustInclude: [
+          "Agitator",
+          "Maximum Might",
+          "Ballistics",
+          "Opening Shot",
+          "Rapid Fire Up",
+          "Normal Shots",
+          "Spread/Power Shots",
+        ],
+        mustExclude: ["Critical Element", "Constitution", "Artillery"],
+      },
+      {
+        id: "lbg-ele",
+        label: "Element Focus keeps Coalescence / Crit Element",
+        mustInclude: ["Coalescence", "Opening Shot", "Rapid Fire Up"],
+      },
+    ],
+    sources: [
+      "MHGH Light Bowgun Guide v1.4.5",
+      "https://mobalytics.gg/mhw/builds/endgame-light-bowgun-meta",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "Armor Agitator→Max Might→Burst1→Antivirus. Ammo via Focus overlay. Constitution is comfort, not LBG DPS core.",
+  },
+  {
+    weaponKind: "heavy-bowgun",
+    preferredFocus: "attack",
+    gogmaSkillPreferences: {
+      "Gore Magala's Tyranny": 12,
+      Gogmapocalypse: 11,
+      "Lord's Soul": 11,
+      "Jin Dahaad's Revolt": 7,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: [
+      "Constitution",
+      "Carving Master",
+      "Stamina Surge",
+      "Marathon Runner",
+    ],
+    softCaps: {
+      Burst: 1,
+      "Maximum Might": 3,
+      "Peak Performance": 5,
+      Antivirus: 3,
+      "Opening Shot": 3,
+      Ballistics: 3,
+      Artillery: 3,
+      Focus: 3,
+    },
+    preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "hbg-spread-none",
+        label: "Attack Focus + no special — ammo only, no Artillery",
+        mustInclude: [
+          "Weakness Exploit",
+          "Agitator",
+          "Spread/Power Shots",
+          "Opening Shot",
+        ],
+        mustExclude: ["Artillery", "Constitution", "Special Ammo Boost"],
+      },
+      {
+        id: "hbg-wyvernblast",
+        label: "Wyvernblast — Artillery/SAB/Focus above Crit Boost",
+        mustInclude: ["Artillery", "Special Ammo Boost", "Focus"],
+        mustExclude: ["Constitution"],
+      },
+    ],
+    sources: [
+      "https://mobalytics.gg/mhw/builds/endgame-heavy-bowgun-meta",
+      "https://www.switchbladegaming.com/monster-hunter-wilds/heavy-bowgun-build/",
+      "MHGH HBG Guide (specials)",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "Baseline = universal armor DPS. Ammo = Focus overlay. Ignition = Primary Special Ammo overlay. Never gem Constitution on HBG DPS.",
+  },
+  {
+    weaponKind: "gunlance",
+    preferredFocus: "attack",
+    gogmaSkillPreferences: {
+      "Nu Udra's Mutiny": 12,
+      Gogmapocalypse: 11,
+      "Lord's Soul": 11,
+      "Ebony Odogaron's Power": 8,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: [
+      "Critical Element",
+      "Coalescence",
+      "Carving Master",
+      "Constitution",
+    ],
+    softCaps: {
+      Artillery: 3,
+      "Load Shells": 2,
+      "Offensive Guard": 3,
+      Burst: 5,
+      "Attack Boost": 5,
+    },
+    preferredSets: ["Nu Udra's Mutiny", "Gogmapocalypse"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "gl-shelling",
+        label: "Shelling path — Artillery / Load Shells / OG",
+        mustInclude: ["Artillery", "Load Shells", "Offensive Guard", "Burst"],
+        mustExclude: ["Critical Element", "Coalescence"],
+      },
+    ],
+    sources: [
+      "Priam GL Meta TU4",
+      "https://mobalytics.gg/mhw/builds/endgame-gunlance-meta",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "Shelling is raw-only — no elemental objective. Attack→Normal, Affinity→Long, Element Focus→Wide shelling.",
+  },
+  {
+    weaponKind: "long-sword",
+    preferredFocus: "attack",
+    gogmaSkillPreferences: {
+      "Gore Magala's Tyranny": 12,
+      Gogmapocalypse: 10,
+      "Lord's Soul": 9,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: ["Carving Master"],
+    softCaps: {
+      Burst: 1,
+      "Maximum Might": 3,
+      Antivirus: 3,
+      "Quick Sheathe": 3,
+      "Master's Touch": 1,
+      "Critical Element": 3,
+    },
+    preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "ls-raw",
+        label: "Attack Focus raw — Crit Boost + Quick Sheathe + MT",
+        mustInclude: [
+          "Critical Boost",
+          "Weakness Exploit",
+          "Quick Sheathe",
+          "Master's Touch",
+          "Burst",
+        ],
+        mustExclude: ["Critical Element"],
+      },
+      {
+        id: "ls-ele",
+        label: "Element Focus keeps Crit Element",
+        mustInclude: ["Critical Element", "Critical Boost", "Quick Sheathe"],
+      },
+    ],
+    sources: [
+      "https://docs.google.com/document/d/1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM",
+      "https://mobalytics.gg/mhw/builds/endgame-long-sword-meta",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "Headsman's Hamus. Quick Sheathe3 mandatory for Special Sheathe loop. Burst soft-cap 1 on raw.",
+  },
+  {
+    weaponKind: "dual-blades",
+    preferredFocus: "element",
+    gogmaSkillPreferences: {
+      "Gore Magala's Tyranny": 12,
+      Gogmapocalypse: 11,
+      "Lord's Soul": 9,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: ["Carving Master"],
+    softCaps: {
+      Burst: 5,
+      Antivirus: 3,
+      "Master's Touch": 1,
+      "Power Prolonger": 3,
+      Constitution: 3,
+      "Critical Element": 3,
+    },
+    preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "db-ele",
+        label: "Element Focus Eternal Cusp — Burst maxed + Crit Element",
+        mustInclude: [
+          "Critical Boost",
+          "Burst",
+          "Master's Touch",
+          "Critical Element",
+          "Weakness Exploit",
+        ],
+      },
+    ],
+    sources: [
+      "https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc",
+      "https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "Eternal Cusp Element Focus wins. Burst is maxed (unlike LS). Attack/Affinity Focus are DPS downgrades.",
+  },
+  {
+    weaponKind: "sword-shield",
+    preferredFocus: "element",
+    gogmaSkillPreferences: {
+      // Guide §2.1B: Lord's Soul is the only good group; Gore / Odo / Gog / Scorcher S-tier sets.
+      "Lord's Soul": 14,
+      "Gore Magala's Tyranny": 13,
+      "Ebony Odogaron's Power": 10,
+      Gogmapocalypse: 10,
+      "Rathalos's Flare": 9,
+      "Jin Dahaad's Revolt": 8,
+      "Fulgur Anjanath's Will": 3,
+      "Festival Spirit": 0.01,
+    },
+    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
+    dpsNeverSkills: [
+      "Carving Master",
+      "Counterstrike",
+      "Charge Master",
+      "Airborne",
+      "Convert Element",
+      "Elemental Absorption",
+    ],
+    softCaps: {
+      Burst: 1,
+      "Maximum Might": 3,
+      Antivirus: 3,
+      "Master's Touch": 1,
+      "Offensive Guard": 3,
+      "Attack Boost": 3,
+      Flayer: 1,
+      "Adrenaline Rush": 1,
+      Coalescence: 1,
+      "Critical Element": 1,
+      Handicraft: 1,
+    },
+    preferredSets: [
+      "Gore Magala's Tyranny",
+      "Ebony Odogaron's Power",
+      "Gogmapocalypse",
+      "Rathalos's Flare",
+      "Jin Dahaad's Revolt",
+    ],
+    preferredGroups: ["Lord's Soul"],
+    referenceBuilds: [
+      {
+        id: "sns-guard",
+        label:
+          "Kyrie Verd meta — Crit Boost + MT + OG + WEX/MaxMight/Burst1/Antivirus; no Counterstrike/Crit Element gemming",
+        mustInclude: [
+          "Critical Boost",
+          "Weakness Exploit",
+          "Maximum Might",
+          "Master's Touch",
+          "Offensive Guard",
+          "Burst",
+          "Antivirus",
+          "Agitator",
+          "Latent Power",
+        ],
+        mustExclude: ["Counterstrike", "Charge Master"],
+      },
+      {
+        id: "sns-ele",
+        label: "Element Focus Kyrie — still raw-skewed; Crit Element stays filler",
+        mustInclude: [
+          "Critical Boost",
+          "Offensive Guard",
+          "Master's Touch",
+          "Weakness Exploit",
+        ],
+        mustExclude: ["Charge Master", "Counterstrike"],
+      },
+    ],
+    sources: [
+      "https://docs.google.com/document/d/1AUrozQQ77v71PAN-HkXdCjHSzC4QM0zFlDmT6RhEZSM",
+      "https://mobalytics.gg/mhw/builds/endgame-sword-and-shield-meta",
+      "https://wiggler.pet/wilds/endgame/sword_and_shield",
+    ],
+    consultedAt: "2026-12-09",
+    patch: "TU4",
+    notes:
+      "BK/Mopop SnS Guide §2.1: Lord's Soul #1 group; Gore+Antivirus package; Burst soft-cap 1; Crit Element / Coalescence / Counterstrike / Charge Master are not DPS picks. Element Focus slightly > Attack Focus for MT affinity. Kyrie Verd gems: Crit Boost + Master's Touch + Offensive Guard (or Ele Attack / Handicraft).",
+  },
+];
+
+const BY_KIND = new Map(
+  PACKS.map((p) => [p.weaponKind, p] as const),
+);
+
+export function weaponExpertPackFor(
+  weaponKind: WeaponKind,
+): WeaponExpertPack | undefined {
+  return BY_KIND.get(weaponKind as EnabledExpertWeapon);
+}
+
+export function allWeaponExpertPacks(): readonly WeaponExpertPack[] {
+  return PACKS;
+}
+
+/**
+ * Merge global Gogma RNG preferences with the weapon expert pack.
+ * Pack weights win on collision; Festival/carve stay crushed.
+ */
+export function mergeGogmaSkillPreferences(
+  base: Readonly<Record<string, number>>,
+  weaponKind: WeaponKind,
+): Record<string, number> {
+  const pack = weaponExpertPackFor(weaponKind);
+  if (!pack) return { ...base };
+  return { ...base, ...pack.gogmaSkillPreferences };
+}
+
+export function gogmaExcludeNameSubstringsFor(
+  weaponKind: WeaponKind,
+  base: readonly string[] = [],
+): string[] {
+  const pack = weaponExpertPackFor(weaponKind);
+  const extra = pack?.excludeNameSubstrings ?? [];
+  return [...new Set([...base, ...extra])];
+}

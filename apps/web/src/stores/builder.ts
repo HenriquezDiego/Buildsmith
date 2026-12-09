@@ -5,7 +5,10 @@ import {
   GOGMA_RNG_PROFILE,
   TRANSCENDENCE_PROFILE,
   augmentTargetsWithPins,
+  gogmaExcludeNameSubstringsFor,
   idealReinforcementsFor,
+  mergeGogmaSkillPreferences,
+  weaponExpertPackFor,
   weaponSkillPriorityFor,
   type HbgSpecialAmmo,
   type MetaProfile,
@@ -254,16 +257,25 @@ export const useBuilderStore = defineStore("builder", () => {
       gogmaRng: {
         setPoolSize: GOGMA_RNG_PROFILE.setPoolSize,
         groupPoolSize: GOGMA_RNG_PROFILE.groupPoolSize,
-        excludeNameSubstrings: GOGMA_RNG_PROFILE.excludeNameSubstrings,
-        skillPreferences: Object.fromEntries(
-          GOGMA_RNG_PROFILE.skillPreferences.map((p) => [
-            p.skillName,
-            p.weight,
-          ]),
+        excludeNameSubstrings: gogmaExcludeNameSubstringsFor(
+          weaponKind.value,
+          GOGMA_RNG_PROFILE.excludeNameSubstrings,
+        ),
+        skillPreferences: mergeGogmaSkillPreferences(
+          Object.fromEntries(
+            GOGMA_RNG_PROFILE.skillPreferences.map((p) => [
+              p.skillName,
+              p.weight,
+            ]),
+          ),
+          weaponKind.value,
         ),
         attribution: {
           tag: GOGMA_RNG_PROFILE.attribution.tag,
-          source: GOGMA_RNG_PROFILE.attribution.source,
+          source: [
+            GOGMA_RNG_PROFILE.attribution.source,
+            ...(weaponExpertPackFor(weaponKind.value)?.sources ?? []),
+          ].join(" ; "),
         },
       },
       charmRng: {

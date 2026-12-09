@@ -29,6 +29,18 @@ export {
   weaponSkillPriorityFor,
 } from "./meta/weapon-priorities.js";
 export {
+  WEAPON_EXPERT_ORDER,
+  allWeaponExpertPacks,
+  gogmaExcludeNameSubstringsFor,
+  mergeGogmaSkillPreferences,
+  weaponExpertPackFor,
+} from "./meta/weapon-expert-packs.js";
+export type {
+  EnabledExpertWeapon,
+  ReferenceBuildCheck,
+  WeaponExpertPack,
+} from "./meta/weapon-expert-packs.js";
+export {
   ammoSkillOverlayForGogmaFocus,
   BASELINE_AMMO_SKILL_NAMES,
   gogmaFocusLabel,
