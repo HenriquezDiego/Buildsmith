@@ -65,33 +65,67 @@ export type WeaponExpertPack = {
 const PACKS: readonly WeaponExpertPack[] = [
   {
     weaponKind: "bow",
-    preferredFocus: "element",
+    // Mobalytics Calamitous Angel = Attack Focus (close-range). Pierce = Element Focus (also strong TU4).
+    preferredFocus: "attack",
     gogmaSkillPreferences: {
-      Gogmapocalypse: 14,
-      "Gore Magala's Tyranny": 9,
-      "Ebony Odogaron's Power": 8,
-      "Rathalos's Flare": 6,
+      Gogmapocalypse: 15,
+      "Ebony Odogaron's Power": 9,
+      "Rathalos's Flare": 8,
+      "Gore Magala's Tyranny": 7,
       "Lord's Soul": 4,
-      // Group rarely fits meta 4p Gog — keep low so orphans lose.
       "Lord's Fury": 2,
       "Festival Spirit": 0.01,
     },
     excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
-    dpsNeverSkills: ["Carving Master", "Diversion", "Geologist"],
+    dpsNeverSkills: [
+      "Carving Master",
+      "Diversion",
+      "Geologist",
+      // Compendium: Pierce jewel ≠ pierce coatings (only DP/TD).
+      "Piercing Shots",
+    ],
     softCaps: {
-      Burst: 2,
+      Burst: 5,
       Constitution: 3,
       "Stamina Surge": 3,
       "Charge Master": 3,
       "Peak Performance": 5,
       "Maximum Might": 3,
+      Antivirus: 3,
+      "Tetrad Shot": 1,
+      "Adrenaline Rush": 2,
+      Ballistics: 3,
+      Counterstrike: 3,
+      Coalescence: 3,
+      "Critical Element": 3,
     },
-    preferredSets: ["Gogmapocalypse", "Gore Magala's Tyranny"],
+    preferredSets: [
+      "Gogmapocalypse",
+      "Ebony Odogaron's Power",
+      "Rathalos's Flare",
+    ],
     preferredGroups: ["Lord's Soul"],
     referenceBuilds: [
       {
+        id: "bow-ele-gogma",
+        label:
+          "Calamitous Angel Attack Focus — Charge Master + Spread + Peak + Con3/BBLo",
+        mustInclude: [
+          "Weakness Exploit",
+          "Agitator",
+          "Burst",
+          "Peak Performance",
+          "Constitution",
+          "Charge Master",
+          "Spread/Power Shots",
+          "Tetrad Shot",
+        ],
+        mustExclude: ["Artillery", "Carving Master", "Piercing Shots"],
+      },
+      {
         id: "bow-ele-pierce",
-        label: "Element Focus / pierce coating — Charge Master package",
+        label:
+          "Element Focus / pierce coating — Charge Master + Spread (not Pierce jewel)",
         mustInclude: [
           "Weakness Exploit",
           "Agitator",
@@ -99,25 +133,31 @@ const PACKS: readonly WeaponExpertPack[] = [
           "Charge Master",
           "Spread/Power Shots",
           "Peak Performance",
+          "Critical Element",
         ],
-        mustExclude: ["Artillery", "Carving Master"],
+        mustExclude: ["Artillery", "Carving Master", "Piercing Shots"],
       },
       {
         id: "bow-raw-ark",
-        label: "Raw Anti-Arkveld path drops element role skills",
-        mustInclude: ["Weakness Exploit", "Agitator", "Critical Boost"],
-        mustExclude: ["Critical Element"],
+        label: "Raw Anti-Arkveld path drops element role skills (BBHi)",
+        mustInclude: [
+          "Weakness Exploit",
+          "Agitator",
+          "Critical Boost",
+          "Burst",
+        ],
+        mustExclude: ["Critical Element", "Charge Master", "Piercing Shots"],
       },
     ],
     sources: [
-      "https://mobalytics.gg/mhw/builds/endgame-bow-meta",
       "https://docs.google.com/document/d/1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE",
+      "https://mobalytics.gg/mhw/builds/endgame-bow-meta",
       "https://www.reddit.com/r/MonsterHunterMeta/comments/1qgputy/which_set_bonuses_do_i_want_for_a_gogma_bow/",
     ],
     consultedAt: "2026-12-09",
     patch: "TU4",
     notes:
-      "TU4 ideal = Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Con≤3 + BBLo. Peak Performance valued with Gog shield uptime. Affinity Focus / power coating is a downgrade.",
+      "Calamitous Angel + Gogmapocalypse (4p). Attack Focus≈close-range; Element Focus≈pierce (both strong). Affinity/power is a downgrade. Con≤3 + BBLo. Peak with Gog shield. Pierce jewel does not buff pierce coatings.",
   },
   {
     weaponKind: "light-bowgun",

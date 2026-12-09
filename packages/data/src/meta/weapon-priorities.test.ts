@@ -32,15 +32,17 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("soft-caps Constitution at 3 and Burst at 2 for Bow DPS", () => {
+  it("soft-caps Constitution at 3 and allows full Burst for Bow DPS", () => {
     const bow = weaponSkillPriorityFor("bow")!;
     const constitution = bow.priorities.find(
       (x) => x.skillName === "Constitution",
     )!;
     const burst = bow.priorities.find((x) => x.skillName === "Burst")!;
+    const peak = bow.priorities.find((x) => x.skillName === "Peak Performance")!;
     const wex = bow.priorities.find((x) => x.skillName === "Weakness Exploit")!;
     expect(constitution.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(2);
+    expect(burst.usefulLevel).toBe(5);
+    expect(peak.usefulLevel).toBe(5);
     expect(wex.rank).toBeLessThan(constitution.rank);
     expect(wex.weight).toBeGreaterThan(constitution.weight);
   });
@@ -54,11 +56,15 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
       (x) => x.skillName === "Spread/Power Shots",
     )!;
     const attack = bow.priorities.find((x) => x.skillName === "Attack Boost")!;
+    const pierce = bow.priorities.find((x) => x.skillName === "Piercing Shots");
     expect(chargeMaster.role).toBe("element");
     expect(chargeMaster.usefulLevel).toBe(3);
     expect(spread.weight).toBeGreaterThan(attack.weight);
     expect(chargeMaster.weight).toBeGreaterThan(attack.weight);
-    expect(bow.attribution.source).toMatch(/Bow Compendium/);
+    expect(pierce).toBeUndefined();
+    expect(bow.attribution.source).toMatch(
+      /Bow Compendium|1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE/,
+    );
   });
 
   it("prioritizes Coalescence/Crit Element package and RF loop skills on LBG", () => {
@@ -133,7 +139,7 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(
       targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
     ).toBe(3);
-    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(2);
+    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(5);
   });
 
   it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {

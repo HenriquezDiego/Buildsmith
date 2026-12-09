@@ -6,25 +6,33 @@ import {
 } from "./gogma-focus.js";
 
 describe("gogma focus overlays", () => {
-  it("maps bow element focus to Spread + Charge Master (pierce coatings)", () => {
-    const names = ammoSkillOverlayForGogmaFocus("bow", "element").map(
-      (s) => s.skillName,
-    );
+  it("maps bow element focus to Charge Master + Spread (pierce coatings, not Pierce jewel)", () => {
+    const overlay = ammoSkillOverlayForGogmaFocus("bow", "element");
+    const names = overlay.map((s) => s.skillName);
+    expect(names[0]).toBe("Charge Master");
     expect(names).toContain("Spread/Power Shots");
-    expect(names).toContain("Charge Master");
     expect(names).toContain("Ballistics");
     expect(names).toContain("Tetrad Shot");
     expect(names).not.toContain("Piercing Shots");
   });
 
-  it("keeps Charge Master off bow attack/affinity focus overlays", () => {
-    for (const focus of ["attack", "affinity"] as const) {
-      const names = ammoSkillOverlayForGogmaFocus("bow", focus).map(
-        (s) => s.skillName,
-      );
-      expect(names).not.toContain("Charge Master");
-      expect(names).toContain("Spread/Power Shots");
-    }
+  it("maps bow Attack Focus to Spread + Ballistics (Charge Master via element baseline)", () => {
+    const names = ammoSkillOverlayForGogmaFocus("bow", "attack").map(
+      (s) => s.skillName,
+    );
+    expect(names[0]).toBe("Spread/Power Shots");
+    expect(names).toContain("Ballistics");
+    expect(names).toContain("Tetrad Shot");
+    expect(names).not.toContain("Charge Master");
+    expect(names).not.toContain("Piercing Shots");
+  });
+
+  it("keeps Charge Master off bow Affinity Focus (power coating downgrade)", () => {
+    const names = ammoSkillOverlayForGogmaFocus("bow", "affinity").map(
+      (s) => s.skillName,
+    );
+    expect(names).not.toContain("Charge Master");
+    expect(names).toContain("Spread/Power Shots");
   });
 
   it("maps LBG attack focus to Ballistics + Normal/Spread RF loop", () => {

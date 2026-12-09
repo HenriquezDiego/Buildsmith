@@ -208,6 +208,28 @@ describe("long-sword expert pack (timmy/Mikalya guide)", () => {
   });
 });
 
+describe("bow expert pack (MHGH Compendium)", () => {
+  const pack = () => weaponExpertPackFor("bow")!;
+
+  it("prefers Attack Focus with Gogmapocalypse first", () => {
+    const p = pack();
+    expect(p.preferredFocus).toBe("attack");
+    expect(p.softCaps.Burst).toBe(5);
+    expect(p.softCaps.Constitution).toBe(3);
+    expect(p.softCaps["Charge Master"]).toBe(3);
+    expect(p.gogmaSkillPreferences.Gogmapocalypse!).toBeGreaterThan(
+      p.gogmaSkillPreferences["Gore Magala's Tyranny"]!,
+    );
+    expect(p.preferredSets).toContain("Gogmapocalypse");
+  });
+
+  it("bans Pierce jewel / carve / diversion from DPS", () => {
+    for (const name of ["Piercing Shots", "Carving Master", "Diversion"]) {
+      expect(pack().dpsNeverSkills).toContain(name);
+    }
+  });
+});
+
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {
@@ -222,14 +244,16 @@ describe("weapon expert reference builds (priority audit)", () => {
           const isWyverncounter = /wyverncounter/i.test(ref.id);
           const isWyvernheart = /wyvernheart/i.test(ref.id);
           const isWyvernpiercer = /wyvernpiercer/i.test(ref.id);
-          // LBG/HBG packs prefer Element Focus, but raw/spread-none refs audit Attack Focus.
+          // LBG/HBG/Bow packs: raw refs → Attack Focus. Bow pierce refs → Element Focus.
+          // Bow Calamitous Angel meta (bow-ele-gogma) stays Attack Focus + element gems.
           const focus =
             (pack.weaponKind === "light-bowgun" ||
-              pack.weaponKind === "heavy-bowgun") &&
+              pack.weaponKind === "heavy-bowgun" ||
+              pack.weaponKind === "bow") &&
             isRaw
               ? "attack"
               : pack.weaponKind === "dual-blades" ||
-                  (pack.weaponKind === "bow" && isEle) ||
+                  (pack.weaponKind === "bow" && isEle && /pierce/i.test(ref.id)) ||
                   (pack.weaponKind === "sword-shield" && isEle) ||
                   (pack.weaponKind === "long-sword" && isEle) ||
                   (pack.weaponKind === "light-bowgun" && isEle) ||

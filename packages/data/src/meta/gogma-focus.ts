@@ -27,30 +27,31 @@ export function ammoSkillOverlayForGogmaFocus(
   focus: GogmaFocus,
 ): ReadonlyArray<{ skillName: string; weight: number }> {
   if (weaponKind === "bow") {
+    // Coatings: Attack→close-range, Affinity→power (downgrade), Element→pierce.
+    // Pierce coatings still gem Spread/Power Shots — never Pierce jewel (Compendium).
     if (focus === "attack") {
-      // Close-range coating — Ballistics / critical range matter more.
-      // Charge Master stays on elemental baseline / element Focus only.
+      // Close-range coating. Charge Master stays on baseline element role
+      // (included whenever the hunt is elemental — not on raw Anti-Ark).
       return [
-        { skillName: "Ballistics", weight: 2.2 },
-        { skillName: "Spread/Power Shots", weight: 2.15 },
-        { skillName: "Tetrad Shot", weight: 1.7 },
+        { skillName: "Spread/Power Shots", weight: 2.55 },
+        { skillName: "Ballistics", weight: 2.3 },
+        { skillName: "Tetrad Shot", weight: 2.1 },
       ];
     }
     if (focus === "affinity") {
-      // Power coating
+      // Power coating — weakest Focus; keep minimal package.
       return [
-        { skillName: "Spread/Power Shots", weight: 2.4 },
-        { skillName: "Ballistics", weight: 1.8 },
-        { skillName: "Tetrad Shot", weight: 1.7 },
+        { skillName: "Spread/Power Shots", weight: 2.35 },
+        { skillName: "Ballistics", weight: 1.85 },
+        { skillName: "Tetrad Shot", weight: 1.75 },
       ];
     }
-    // Element → Pierce coating: still Spread/Power Shots (not Pierce jewel)
-    // + Charge Master for charged shot/volley elemental (Bow Compendium).
+    // Element → Pierce coating (TU4 buff): Charge Master + Spread (not Pierce jewel).
     return [
-      { skillName: "Spread/Power Shots", weight: 2.3 },
-      { skillName: "Charge Master", weight: 2.2 },
-      { skillName: "Ballistics", weight: 2.0 },
-      { skillName: "Tetrad Shot", weight: 1.9 },
+      { skillName: "Charge Master", weight: 2.9 },
+      { skillName: "Spread/Power Shots", weight: 2.6 },
+      { skillName: "Ballistics", weight: 2.2 },
+      { skillName: "Tetrad Shot", weight: 2.05 },
     ];
   }
 
