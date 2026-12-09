@@ -28,7 +28,7 @@ describe("rangedCustomizationPicks (per-weapon pools)", () => {
     ]);
   });
 
-  it("Animilater / Bethorned: powder Mod1 + RF Magazine Mod2 + Adhesive", () => {
+  it("Animilater / Bethorned: powder Mod1 + Special Ammo Magazine (Adhesive×2)", () => {
     const picks = rangedCustomizationPicks(
       { name: "Bethorned Agony", kind: "light-bowgun" },
       "element",
@@ -36,8 +36,21 @@ describe("rangedCustomizationPicks (per-weapon pools)", () => {
     );
     expect(picks.map((p) => p.value)).toEqual([
       "elementalAmmoPowder",
-      "rapidFireMagazine",
+      "specialAmmoMagazine",
       "adhesive",
+    ]);
+  });
+
+  it("Bethorned raw Attack Focus still prefers Special Ammo Magazine over RF Mag", () => {
+    const picks = rangedCustomizationPicks(
+      { name: "Animilater", kind: "light-bowgun" },
+      "attack",
+      { element: "raw" },
+    );
+    expect(picks).toEqual([
+      { slot: "equippedMod", slotIndex: 1, value: "spreadAmmoPowder" },
+      { slot: "equippedMod", slotIndex: 2, value: "specialAmmoMagazine" },
+      { slot: "equippedSpecialAmmo", slotIndex: 1, value: "adhesive" },
     ]);
   });
 

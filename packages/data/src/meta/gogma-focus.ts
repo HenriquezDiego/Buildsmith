@@ -55,32 +55,35 @@ export function ammoSkillOverlayForGogmaFocus(
   }
 
   if (weaponKind === "light-bowgun") {
-    // Ammo from mhdb rapid rows + MHGH LBG weapon priorities (Opening Shot / RF Up / Focus).
+    // MHGH LBG §1.1: Attack→Normal+Spread, Affinity→Pierce(+Normal), Element→ele RF package.
     if (focus === "attack") {
       return [
-        { skillName: "Normal Shots", weight: 2.6 },
-        { skillName: "Spread/Power Shots", weight: 2.5 },
-        { skillName: "Ballistics", weight: 2.7 },
-        { skillName: "Opening Shot", weight: 2.5 },
-        { skillName: "Rapid Fire Up", weight: 2.4 },
+        // Ballistics subjectively ≥ Crit Boost on raw; 2pts mandatory for Spread point-blank.
+        { skillName: "Ballistics", weight: 2.9 },
+        { skillName: "Normal Shots", weight: 2.75 },
+        { skillName: "Spread/Power Shots", weight: 2.7 },
+        { skillName: "Opening Shot", weight: 2.6 },
+        { skillName: "Rapid Fire Up", weight: 2.5 },
       ];
     }
     if (focus === "affinity") {
       return [
-        { skillName: "Piercing Shots", weight: 2.6 },
-        { skillName: "Normal Shots", weight: 2.2 },
-        { skillName: "Ballistics", weight: 2.6 },
-        { skillName: "Opening Shot", weight: 2.5 },
-        { skillName: "Rapid Fire Up", weight: 2.35 },
+        { skillName: "Ballistics", weight: 2.85 },
+        { skillName: "Piercing Shots", weight: 2.75 },
+        { skillName: "Normal Shots", weight: 2.35 },
+        { skillName: "Opening Shot", weight: 2.6 },
+        { skillName: "Rapid Fire Up", weight: 2.45 },
       ];
     }
+    // Element Focus Bethorned: Opening → Focus → Tetrad1 → Ballistics → RF Up.
     return [
-      { skillName: "Piercing Shots", weight: 2.4 },
-      { skillName: "Spread/Power Shots", weight: 2.3 },
-      { skillName: "Opening Shot", weight: 2.55 },
-      { skillName: "Focus", weight: 2.35 },
-      { skillName: "Rapid Fire Up", weight: 2.2 },
-      { skillName: "Tetrad Shot", weight: 1.8 },
+      { skillName: "Opening Shot", weight: 2.95 },
+      { skillName: "Focus", weight: 2.85 },
+      { skillName: "Ballistics", weight: 2.6 },
+      { skillName: "Rapid Fire Up", weight: 2.5 },
+      { skillName: "Tetrad Shot", weight: 2.3 },
+      { skillName: "Piercing Shots", weight: 2.2 },
+      { skillName: "Spread/Power Shots", weight: 2.1 },
     ];
   }
 

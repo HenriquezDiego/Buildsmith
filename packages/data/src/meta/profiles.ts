@@ -100,7 +100,7 @@ const RAW: MetaProfile[] = [
     name: "LBG — Raw / RF (baseline)",
     weaponKind: "light-bowgun",
     description:
-      "LBG raw path: drops Crit Element/Coalescence; keeps Agitator/Max Might/Ballistics/Opening Shot/RF Up.",
+      "LBG raw path (§1.1.1): drops Crit Element/Coalescence; keeps Agitator/Max Might/Ballistics/Opening Shot/RF Up/Crit Boost.",
     targets: baselineTargets("light-bowgun").filter((t) => {
       const base = weaponSkillPriorityFor("light-bowgun");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)
@@ -109,10 +109,11 @@ const RAW: MetaProfile[] = [
     }),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority lbg-baseline-tu4 (raw filter)",
-      consultedAt: "2026-11-27",
-      patch: "TU4.5",
-      notes: "Ammo Normal/Pierce/Spread still via Gogma Focus in elemento mode.",
+      source:
+        "WeaponSkillPriority lbg-baseline-tu4 (raw filter) — MHGH LBG Guide §1.1.1",
+      consultedAt: "2026-12-09",
+      patch: "TU4",
+      notes: "Ammo Normal/Pierce/Spread via Gogma Focus overlay (Attack/Affinity).",
     },
   },
   {
@@ -120,14 +121,15 @@ const RAW: MetaProfile[] = [
     name: "LBG — Fire elemental (baseline + Fire Attack)",
     weaponKind: "light-bowgun",
     description:
-      "Elemental LBG: Fire Attack over Coalescence/Crit Element/Focus package.",
-    targets: withElementOverlay("light-bowgun", "Fire Attack", 3.2),
+      "Elemental LBG (§1.1.2): Fire Attack3 mandatory + Coalescence/Crit Element/Opening/Focus/Tetrad1.",
+    targets: withElementOverlay("light-bowgun", "Fire Attack", 3.5),
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority lbg-baseline-tu4 + Fire Attack overlay",
-      consultedAt: "2026-11-27",
-      patch: "TU4.5",
-      notes: "Swap Fire Attack for Water/Thunder/Ice Attack on other elements.",
+      source:
+        "WeaponSkillPriority lbg-baseline-tu4 + Fire Attack overlay — MHGH LBG Guide §1.1.2",
+      consultedAt: "2026-12-09",
+      patch: "TU4",
+      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon Attack on other elements.",
     },
   },
   {

@@ -27,9 +27,10 @@ describe("gogma focus overlays", () => {
     }
   });
 
-  it("maps LBG attack focus to Normal + Spread plus RF loop skills", () => {
+  it("maps LBG attack focus to Ballistics + Normal/Spread RF loop", () => {
     const overlay = ammoSkillOverlayForGogmaFocus("light-bowgun", "attack");
     const names = overlay.map((s) => s.skillName);
+    expect(names[0]).toBe("Ballistics");
     expect(names).toContain("Normal Shots");
     expect(names).toContain("Spread/Power Shots");
     expect(names).toContain("Opening Shot");
@@ -39,9 +40,11 @@ describe("gogma focus overlays", () => {
   it("maps LBG element focus toward Opening Shot / Focus / Tetrad", () => {
     const overlay = ammoSkillOverlayForGogmaFocus("light-bowgun", "element");
     const names = overlay.map((s) => s.skillName);
-    expect(names).toContain("Opening Shot");
+    expect(names[0]).toBe("Opening Shot");
     expect(names).toContain("Focus");
     expect(names).toContain("Tetrad Shot");
+    expect(names).toContain("Ballistics");
+    expect(names).toContain("Rapid Fire Up");
   });
 
   it("maps HBG Attack Focus to Spread ammo bias (not Artillery)", () => {

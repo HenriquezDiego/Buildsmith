@@ -131,6 +131,32 @@ describe("sword-shield expert pack (BK/Mopop guide)", () => {
   });
 });
 
+describe("light-bowgun expert pack (MHGH guide)", () => {
+  const pack = () => weaponExpertPackFor("light-bowgun")!;
+
+  it("prefers Element Focus with Gore + Gogmapocalypse", () => {
+    const p = pack();
+    expect(p.preferredFocus).toBe("element");
+    expect(p.softCaps.Burst).toBe(1);
+    expect(p.softCaps.Coalescence).toBe(3);
+    expect(p.softCaps["Critical Element"]).toBe(3);
+    expect(p.softCaps["Tetrad Shot"]).toBe(1);
+    expect(p.softCaps.Focus).toBe(3);
+    expect(p.gogmaSkillPreferences["Gore Magala's Tyranny"]!).toBeGreaterThan(
+      p.gogmaSkillPreferences["Lord's Soul"]!,
+    );
+    expect(p.preferredSets).toEqual(
+      expect.arrayContaining(["Gore Magala's Tyranny", "Gogmapocalypse"]),
+    );
+  });
+
+  it("keeps Constitution / Counterstrike / Artillery out of DPS", () => {
+    for (const name of ["Constitution", "Counterstrike", "Artillery"]) {
+      expect(pack().dpsNeverSkills).toContain(name);
+    }
+  });
+});
+
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {
@@ -142,14 +168,17 @@ describe("weapon expert reference builds (priority audit)", () => {
             (/guard/i.test(ref.id) && pack.weaponKind !== "sword-shield");
           const isEle = /ele|pierce|eternal|kyrie/i.test(ref.id) && !isRaw;
           const isWyvernblast = /wyvernblast/i.test(ref.id);
+          // LBG prefers Element Focus in the pack, but raw refs still audit Attack Focus ammo.
           const focus =
-            pack.weaponKind === "dual-blades" ||
-            (pack.weaponKind === "bow" && isEle) ||
-            (pack.weaponKind === "sword-shield" && isEle) ||
-            (pack.weaponKind === "long-sword" && isEle) ||
-            (pack.weaponKind === "light-bowgun" && isEle)
-              ? "element"
-              : pack.preferredFocus;
+            pack.weaponKind === "light-bowgun" && isRaw
+              ? "attack"
+              : pack.weaponKind === "dual-blades" ||
+                  (pack.weaponKind === "bow" && isEle) ||
+                  (pack.weaponKind === "sword-shield" && isEle) ||
+                  (pack.weaponKind === "long-sword" && isEle) ||
+                  (pack.weaponKind === "light-bowgun" && isEle)
+                ? "element"
+                : pack.preferredFocus;
 
           const weights = effectiveNames(pack.weaponKind, {
             element: isEle || (!isRaw && pack.preferredFocus === "element"),

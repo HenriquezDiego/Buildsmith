@@ -61,17 +61,37 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(bow.attribution.source).toMatch(/Bow Compendium/);
   });
 
-  it("prioritizes Ballistics, Opening Shot, and Rapid Fire Up on LBG", () => {
+  it("prioritizes Coalescence/Crit Element package and RF loop skills on LBG", () => {
     const lbg = weaponSkillPriorityFor("light-bowgun")!;
-    const ballistics = lbg.priorities.find((x) => x.skillName === "Ballistics")!;
-    const opening = lbg.priorities.find((x) => x.skillName === "Opening Shot")!;
-    const rfUp = lbg.priorities.find((x) => x.skillName === "Rapid Fire Up")!;
-    const attack = lbg.priorities.find((x) => x.skillName === "Attack Boost")!;
-    const antivirus = lbg.priorities.find((x) => x.skillName === "Antivirus")!;
-    expect(ballistics.rank).toBeLessThan(attack.rank);
-    expect(opening.rank).toBeLessThan(attack.rank);
-    expect(rfUp.rank).toBeLessThan(attack.rank);
-    expect(antivirus.weight).toBeGreaterThan(attack.weight);
+    const by = (name: string) =>
+      lbg.priorities.find((x) => x.skillName === name)!;
+    const coal = by("Coalescence");
+    const critEle = by("Critical Element");
+    const agitator = by("Agitator");
+    const maxMight = by("Maximum Might");
+    const burst = by("Burst");
+    const opening = by("Opening Shot");
+    const focus = by("Focus");
+    const ballistics = by("Ballistics");
+    const tetrad = by("Tetrad Shot");
+    const attack = by("Attack Boost");
+    const counter = by("Counterstrike");
+    expect(coal.role).toBe("element");
+    expect(coal.usefulLevel).toBe(3);
+    expect(critEle.usefulLevel).toBe(3);
+    expect(coal.weight).toBeGreaterThan(agitator.weight);
+    expect(maxMight.usefulLevel).toBe(3);
+    expect(burst.usefulLevel).toBe(1);
+    expect(opening.usefulLevel).toBe(3);
+    expect(focus.usefulLevel).toBe(3);
+    expect(ballistics.usefulLevel).toBe(3);
+    expect(tetrad.usefulLevel).toBe(1);
+    expect(opening.weight).toBeGreaterThan(attack.weight);
+    expect(counter.role).toBe("filler");
+    expect(counter.weight).toBeLessThan(1);
+    expect(lbg.attribution.source).toMatch(
+      /Light Bowgun|1Mm7rOM0V7VLsOHlXW5zO8uD5ht5rhlVeVNLn3cdDXy8/,
+    );
   });
 
   it("aligns HBG TU4 universal DPS (WEX/Agitator first; no ignition package; no Constitution)", () => {

@@ -54,18 +54,33 @@ function powerPrefs(bias: AmmoBias): BowgunModId[] {
   return ["spreadAmmoPowder"];
 }
 
-/** Magazine / capacity mods for a bias. */
-function capacityPrefs(bias: AmmoBias): BowgunModId[] {
+/**
+ * Magazine / capacity mods for a bias.
+ * Gogma LBG (Adhesive): Special Ammo Magazine → Adhesive×2 for near-permanent RF
+ * (MHGH LBG Guide §4.3 / TU4 tips) — preferred over Rapid Fire Magazine.
+ */
+function capacityPrefs(
+  bias: AmmoBias,
+  preferSpecialMagazine: boolean,
+): BowgunModId[] {
+  const specialFirst: BowgunModId[] = preferSpecialMagazine
+    ? ["specialAmmoMagazine"]
+    : [];
   if (bias === "element") {
-    return ["elementalBoost", "rapidFireMagazine", "specialAmmoMagazine"];
+    return [
+      ...specialFirst,
+      "elementalBoost",
+      "rapidFireMagazine",
+      "specialAmmoMagazine",
+    ];
   }
   if (bias === "normal") {
-    return ["normalMagazine", "rapidFireMagazine"];
+    return [...specialFirst, "normalMagazine", "rapidFireMagazine"];
   }
   if (bias === "pierce") {
-    return ["pierceMagazine", "rapidFireMagazine"];
+    return [...specialFirst, "pierceMagazine", "rapidFireMagazine"];
   }
-  return ["spreadMagazine", "rapidFireMagazine"];
+  return [...specialFirst, "spreadMagazine", "rapidFireMagazine"];
 }
 
 function firstInPool(
@@ -97,7 +112,9 @@ function pickMods(
   hbgSpecial: HbgSpecialAmmo | undefined,
 ): [BowgunModId, BowgunModId] | null {
   const power = powerPrefs(bias);
-  const capacity = capacityPrefs(bias);
+  const preferSpecialMagazine =
+    pool.kind === "light-bowgun" && pool.specialAmmo.includes("adhesive");
+  const capacity = capacityPrefs(bias, preferSpecialMagazine);
   const mode = modeUpgradePrefs(pool, hbgSpecial);
 
   const slot1HasPower = power.some((p) => pool.modSlot1.includes(p));

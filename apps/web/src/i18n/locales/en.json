@@ -171,7 +171,7 @@
         "elementalBoost": "Elemental Boost Magazine",
         "rapidFireMod": "Rapid Fire Mod",
         "rapidFireMagazine": "Rapid Fire Magazine",
-        "specialAmmoMagazine": "Special Ammo Magazine",
+        "specialAmmoMagazine": "Special Ammo Magazine (Adhesive ×2)",
         "specialAmmoMod": "Special Ammo Mod",
         "normalMagazine": "Normal Ammo Magazine",
         "pierceMagazine": "Pierce Ammo Magazine",
@@ -188,7 +188,7 @@
         "wyvernheart": "Wyvernheart",
         "wyvernpiercer": "Wyvernpiercer",
         "wyverncounter": "Wyverncounter",
-        "adhesive": "Adhesive"
+        "adhesive": "Adhesive Ammo"
       }
     },
     "hbgSpecialTitle": "Special ammo",
