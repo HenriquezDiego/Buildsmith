@@ -75,20 +75,16 @@ function toggleLocale(): void {
       </div>
     </div>
 
-    <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="space-y-1">
-        <h1 class="font-display text-2xl tracking-wide text-bone-50 md:text-3xl">
-          {{ t("home.headline") }}
-        </h1>
-        <p
-          v-if="catalog.mhdbVersion"
-          class="text-[11px] text-bone-300"
-        >
-          {{ t("bow.dataVersion") }}:
-          {{ catalog.mhdbVersion }}
-          <span v-if="catalog.fromCache">(cache)</span>
-        </p>
-      </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p
+        v-if="catalog.mhdbVersion"
+        class="text-[11px] text-bone-300"
+      >
+        <span class="sr-only">{{ t("home.headline") }}</span>
+        {{ t("bow.dataVersion") }}:
+        {{ catalog.mhdbVersion }}
+        <span v-if="catalog.fromCache">(cache)</span>
+      </p>
       <button
         type="button"
         class="border border-gold-600/40 px-3 py-1 text-xs tracking-widest text-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"

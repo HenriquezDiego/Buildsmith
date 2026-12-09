@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Buildsmith">
+  <defs>
+    <linearGradient id="wStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2ead8"/>
+      <stop offset="50%" stop-color="#c8b68a"/>
+      <stop offset="100%" stop-color="#8a7850"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="32" cy="32" r="30" fill="#101318"/>
+  <circle
+    cx="32"
+    cy="32"
+    r="28"
+    fill="none"
+    stroke="#9a8b68"
+    stroke-opacity="0.3"
+    stroke-width="1"
+  />
+
+  <!-- Clear W: TL → BL → mid → flame loop → BR → TR -->
+  <path
+    fill="none"
+    stroke="url(#wStroke)"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    d="
+      M 11 21
+      L 17 46
+      L 25.5 29
+      L 30.5 15
+      C 31.8 11.2 36.8 10.4 38.6 14.2
+      C 39.6 16.4 38.2 18.8 36.2 20.6
+      L 32.5 25
+      L 39 46
+      L 48 21
+    "
+  />
+</svg>
