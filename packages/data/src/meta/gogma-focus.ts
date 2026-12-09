@@ -130,13 +130,20 @@ export function ammoSkillOverlayForGogmaFocus(
   }
 
   if (weaponKind === "long-sword") {
-    // Focus only swaps Attack/Affinity/Element stat rows on Headsman's Hamus.
-    // Skill package stays Crit Boost + Master's Touch (Wilds LS Guide §2.1).
-    void focus;
+    // Headsman's Hamus: Attack Focus = general element-flavored raw; Element Focus = full-ele.
+    // Weapon gems always Crit Boost + Master's Touch; QS is armor/weapon loop skill.
+    if (focus === "element") {
+      return [
+        { skillName: "Critical Boost", weight: 3.35 },
+        { skillName: "Critical Element", weight: 3.05 },
+        { skillName: "Master's Touch", weight: 3.0 },
+        { skillName: "Quick Sheathe", weight: 2.95 },
+      ];
+    }
     return [
-      { skillName: "Critical Boost", weight: 3.2 },
-      { skillName: "Master's Touch", weight: 2.75 },
-      { skillName: "Quick Sheathe", weight: 2.6 },
+      { skillName: "Critical Boost", weight: 3.4 },
+      { skillName: "Master's Touch", weight: 3.05 },
+      { skillName: "Quick Sheathe", weight: 3.0 },
     ];
   }
 

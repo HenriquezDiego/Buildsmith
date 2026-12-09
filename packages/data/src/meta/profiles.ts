@@ -211,7 +211,7 @@ const RAW: MetaProfile[] = [
     name: "Long Sword — Raw / affinity (baseline)",
     weaponKind: "long-sword",
     description:
-      "Guide raw path: Crit Boost + Master's Touch + WEX/Max Might/Agitator/Quick Sheathe; drops Crit Element/Coalescence.",
+      "Guide §3.3 element-flavored raw: Crit Boost + MT + WEX/Max Might/Agitator/QS3/Counterstrike/Burst1; drops Crit Element/Coalescence.",
     targets: baselineTargets("long-sword").filter((t) => {
       const base = weaponSkillPriorityFor("long-sword");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)
@@ -222,9 +222,10 @@ const RAW: MetaProfile[] = [
       tag: "NO_VERIFICADO",
       source:
         "WeaponSkillPriority long-sword-baseline-tu4 (raw filter) — Wilds Longsword Guide §2.1 / §3.3",
-      consultedAt: "2026-12-01",
+      consultedAt: "2026-12-09",
       patch: "TU4",
-      notes: "Element-matched Artian still fine; skills stay raw affinity package.",
+      notes:
+        "Match element on Headsman's Hamus at no cost; skill package stays raw affinity.",
     },
   },
   {
@@ -232,15 +233,16 @@ const RAW: MetaProfile[] = [
     name: "Long Sword — Fire full element (baseline + Fire Attack)",
     weaponKind: "long-sword",
     description:
-      "Full element path (Odo/Grav/Gog): Fire Attack over Crit Element/Coalescence package.",
-    targets: withElementOverlay("long-sword", "Fire Attack", 3.1),
+      "Full element path §3.4 (Odo/Grav/Gog): Fire Attack3 + Crit Element3 + Coalescence.",
+    targets: withElementOverlay("long-sword", "Fire Attack", 3.35),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
         "WeaponSkillPriority long-sword-baseline-tu4 + Fire Attack — Wilds Longsword Guide §3.4 FULL ELEMENT",
-      consultedAt: "2026-12-01",
+      consultedAt: "2026-12-09",
       patch: "TU4",
-      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon on other matchups.",
+      notes:
+        "Swap Fire Attack for Water/Thunder/Ice/Dragon. Anti-Gog rolls Gogmapocalypse on the weapon.",
     },
   },
   {

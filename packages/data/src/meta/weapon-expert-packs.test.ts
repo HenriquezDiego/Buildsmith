@@ -187,6 +187,27 @@ describe("heavy-bowgun expert pack (MHGH guide)", () => {
   });
 });
 
+describe("long-sword expert pack (timmy/Mikalya guide)", () => {
+  const pack = () => weaponExpertPackFor("long-sword")!;
+
+  it("prefers Attack Focus with Gore over Lord's Soul on weapon", () => {
+    const p = pack();
+    expect(p.preferredFocus).toBe("attack");
+    expect(p.softCaps["Quick Sheathe"]).toBe(3);
+    expect(p.softCaps.Burst).toBe(1);
+    expect(p.softCaps.Counterstrike).toBe(3);
+    expect(p.gogmaSkillPreferences["Gore Magala's Tyranny"]!).toBeGreaterThan(
+      p.gogmaSkillPreferences["Lord's Soul"]!,
+    );
+  });
+
+  it("bans Focus / Power Prolonger / Flayer from DPS", () => {
+    for (const name of ["Focus", "Power Prolonger", "Flayer"]) {
+      expect(pack().dpsNeverSkills).toContain(name);
+    }
+  });
+});
+
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {

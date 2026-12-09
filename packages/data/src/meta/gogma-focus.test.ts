@@ -123,12 +123,24 @@ describe("gogma focus overlays", () => {
     ).toBe("Shelling: Normal Lv3");
   });
 
-  it("maps Long Sword Focus to Crit Boost / Master's Touch / Quick Sheathe", () => {
+  it("maps Long Sword Attack Focus to Crit Boost / Master's Touch / Quick Sheathe", () => {
     const names = ammoSkillOverlayForGogmaFocus("long-sword", "attack").map(
       (s) => s.skillName,
     );
     expect(names).toEqual([
       "Critical Boost",
+      "Master's Touch",
+      "Quick Sheathe",
+    ]);
+  });
+
+  it("maps Long Sword Element Focus to Crit Boost / Crit Element / MT / QS", () => {
+    const names = ammoSkillOverlayForGogmaFocus("long-sword", "element").map(
+      (s) => s.skillName,
+    );
+    expect(names).toEqual([
+      "Critical Boost",
+      "Critical Element",
       "Master's Touch",
       "Quick Sheathe",
     ]);
