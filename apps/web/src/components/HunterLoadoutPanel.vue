@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { rangedCustomizationPicks } from "@buildsmith/data";
 import type { ScoredBuild } from "@buildsmith/engine";
 import {
@@ -9,6 +10,7 @@ import {
   buildSkillBars,
   buildStatusView,
 } from "../lib/loadout-view";
+import type { GameUiLocale } from "../lib/locale-names";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import decoLevel1 from "../assets/deco-slots/level-1.webp";
@@ -39,6 +41,7 @@ const props = defineProps<{
 
 const catalog = useCatalogStore();
 const builder = useBuilderStore();
+const { locale } = useI18n();
 
 function equipIconName(key: string) {
   if (key === "weapon" && builder.weaponKind) {
@@ -47,8 +50,15 @@ function equipIconName(key: string) {
   return slotIconName(key);
 }
 
+const gameLocale = computed(() =>
+  catalog.localeDisplay(
+    (locale.value === "es" ? "es" : "en") as GameUiLocale,
+  ),
+);
+
 const loadoutOpts = computed(() => ({
   assumeTranscendence: builder.assumeTranscendence,
+  locale: gameLocale.value,
 }));
 
 const customizationPicks = computed(() => {
@@ -77,7 +87,7 @@ const skills = computed(() => {
   if (!props.build || !catalog.catalog) {
     return { regular: [], setGroup: [] };
   }
-  return buildSkillBars(props.build, catalog.catalog);
+  return buildSkillBars(props.build, catalog.catalog, gameLocale.value);
 });
 
 const status = computed(() => {
@@ -87,7 +97,7 @@ const status = computed(() => {
 
 const gogma = computed(() => {
   if (!props.build || !catalog.catalog) return null;
-  return buildGogmaView(props.build, catalog.catalog);
+  return buildGogmaView(props.build, catalog.catalog, gameLocale.value);
 });
 
 const reinforcements = computed(() => {
@@ -279,7 +289,7 @@ const gogmaOdds = computed(() => {
                   >
                     <GameIcon
                       :name="skillIconName(sk.iconKind, sk.kind)"
-                      :skill-name="sk.name"
+                      :skill-name="sk.nameEn"
                       :size="16"
                     />
                     <span class="min-w-0 leading-snug">
@@ -342,7 +352,7 @@ const gogmaOdds = computed(() => {
                       >
                         <GameIcon
                           :name="skillIconName(sk.iconKind, sk.kind)"
-                          :skill-name="sk.name"
+                          :skill-name="sk.nameEn"
                           :size="16"
                         />
                         <span class="min-w-0 leading-snug">
@@ -389,7 +399,7 @@ const gogmaOdds = computed(() => {
             >
               <GameIcon
                 :name="skillIconName(s.iconKind, s.kind)"
-                :skill-name="s.name"
+                :skill-name="s.nameEn"
                 :size="18"
               />
               <span class="truncate text-sm text-bone-50">{{ s.name }}</span>
@@ -415,7 +425,7 @@ const gogmaOdds = computed(() => {
                   <span class="flex min-w-0 items-center gap-1.5">
                     <GameIcon
                       :name="skillIconName(s.iconKind, s.kind)"
-                      :skill-name="s.name"
+                      :skill-name="s.nameEn"
                       :size="18"
                     />
                     <span class="truncate text-sm text-bone-50">{{ s.name }}</span>

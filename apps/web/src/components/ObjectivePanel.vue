@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 import {
   ammoSkillOverlayForGogmaFocus,
@@ -14,13 +15,24 @@ import {
 import { useCatalogStore } from "../stores/catalog";
 import {
   effectivePriorityRows,
+  findSkillIdByName,
   type ElementKey,
 } from "../lib/objectives";
+import type { GameUiLocale } from "../lib/locale-names";
 import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
 import PinsPanel from "./PinsPanel.vue";
 
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
+const { locale } = useI18n();
+
+/** Meta packs use English names; resolve Spanish labels via mhdb id. */
+function skillLabel(englishName: string): string {
+  if (locale.value !== "es" || !catalog.catalog) return englishName;
+  const id = findSkillIdByName(catalog.catalog, englishName);
+  if (id === undefined) return englishName;
+  return catalog.skillLabel("es" as GameUiLocale, id, englishName);
+}
 
 /** Column order for the skill-priority grid (roles with no rows are omitted). */
 const PRIORITY_ROLE_ORDER = [
@@ -269,7 +281,7 @@ function setBuildMode(mode: BuildMode): void {
       >
         {{ $t("bow.gogmaFocusOverlay") }}
         <span class="text-bone-100">
-          {{ focusAmmoOverlay.map((s) => s.skillName).join(" · ") }}
+          {{ focusAmmoOverlay.map((s) => skillLabel(s.skillName)).join(" · ") }}
         </span>
       </p>
     </div>
@@ -317,7 +329,7 @@ function setBuildMode(mode: BuildMode): void {
       >
         {{ $t("bow.hbgSpecialOverlay") }}
         <span class="text-bone-100">
-          {{ specialAmmoOverlay.map((s) => s.skillName).join(" · ") }}
+          {{ specialAmmoOverlay.map((s) => skillLabel(s.skillName)).join(" · ") }}
         </span>
       </p>
     </div>
@@ -381,7 +393,7 @@ function setBuildMode(mode: BuildMode): void {
                 :size="16"
               />
               <span class="min-w-0 flex-1 truncate">
-                {{ row.skillName }}
+                {{ skillLabel(row.skillName) }}
                 <span
                   v-if="row.usefulLevel !== undefined"
                   class="text-ember-500/90"

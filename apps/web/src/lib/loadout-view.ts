@@ -15,11 +15,15 @@ import {
   type ScoredBuild,
   type SkillIconKind,
 } from "@buildsmith/engine";
+import { localizedName, type LocaleDisplay } from "./locale-names";
 
 /** Skill grant on a piece or jewel (for icons + level). */
 export type PieceSkillView = {
   skillId: number;
+  /** Localized display name. */
   name: string;
+  /** English mhdb name — wiki icon lookup. */
+  nameEn: string;
   level: number;
   kind: string;
   iconKind?: SkillIconKind;
@@ -68,11 +72,17 @@ export type GogmaView = {
 export type SkillBarView = {
   skillId: number;
   name: string;
+  nameEn: string;
   level: number;
   max: number;
   kind: string;
   iconKind?: SkillIconKind;
   setPiecesRequired: number | null;
+};
+
+export type LoadoutLocaleOptions = {
+  assumeTranscendence?: boolean;
+  locale?: LocaleDisplay;
 };
 
 export type StatusView = {
@@ -114,14 +124,16 @@ function jewelViewFor(
   decoId: number,
   catalog: EquipmentCatalog,
   comfortLeft: number[],
+  locale?: LocaleDisplay,
 ): JewelView {
   const deco = catalog.decorations.get(decoId);
-  const skills = innateSkillsFor(deco?.skills ?? [], catalog);
+  const skills = innateSkillsFor(deco?.skills ?? [], catalog, locale);
   const skillLabel = skills.map((s) => `${s.name} ${s.level}`).join(", ");
   const comfort = takeComfortMark(decoId, comfortLeft);
+  const english = deco?.name ?? `#${decoId}`;
   return {
     id: decoId,
-    name: deco?.name ?? `#${decoId}`,
+    name: localizedName(locale, "decorations", decoId, english),
     slot: deco?.slot ?? 0,
     skills,
     skillLabel,
@@ -138,6 +150,7 @@ export function orderPieceDecorations(
   decoIds: readonly number[],
   catalog: EquipmentCatalog,
   comfortLeft: number[],
+  locale?: LocaleDisplay,
 ): {
   slots: number[];
   filled: (number | undefined)[];
@@ -184,7 +197,7 @@ export function orderPieceDecorations(
       comfortFilled.push(false);
       continue;
     }
-    const jewel = jewelViewFor(h.decoId, catalog, comfortLeft);
+    const jewel = jewelViewFor(h.decoId, catalog, comfortLeft, locale);
     jewels.push(jewel);
     comfortFilled.push(jewel.comfort === true);
   }
@@ -192,7 +205,7 @@ export function orderPieceDecorations(
   // Valid builds shouldn't leave orphans; keep them visible if they appear.
   for (const id of decoIds) {
     if (placed.has(id)) continue;
-    jewels.push(jewelViewFor(id, catalog, comfortLeft));
+    jewels.push(jewelViewFor(id, catalog, comfortLeft, locale));
   }
 
   return { slots: outSlots, filled, comfortFilled, jewels };
@@ -201,12 +214,15 @@ export function orderPieceDecorations(
 function innateSkillsFor(
   grants: readonly { skillId: number; level: number }[],
   catalog: EquipmentCatalog,
+  locale?: LocaleDisplay,
 ): PieceSkillView[] {
   return grants.map((g) => {
     const def = catalog.skills.get(g.skillId);
+    const nameEn = def?.name ?? `#${g.skillId}`;
     return {
       skillId: g.skillId,
-      name: def?.name ?? `#${g.skillId}`,
+      nameEn,
+      name: localizedName(locale, "skills", g.skillId, nameEn),
       level: g.level,
       kind: def?.kind ?? "unknown",
       ...(def?.iconKind ? { iconKind: def.iconKind } : {}),
@@ -217,9 +233,10 @@ function innateSkillsFor(
 export function buildEquipmentRows(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
-  options?: { assumeTranscendence?: boolean },
+  options?: LoadoutLocaleOptions,
 ): SlotView[] {
   const b = scored.build;
+  const locale = options?.locale;
   const weapon = catalog.weapons.get(b.weaponId);
   const rule = TRANSCENDENCE_PROFILE.slotUpgradeRule;
   const assume = options?.assumeTranscendence === true && rule !== undefined;
@@ -232,16 +249,18 @@ export function buildEquipmentRows(
     decoIdsFor(b, "weapon"),
     catalog,
     comfortLeft,
+    locale,
   );
+  const weaponEnglish = weapon?.name ?? `#${b.weaponId}`;
   const rows: SlotView[] = [
     {
       key: "weapon",
       labelKey: "loadout.primary",
-      name: weapon?.name ?? `#${b.weaponId}`,
+      name: localizedName(locale, "weapons", b.weaponId, weaponEnglish),
       slots: weaponDecos.slots,
       filled: weaponDecos.filled,
       comfortFilled: weaponDecos.comfortFilled,
-      innateSkills: innateSkillsFor(weapon?.skills ?? [], catalog),
+      innateSkills: innateSkillsFor(weapon?.skills ?? [], catalog, locale),
       jewels: weaponDecos.jewels,
     },
   ];
@@ -260,15 +279,20 @@ export function buildEquipmentRows(
       filledIds,
       catalog,
       comfortLeft,
+      locale,
     );
+    const pieceEnglish = piece?.name ?? "—";
     rows.push({
       key: slot,
       labelKey: `loadout.${slot}`,
-      name: piece?.name ?? "—",
+      name:
+        id !== undefined
+          ? localizedName(locale, "armor", id, pieceEnglish)
+          : pieceEnglish,
       slots: ordered.slots,
       filled: ordered.filled,
       comfortFilled: ordered.comfortFilled,
-      innateSkills: innateSkillsFor(piece?.skills ?? [], catalog),
+      innateSkills: innateSkillsFor(piece?.skills ?? [], catalog, locale),
       jewels: ordered.jewels,
     });
   }
@@ -284,10 +308,11 @@ export function buildEquipmentRows(
   const charmName = (() => {
     if (b.pins?.charm) {
       // Ideal synthetic vs user pin — both use pins.charm.
-      return "RNG Charm";
+      return locale?.locale === "es" ? "Talismán RNG" : "RNG Charm";
     }
     if (b.charmId !== undefined) {
-      return catalog.charms.get(b.charmId)?.name ?? `#${b.charmId}`;
+      const english = catalog.charms.get(b.charmId)?.name ?? `#${b.charmId}`;
+      return localizedName(locale, "charms", b.charmId, english);
     }
     return "—";
   })();
@@ -308,6 +333,7 @@ export function buildEquipmentRows(
     b.charmDecorationIds ?? [],
     catalog,
     comfortLeft,
+    locale,
   );
 
   rows.push({
@@ -317,7 +343,7 @@ export function buildEquipmentRows(
     slots: charmDecos.slots,
     filled: charmDecos.filled,
     comfortFilled: charmDecos.comfortFilled,
-    innateSkills: innateSkillsFor(charmGrants, catalog),
+    innateSkills: innateSkillsFor(charmGrants, catalog, locale),
     jewels: charmDecos.jewels,
   });
 
@@ -328,7 +354,7 @@ export function buildEquipmentRows(
 export function buildJewelList(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
-  options?: { assumeTranscendence?: boolean },
+  options?: LoadoutLocaleOptions,
 ): JewelView[] {
   return buildEquipmentRows(scored, catalog, options).flatMap((r) => r.jewels);
 }
@@ -336,19 +362,28 @@ export function buildJewelList(
 export function buildGogmaView(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
+  locale?: LocaleDisplay,
 ): GogmaView | null {
   const g = scored.build.pins?.gogma;
   const weapon = catalog.weapons.get(scored.build.weaponId);
   const focus = weapon?.gogmaFocus ?? null;
   if (!g && !focus) return null;
+  const setEnglish =
+    g?.setSkillId !== undefined
+      ? (catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`)
+      : "—";
+  const groupEnglish =
+    g?.groupSkillId !== undefined
+      ? (catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`)
+      : "—";
   return {
     setName:
       g?.setSkillId !== undefined
-        ? (catalog.skills.get(g.setSkillId)?.name ?? `#${g.setSkillId}`)
+        ? localizedName(locale, "skills", g.setSkillId, setEnglish)
         : "—",
     groupName:
       g?.groupSkillId !== undefined
-        ? (catalog.skills.get(g.groupSkillId)?.name ?? `#${g.groupSkillId}`)
+        ? localizedName(locale, "skills", g.groupSkillId, groupEnglish)
         : "—",
     setLevel:
       g?.setSkillId !== undefined
@@ -390,6 +425,7 @@ export function buildReinforcementViews(
 export function buildSkillBars(
   scored: ScoredBuild,
   catalog: EquipmentCatalog,
+  locale?: LocaleDisplay,
 ): { regular: SkillBarView[]; setGroup: SkillBarView[] } {
   const regular: SkillBarView[] = [];
   const setGroup: SkillBarView[] = [];
@@ -399,9 +435,11 @@ export function buildSkillBars(
     const def = catalog.skills.get(row.skillId);
     const max = def ? maxSkillLevel(def) : row.level;
     const activeRank = def?.ranks.find((r) => r.level === row.level);
+    const nameEn = def?.name ?? `#${row.skillId}`;
     const view: SkillBarView = {
       skillId: row.skillId,
-      name: def?.name ?? `#${row.skillId}`,
+      nameEn,
+      name: localizedName(locale, "skills", row.skillId, nameEn),
       level: row.level,
       max,
       kind: row.kind,

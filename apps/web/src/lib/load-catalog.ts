@@ -6,15 +6,25 @@ import {
   type GameSnapshot,
 } from "@buildsmith/data";
 import type { EquipmentCatalog } from "@buildsmith/engine";
-import { readCachedSnapshot, writeCachedSnapshot } from "./catalog-cache";
+import {
+  readCachedCatalogBundle,
+  writeCachedCatalogBundle,
+} from "./catalog-cache";
+import {
+  nameMapsFromRows,
+  type LocaleNameMaps,
+} from "./locale-names";
 
 export type LoadedCatalog = {
   catalog: EquipmentCatalog;
   snapshot: GameSnapshot;
+  namesEs: LocaleNameMaps;
   fromCache: boolean;
 };
 
-async function fetchSnapshot(): Promise<GameSnapshot> {
+type NamedRow = { id: number; name: string };
+
+async function fetchEnglishSnapshot(): Promise<GameSnapshot> {
   const client = new MhdbClient({ locale: "en" });
   const { version } = await client.getVersion();
   const [skills, weapons, armor, decorations, charms, monsters] =
@@ -52,26 +62,44 @@ async function fetchSnapshot(): Promise<GameSnapshot> {
   });
 }
 
+/** Spanish labels only — ids match the English catalog. */
+async function fetchSpanishNameMaps(): Promise<LocaleNameMaps> {
+  const client = new MhdbClient({ locale: "es" });
+  const [skills, weapons, armor, decorations, charms] = await Promise.all([
+    client.listAll<NamedRow>("skills"),
+    client.listAll<NamedRow>("weapons"),
+    client.listAll<NamedRow>("armor"),
+    client.listAll<NamedRow>("decorations"),
+    client.listAll<NamedRow>("charms"),
+  ]);
+  return nameMapsFromRows({ skills, weapons, armor, decorations, charms });
+}
+
 export async function loadCatalog(options?: {
   forceRefresh?: boolean;
 }): Promise<LoadedCatalog> {
   if (!options?.forceRefresh) {
-    const cached = await readCachedSnapshot();
-    if (cached) {
-      const snapshot = GameSnapshotSchema.parse(cached);
+    const cached = await readCachedCatalogBundle();
+    if (cached && cached.namesEs.skills.size > 0) {
+      const snapshot = GameSnapshotSchema.parse(cached.snapshot);
       return {
         snapshot,
         catalog: toEngineCatalog(snapshot),
+        namesEs: cached.namesEs,
         fromCache: true,
       };
     }
   }
 
-  const snapshot = await fetchSnapshot();
-  await writeCachedSnapshot(snapshot);
+  const [snapshot, namesEs] = await Promise.all([
+    fetchEnglishSnapshot(),
+    fetchSpanishNameMaps(),
+  ]);
+  await writeCachedCatalogBundle(snapshot, namesEs);
   return {
     snapshot,
     catalog: toEngineCatalog(snapshot),
+    namesEs,
     fromCache: false,
   };
 }

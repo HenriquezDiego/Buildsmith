@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { GOGMA_RNG_PROFILE } from "@buildsmith/data";
 import {
   CHARM_PIN_MAX_SKILLS,
@@ -10,6 +11,7 @@ import {
   clampCharmSlotSize,
   normalizeCharmSlotPin,
 } from "../lib/charm-pins";
+import type { GameUiLocale } from "../lib/locale-names";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
@@ -17,6 +19,7 @@ import { useCatalogStore } from "../stores/catalog";
 const open = ref(true);
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
+const { locale } = useI18n();
 
 const exclude = GOGMA_RNG_PROFILE.excludeNameSubstrings.map((s) =>
   s.toLowerCase(),
@@ -27,12 +30,17 @@ function isExcluded(name: string): boolean {
   return exclude.some((x) => n.includes(x));
 }
 
+function labelForSkill(id: number, english: string): string {
+  const ui = (locale.value === "es" ? "es" : "en") as GameUiLocale;
+  return catalog.skillLabel(ui, id, english);
+}
+
 /** First talisman skill is always a weapon skill (Game8 / Mobalytics). */
 const weaponSkillOptions = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
     .filter((s) => s.kind === "weapon")
-    .map((s) => ({ id: s.id, name: s.name }))
+    .map((s) => ({ id: s.id, name: labelForSkill(s.id, s.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 
@@ -41,7 +49,7 @@ const anySkillOptions = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
     .filter((s) => s.kind === "weapon" || s.kind === "armor")
-    .map((s) => ({ id: s.id, name: s.name }))
+    .map((s) => ({ id: s.id, name: labelForSkill(s.id, s.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 
@@ -49,7 +57,7 @@ const setSkills = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
     .filter((s) => s.kind === "set" && !isExcluded(s.name))
-    .map((s) => ({ id: s.id, name: s.name }))
+    .map((s) => ({ id: s.id, name: labelForSkill(s.id, s.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 
@@ -57,7 +65,7 @@ const groupSkills = computed(() => {
   if (!catalog.catalog) return [];
   return [...catalog.catalog.skills.values()]
     .filter((s) => s.kind === "group" && !isExcluded(s.name))
-    .map((s) => ({ id: s.id, name: s.name }))
+    .map((s) => ({ id: s.id, name: labelForSkill(s.id, s.name) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 

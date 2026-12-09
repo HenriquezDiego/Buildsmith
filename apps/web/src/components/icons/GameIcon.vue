@@ -71,7 +71,7 @@ const props = withDefaults(
     /** English skill name → Fextralife wiki skill icon when available. */
     skillName?: string;
   }>(),
-  { size: 20, label: undefined, skillName: undefined },
+  { size: 20 },
 );
 
 const imgFailed = ref(false);

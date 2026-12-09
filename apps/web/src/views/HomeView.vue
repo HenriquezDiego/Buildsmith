@@ -5,6 +5,7 @@ import { DAMAGE_SCORE_ENABLED } from "@buildsmith/engine";
 import FarmFirstList from "../components/FarmFirstList.vue";
 import HunterLoadoutPanel from "../components/HunterLoadoutPanel.vue";
 import ObjectivePanel from "../components/ObjectivePanel.vue";
+import { writeStoredLocale, type GameUiLocale } from "../lib/locale-names";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
@@ -49,7 +50,9 @@ onMounted(async () => {
 });
 
 function toggleLocale(): void {
-  locale.value = locale.value === "es" ? "en" : "es";
+  const next: GameUiLocale = locale.value === "es" ? "en" : "es";
+  locale.value = next;
+  writeStoredLocale(next);
 }
 </script>
 
