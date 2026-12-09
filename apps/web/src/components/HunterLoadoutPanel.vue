@@ -155,20 +155,35 @@ const gogmaOdds = computed(() => {
         </ul>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3">
-      <!-- Equipment -->
+      <div class="loadout-body grid grid-cols-1 md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.9fr)_minmax(0,0.75fr)]">
+      <!-- Equipment: piece + its skills side by side per row -->
       <section
-        class="border-b border-gold-600/25 p-3 sm:p-4 lg:border-r lg:border-b-0"
+        class="border-b border-gold-600/25 p-3 sm:p-4 md:border-r md:border-b-0 xl:border-b-0"
         :aria-label="$t('loadout.equipment')"
       >
         <h4 class="mb-2 font-display text-xs tracking-[0.2em] text-gold-400 uppercase">
           {{ $t("loadout.equipment") }}
         </h4>
+        <div
+          class="mb-1 hidden grid-cols-[2.25rem_minmax(0,1fr)_minmax(9.5rem,1fr)_auto] gap-x-2.5 sm:grid"
+          aria-hidden="true"
+        >
+          <span />
+          <span class="text-[9px] uppercase tracking-[0.18em] text-bone-300/80">
+            {{ $t("loadout.pieceSkills") }}
+          </span>
+          <span class="border-l border-ink-700/60 pl-2.5 text-[9px] uppercase tracking-[0.18em] text-bone-300/80">
+            {{ $t("loadout.decorations") }}
+          </span>
+          <span class="text-right text-[9px] uppercase tracking-[0.18em] text-bone-300/80">
+            {{ $t("loadout.slots") }}
+          </span>
+        </div>
         <ul class="divide-y divide-ink-700/50">
           <li
             v-for="row in rows"
             :key="row.key"
-            class="loadout-equip-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-1 py-3"
+            class="loadout-equip-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-2 py-2.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_minmax(9.5rem,1fr)_auto]"
           >
             <span class="equip-icon-tile mt-0.5">
               <GameIcon
@@ -177,7 +192,9 @@ const gogmaOdds = computed(() => {
                 :label="$t(row.labelKey)"
               />
             </span>
-            <div class="min-w-0 space-y-2">
+
+            <!-- Piece + innate skills (weapon included) -->
+            <div class="min-w-0 space-y-1.5">
               <div>
                 <p class="text-[10px] uppercase tracking-[0.16em] text-bone-300">
                   {{ $t(row.labelKey) }}
@@ -188,7 +205,7 @@ const gogmaOdds = computed(() => {
               </div>
 
               <template v-if="row.key === 'weapon' && (gogma || reinforcements.length)">
-                <div class="space-y-1.5 rounded-sm bg-ink-950/50 px-2 py-1.5">
+                <div class="space-y-1 rounded-sm bg-ink-950/50 px-2 py-1.5">
                   <template v-if="gogma">
                     <p
                       v-if="gogma.focusLabel"
@@ -217,7 +234,7 @@ const gogmaOdds = computed(() => {
                   </template>
                   <div
                     v-if="reinforcements.length"
-                    class="space-y-1"
+                    class="space-y-0.5"
                   >
                     <p class="text-[9px] uppercase tracking-[0.18em] text-ember-500">
                       {{ $t("loadout.reinforcements") }}
@@ -240,77 +257,94 @@ const gogmaOdds = computed(() => {
                 </div>
               </template>
 
-              <div
+              <ul
                 v-if="row.innateSkills.length"
                 class="space-y-1"
+                :aria-label="$t('loadout.pieceSkills')"
               >
-                <p class="text-[9px] uppercase tracking-[0.18em] text-bone-300/90">
-                  {{ $t("loadout.pieceSkills") }}
-                </p>
-                <ul class="space-y-1">
-                  <li
-                    v-for="sk in row.innateSkills"
-                    :key="`${row.key}-innate-${sk.skillId}`"
-                    class="piece-skill-row flex items-center gap-1.5 text-[12px] leading-tight text-bone-100"
-                  >
-                    <GameIcon
-                      :name="skillIconName(sk.iconKind, sk.kind)"
-                      :skill-name="sk.name"
-                      :size="16"
-                    />
-                    <span class="min-w-0 truncate">
-                      <span
-                        v-if="sk.kind === 'set' || sk.kind === 'group'"
-                        class="mr-1 inline-block rounded-sm bg-gold-600/20 px-1 py-px text-[9px] uppercase tracking-wide text-gold-400"
-                      >{{ sk.kind }}</span>
-                      {{ sk.name }}
-                      <span class="ml-1 tabular-nums font-medium text-ember-400">
-                        Lv {{ sk.level }}
-                      </span>
+                <li
+                  v-for="sk in row.innateSkills"
+                  :key="`${row.key}-innate-${sk.skillId}`"
+                  class="piece-skill-row flex items-center gap-1.5 text-[12px] leading-tight text-bone-100"
+                >
+                  <GameIcon
+                    :name="skillIconName(sk.iconKind, sk.kind)"
+                    :skill-name="sk.name"
+                    :size="16"
+                  />
+                  <span class="min-w-0 leading-snug">
+                    <span
+                      v-if="sk.kind === 'set' || sk.kind === 'group'"
+                      class="mr-1 inline-block rounded-sm bg-gold-600/20 px-1 py-px text-[9px] uppercase tracking-wide text-gold-400"
+                    >{{ sk.kind }}</span>
+                    {{ sk.name }}
+                    <span class="ml-1 tabular-nums font-medium text-ember-400">
+                      Lv {{ sk.level }}
                     </span>
-                  </li>
-                </ul>
-              </div>
+                  </span>
+                </li>
+              </ul>
+            </div>
 
-              <div
+            <!-- Gems column: jewel + skills it grants -->
+            <div
+              class="loadout-piece-gems order-4 col-span-2 col-start-2 min-w-0 border-t border-ink-700/40 pt-2 sm:order-3 sm:col-span-1 sm:col-start-auto sm:border-t-0 sm:border-l sm:border-ink-700/60 sm:pt-0 sm:pl-2.5"
+              :aria-label="$t('loadout.decorations')"
+            >
+              <p class="mb-1 text-[9px] uppercase tracking-[0.18em] text-gold-500/90 sm:hidden">
+                {{ $t("loadout.decorations") }}
+              </p>
+              <ul
                 v-if="row.jewels.length"
                 class="space-y-1"
               >
-                <p class="text-[9px] uppercase tracking-[0.18em] text-gold-500/90">
-                  {{ $t("loadout.decorations") }}
-                </p>
-                <ul class="space-y-1">
-                  <li
-                    v-for="(j, ji) in row.jewels"
-                    :key="`${row.key}-${j.id}-${ji}`"
-                    class="piece-gem-row grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-1.5 text-[11px] leading-snug text-bone-300"
-                    :class="j.comfort ? 'rounded-sm border border-dashed border-moss-500/55 bg-moss-500/10 px-1 py-0.5' : ''"
+                <li
+                  v-for="(j, ji) in row.jewels"
+                  :key="`${row.key}-${j.id}-${ji}`"
+                  class="piece-gem-row space-y-1 text-[11px] leading-snug"
+                  :class="j.comfort ? 'border border-dashed border-moss-500/55 bg-moss-500/10' : ''"
+                >
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="shrink-0 tabular-nums text-gold-500">[{{ j.slot }}]</span>
+                    <span class="min-w-0 truncate text-bone-300">{{ j.name }}</span>
+                    <span
+                      v-if="j.comfort"
+                      class="shrink-0 rounded-sm bg-moss-500/25 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-moss-400"
+                      :title="$t('loadout.comfortJewelHint')"
+                    >{{ $t("loadout.comfortJewel") }}</span>
+                  </div>
+                  <ul
+                    v-if="j.skills.length"
+                    class="space-y-0.5"
                   >
-                    <span class="tabular-nums text-gold-500">[{{ j.slot }}]</span>
-                    <span class="min-w-0">
-                      <span class="flex flex-wrap items-center gap-1">
-                        <span class="truncate text-bone-100">{{ j.name }}</span>
-                        <span
-                          v-if="j.comfort"
-                          class="shrink-0 rounded-sm bg-moss-500/25 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-moss-400"
-                          :title="$t('loadout.comfortJewelHint')"
-                        >{{ $t("loadout.comfortJewel") }}</span>
+                    <li
+                      v-for="sk in j.skills"
+                      :key="`${row.key}-gem-${j.id}-${ji}-${sk.skillId}`"
+                      class="flex items-center gap-1.5 text-[12px] leading-tight text-bone-100"
+                    >
+                      <GameIcon
+                        :name="skillIconName(sk.iconKind, sk.kind)"
+                        :skill-name="sk.name"
+                        :size="16"
+                      />
+                      <span class="min-w-0 leading-snug">
+                        {{ sk.name }}
+                        <span class="ml-1 tabular-nums font-medium text-ember-400">
+                          Lv {{ sk.level }}
+                        </span>
                       </span>
-                      <span
-                        v-if="j.skillLabel"
-                        class="block truncate text-bone-300/85"
-                      >{{ j.skillLabel }}</span>
-                      <span
-                        v-if="j.comfort"
-                        class="block text-[10px] text-moss-400/90"
-                      >{{ $t("loadout.comfortJewelHint") }}</span>
-                    </span>
-                  </li>
-                </ul>
-              </div>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+              <p
+                v-else
+                class="text-[11px] text-bone-300/70"
+              >—</p>
             </div>
+
             <DecorationSlots
-              class="mt-1"
+              class="mt-0.5 justify-self-end order-3 sm:order-4"
               :slots="row.slots"
               :filled="row.filled"
               :comfort-filled="row.comfortFilled"
@@ -319,9 +353,9 @@ const gogmaOdds = computed(() => {
         </ul>
       </section>
 
-      <!-- Skills -->
+      <!-- Skills totals (beside equipment from md up) -->
       <section
-        class="border-b border-gold-600/25 p-3 sm:p-4 lg:border-r lg:border-b-0"
+        class="border-b border-gold-600/25 p-3 sm:p-4 xl:border-r xl:border-b-0"
         :aria-label="$t('loadout.skills')"
       >
         <h4 class="mb-2 font-display text-xs tracking-[0.2em] text-gold-400 uppercase">

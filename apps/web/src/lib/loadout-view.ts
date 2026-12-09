@@ -16,22 +16,25 @@ import {
   type SkillIconKind,
 } from "@buildsmith/engine";
 
-export type JewelView = {
-  id: number;
-  name: string;
-  slot: number;
-  skillLabel: string;
-  /** Reachable-mode comfort/utility jewel — highlighted as swappable. */
-  comfort?: boolean;
-};
-
-/** Innate skill on a weapon / armor / charm piece (before decorations). */
+/** Skill grant on a piece or jewel (for icons + level). */
 export type PieceSkillView = {
   skillId: number;
   name: string;
   level: number;
   kind: string;
   iconKind?: SkillIconKind;
+};
+
+export type JewelView = {
+  id: number;
+  name: string;
+  slot: number;
+  /** Structured grants for UI icons (same shape as piece innate skills). */
+  skills: PieceSkillView[];
+  /** Flat label kept for tests / compact fallbacks. */
+  skillLabel: string;
+  /** Reachable-mode comfort/utility jewel — highlighted as swappable. */
+  comfort?: boolean;
 };
 
 export type SlotView = {
@@ -113,19 +116,15 @@ function jewelViewFor(
   comfortLeft: number[],
 ): JewelView {
   const deco = catalog.decorations.get(decoId);
-  const skillBits =
-    deco?.skills
-      .map((g) => {
-        const name = catalog.skills.get(g.skillId)?.name ?? `#${g.skillId}`;
-        return `${name} ${g.level}`;
-      })
-      .join(", ") ?? "";
+  const skills = innateSkillsFor(deco?.skills ?? [], catalog);
+  const skillLabel = skills.map((s) => `${s.name} ${s.level}`).join(", ");
   const comfort = takeComfortMark(decoId, comfortLeft);
   return {
     id: decoId,
     name: deco?.name ?? `#${decoId}`,
     slot: deco?.slot ?? 0,
-    skillLabel: skillBits,
+    skills,
+    skillLabel,
     ...(comfort ? { comfort: true } : {}),
   };
 }

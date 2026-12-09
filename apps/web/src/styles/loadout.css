@@ -58,9 +58,13 @@
   border-bottom: none;
 }
 
+.loadout-piece-gems {
+  align-self: stretch;
+}
+
 .piece-skill-row,
 .piece-gem-row {
-  padding: 0.15rem 0.4rem;
+  padding: 0.2rem 0.4rem;
   border-radius: 2px;
 }
 
