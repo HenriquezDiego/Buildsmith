@@ -2,7 +2,9 @@
   "home": {
     "headline": "Planificador endgame",
     "damageDeferred": "El cálculo de daño esperado está desactivado hasta tener motion values verificados.",
-    "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO."
+    "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO.",
+    "githubProfile": "GitHub",
+    "madeBy": "Hecho por"
   },
   "loadout": {
     "tiers": "Nivel de build",

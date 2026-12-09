@@ -2,6 +2,11 @@
   "name": "buildsmith",
   "private": true,
   "type": "module",
+  "author": "Diego Henriquez <https://github.com/HenriquezDiego>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HenriquezDiego/Buildsmith.git"
+  },
   "packageManager": "pnpm@9.15.4",
   "engines": {
     "node": ">=22"

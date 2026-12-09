@@ -2,6 +2,8 @@
 
 Generador de builds para Monster Hunter Wilds (Vue 3 + motor TypeScript). Monorepo pnpm.
 
+**Author:** [Diego Henriquez](https://github.com/HenriquezDiego) · [HenriquezDiego/Buildsmith](https://github.com/HenriquezDiego/Buildsmith)
+
 ## Packages
 
 | Path | Role |
