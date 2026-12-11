@@ -54,6 +54,16 @@ describe("META_PROFILES", () => {
     );
   });
 
+  it("dual-blades-comfort lifts Demon Gauge comfort above Crit Element and adds Evade Window", () => {
+    const comfort = META_PROFILES.find((p) => p.id === "dual-blades-comfort")!;
+    const w = (n: string) =>
+      comfort.targets.find((t) => t.skillName === n)?.weight ?? 0;
+    expect(w("Power Prolonger")).toBeGreaterThan(w("Critical Element"));
+    expect(w("Evade Window")).toBeGreaterThan(0);
+    expect(comfort.targets.some((t) => t.skillName === "Evade Extender")).toBe(false);
+    expect(w("Critical Boost")).toBeGreaterThan(w("Power Prolonger"));
+  });
+
   it("gunlance-comfort adds Guard Up and caps Guard/Earplugs at 3", () => {
     const comfort = META_PROFILES.find((p) => p.id === "gunlance-comfort")!;
     const level = (n: string) =>

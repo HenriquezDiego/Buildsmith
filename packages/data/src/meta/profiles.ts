@@ -274,20 +274,29 @@ const RAW: MetaProfile[] = [
   },
   {
     id: "dual-blades-comfort",
-    name: "Dual Blades — Comfort (Constitution)",
+    name: "Dual Blades — Comfort (Power Prolonger, Focus, Evade Window, Con)",
     weaponKind: "dual-blades",
     description:
-      "Same baseline with Constitution soft-cap emphasized for Demon Mode stamina / Perfect Dodge uptime.",
-    targets: baselineTargets("dual-blades").map((t) => {
-      if (t.skillName === "Constitution") return { ...t, usefulLevel: 3 };
-      return t;
-    }),
+      "Same offense cores plus the §1.3 comfort package: Power Prolonger / Focus for Demon Gauge and Demon Boost uptime, Evade Window for Perfect Dodges, Constitution for dodge stamina. No Evade Extender (FAQ: overshoots).",
+    targets: [
+      ...baselineTargets("dual-blades").map((t) => {
+        if (t.skillName === "Power Prolonger") return { ...t, weight: 2.4 };
+        if (t.skillName === "Focus") return { ...t, weight: 2.2 };
+        if (t.skillName === "Constitution") {
+          return { ...t, weight: 1.9, usefulLevel: 3 };
+        }
+        return t;
+      }),
+      { skillName: "Evade Window", weight: 2.0, usefulLevel: 3 },
+    ],
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority dual-blades-baseline-tu4 comfort overlay — Wilds Dual Blades Guide §1.3 Constitution",
-      consultedAt: "2026-12-09",
+        "WeaponSkillPriority dual-blades-baseline-tu4 comfort overlay — Wilds Dual Blades Guide §1.3 Comfort Skills / FAQ §7.6 Evade Window",
+      consultedAt: "2026-12-11",
       patch: "TU4",
+      notes:
+        "§1.3: Demon Gauge use makes Focus / Power Prolonger more useful; PP also extends Demon Boost. FAQ: Evade Window is utility (Demon Boost uptime); Tumbler (Hi) meal gives pseudo EW3 and does not stack.",
     },
   },
   {
