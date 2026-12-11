@@ -159,6 +159,14 @@ export function effectivePriorityRows(
       ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
     });
   }
+  if (!includeElement) {
+    for (const t of weaponExpertPackFor(weaponKind)?.rawOverlay ?? []) {
+      bump(t.skillName, t.weight, map.get(t.skillName)?.role ?? "core", {
+        replace: true,
+        ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+      });
+    }
+  }
   if (
     weaponKind === "heavy-bowgun" &&
     hbgSpecialAmmo &&
@@ -242,6 +250,15 @@ export function targetsForElement(
 
   if (gogmaFocus) {
     for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
+      push(t.skillName, t.weight, {
+        replace: true,
+        ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+      });
+    }
+  }
+
+  if (!includeElement) {
+    for (const t of weaponExpertPackFor(weaponKind)?.rawOverlay ?? []) {
       push(t.skillName, t.weight, {
         replace: true,
         ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),

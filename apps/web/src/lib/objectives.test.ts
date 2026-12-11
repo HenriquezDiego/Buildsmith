@@ -72,6 +72,23 @@ describe("effectivePriorityRows", () => {
     expect(rows.find((r) => r.skillName === "Artillery")).toBeUndefined();
   });
 
+  it("applies the Bow raw Anti-Arkveld overlay only on the raw objective", () => {
+    const w = (element: "raw" | "dragon", name: string) =>
+      effectivePriorityRows("bow", element, "attack").find(
+        (r) => r.skillName === name,
+      )?.weight ?? 0;
+    expect(w("raw", "Counterstrike")).toBeGreaterThan(w("raw", "Peak Performance"));
+    expect(w("raw", "Attack Boost")).toBeGreaterThan(2);
+    expect(w("dragon", "Peak Performance")).toBeGreaterThan(
+      w("dragon", "Counterstrike"),
+    );
+    expect(
+      effectivePriorityRows("bow", "raw", "attack").find(
+        (r) => r.skillName === "Critical Boost",
+      )?.usefulLevel,
+    ).toBe(5);
+  });
+
   it("raises LS Burst to 5 only on Element Focus (full element)", () => {
     const burst = (focus: "attack" | "element") =>
       effectivePriorityRows("long-sword", "water", focus).find(

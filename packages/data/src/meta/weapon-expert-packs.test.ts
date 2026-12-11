@@ -41,6 +41,11 @@ function effectiveNames(
       map.set(row.skillName, row.weight);
     }
   }
+  if (!includeElement) {
+    for (const row of weaponExpertPackFor(weaponKind)?.rawOverlay ?? []) {
+      map.set(row.skillName, row.weight);
+    }
+  }
   return map;
 }
 
@@ -234,6 +239,16 @@ describe("bow expert pack (MHGH Compendium)", () => {
     for (const name of ["Piercing Shots", "Carving Master", "Diversion"]) {
       expect(pack().dpsNeverSkills).toContain(name);
     }
+  });
+
+  it("raw Anti-Arkveld overlay: CB5 + Antivirus + CS3 + AB over Peak / Tetrad", () => {
+    const raw = effectiveNames("bow", { element: false });
+    expect(raw.get("Critical Boost")!).toBeGreaterThan(raw.get("Burst")!);
+    expect(raw.get("Counterstrike")!).toBeGreaterThan(raw.get("Peak Performance")!);
+    expect(raw.get("Attack Boost")!).toBeGreaterThan(raw.get("Tetrad Shot")!);
+    const ele = effectiveNames("bow", { element: true });
+    expect(ele.get("Peak Performance")!).toBeGreaterThan(ele.get("Counterstrike")!);
+    expect(ele.get("Attack Boost")!).toBeLessThan(1);
   });
 });
 

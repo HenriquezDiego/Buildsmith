@@ -1,5 +1,6 @@
 import type { MetaProfile } from "./schema.js";
 import { MetaProfileSchema } from "./schema.js";
+import { weaponExpertPackFor } from "./weapon-expert-packs.js";
 import {
   targetsFromWeaponPriority,
   weaponSkillPriorityFor,
@@ -56,20 +57,29 @@ const RAW: MetaProfile[] = [
     name: "Bow — Raw / affinity (baseline)",
     weaponKind: "bow",
     description:
-      "Anti-Arkveld / raw path: drops Crit Element / Coalescence / Charge Master; keep WEX/Agitator/Crit Boost/Burst/Peak.",
-    targets: baselineTargets("bow").filter((t) => {
-      const base = weaponSkillPriorityFor("bow");
-      const role = base?.priorities.find((p) => p.skillName === t.skillName)
-        ?.role;
-      return role !== "element";
-    }),
+      "Anti-Arkveld / raw path: drops Crit Element / Coalescence / Charge Master; CB5 on the bow + WEX/Agitator + Gore/Antivirus3 + Counterstrike3 + Attack Boost; Peak / Tetrad / Ballistics drop.",
+    targets: (() => {
+      const overlay = new Map(
+        (weaponExpertPackFor("bow")?.rawOverlay ?? []).map((t) => [t.skillName, t]),
+      );
+      return baselineTargets("bow")
+        .filter((t) => {
+          const base = weaponSkillPriorityFor("bow");
+          const role = base?.priorities.find((p) => p.skillName === t.skillName)
+            ?.role;
+          return role !== "element";
+        })
+        .map((t) => ({ ...t, ...overlay.get(t.skillName) }))
+        .sort((a, b) => b.weight - a.weight);
+    })(),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority bow-baseline-tu4 (raw filter) — Bow Compendium Raw DPS Anti-Arkveld",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
-      notes: "Eat Black Belt Hi when Con≤2; Con5 comfort uses no shroom stamina food.",
+        "WeaponSkillPriority bow-baseline-tu4 (raw filter) + bow expert pack rawOverlay — Bow Compendium Raw DPS / Comfort Anti-Arkveld; https://www.mhwildsbuild.com/builds/bow-raw-crit-arkveld",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
+      notes:
+        "Eat Black Belt Hi when Con≤2; Con5 comfort uses no shroom stamina food. Compendium: Counterstrike procs on Arkveld arm slams / swipes / drags.",
     },
   },
   {

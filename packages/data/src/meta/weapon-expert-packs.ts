@@ -54,6 +54,12 @@ export type WeaponExpertPack = {
   softCaps: Readonly<Record<string, number>>;
   /** Element Attack target when an element is selected; default weight 3, level 3. */
   elementAttack?: { weight: number; usefulLevel: number };
+  /** Replaces baseline / Focus weights when no element skills apply (raw objective). */
+  rawOverlay?: ReadonlyArray<{
+    skillName: string;
+    weight: number;
+    usefulLevel?: number;
+  }>;
   /** Preferred set/group skill names for notes + audits. */
   preferredSets: readonly string[];
   preferredGroups: readonly string[];
@@ -101,6 +107,18 @@ const PACKS: readonly WeaponExpertPack[] = [
       Coalescence: 3,
       "Critical Element": 3,
     },
+    // Raw Anti-Arkveld (Compendium Raw DPS/Comfort; RageGaming raw crit set): Crit Boost 5 on
+    // the bow via Critical Jewels, Gore + Antivirus3, CS3 (procs on Arkveld arm attacks), AB4.
+    // No Gog 4p shield → Peak drops; Crit jewels displace Tetrad / Ballistics.
+    rawOverlay: [
+      { skillName: "Critical Boost", weight: 3.3, usefulLevel: 5 },
+      { skillName: "Antivirus", weight: 2.9, usefulLevel: 3 },
+      { skillName: "Counterstrike", weight: 2.6, usefulLevel: 3 },
+      { skillName: "Attack Boost", weight: 2.2 },
+      { skillName: "Peak Performance", weight: 1.9, usefulLevel: 5 },
+      { skillName: "Ballistics", weight: 1.6, usefulLevel: 3 },
+      { skillName: "Tetrad Shot", weight: 1.5, usefulLevel: 1 },
+    ],
     preferredSets: [
       "Gogmapocalypse",
       "Ebony Odogaron's Power",
@@ -139,12 +157,16 @@ const PACKS: readonly WeaponExpertPack[] = [
       },
       {
         id: "bow-raw-ark",
-        label: "Raw Anti-Arkveld path drops element role skills (BBHi)",
+        label:
+          "Raw Anti-Arkveld — CB5 + WEX/Agi + Gore/Antivirus3 + CS3 + AB; drops element role skills (BBHi)",
         mustInclude: [
           "Weakness Exploit",
           "Agitator",
           "Critical Boost",
           "Burst",
+          "Antivirus",
+          "Counterstrike",
+          "Attack Boost",
         ],
         mustExclude: ["Critical Element", "Charge Master", "Piercing Shots"],
       },
@@ -154,6 +176,8 @@ const PACKS: readonly WeaponExpertPack[] = [
       "https://mobalytics.gg/mhw/builds/endgame-bow-meta",
       "https://www.reddit.com/r/MonsterHunterMeta/comments/1qgputy/which_set_bonuses_do_i_want_for_a_gogma_bow/",
       "https://game8.co/games/Monster-Hunter-Wilds/archives/514592",
+      "https://www.mhwildsbuild.com/builds/bow-raw-crit-arkveld",
+      "https://www.youtube.com/watch?v=fF_4I4Mtoa4",
     ],
     consultedAt: "2026-12-11",
     patch: "TU4",
