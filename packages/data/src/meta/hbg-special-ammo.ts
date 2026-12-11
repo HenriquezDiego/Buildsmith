@@ -85,15 +85,17 @@ export function hbgSpecialAmmoOverlay(
   }
 
   if (special === "wyvernpiercer") {
-    // Long pierce ticks — Ballistics + gauge + Pierce ammo (guide §6.1.2).
+    // Long pierce ticks — Ballistics + gauge + SAB. Piercing Shots only buffs standard
+    // Pierce Ammo (left to the Focus overlay); Artillery doesn't touch Piercer.
+    // TU4 added Piercer to the bonus-damage move pool, so crit skills count.
     return [
       { skillName: "Ballistics", weight: 3.45, usefulLevel: 3 },
       { skillName: "Special Ammo Boost", weight: 3.3, usefulLevel: 2 },
       { skillName: "Focus", weight: 3.2, usefulLevel: 3 },
-      { skillName: "Piercing Shots", weight: 3.1 },
+      { skillName: "Agitator", weight: 3.15 },
       { skillName: "Opening Shot", weight: 2.8, usefulLevel: 3 },
-      { skillName: "Artillery", weight: 2.6, usefulLevel: 3 },
-      { skillName: "Critical Boost", weight: 1.55 },
+      { skillName: "Critical Boost", weight: 2.6 },
+      { skillName: "Artillery", weight: 0.3, usefulLevel: 3 },
     ];
   }
 

@@ -100,12 +100,19 @@ describe("HBG priority audit (baseline vs overlays)", () => {
     expect(w.get("Piercing Shots") ?? 0).toBeGreaterThan(0);
   });
 
-  it("Wyvernpiercer restores Ballistics + SAB + Focus + Pierce", () => {
+  it("Wyvernpiercer restores Ballistics + SAB + Focus (Pierce Shots only via ammo overlay)", () => {
     const w = effectiveNames("wyvernpiercer", "affinity");
     expect(w.get("Ballistics") ?? 0).toBeGreaterThan(3);
     expect(w.get("Special Ammo Boost") ?? 0).toBeGreaterThan(3);
     expect(w.get("Focus") ?? 0).toBeGreaterThan(3);
+    // Standard Pierce Ammo still benefits (Affinity Focus overlay).
     expect(w.get("Piercing Shots") ?? 0).toBeGreaterThan(2.5);
+    const overlay = hbgSpecialAmmoOverlay("wyvernpiercer").map((r) => r.skillName);
+    expect(overlay).not.toContain("Piercing Shots");
+    expect(
+      hbgSpecialAmmoOverlay("wyvernpiercer").find((r) => r.skillName === "Artillery")!
+        .weight,
+    ).toBeLessThan(1);
   });
 
   it("Wyverncounter leads with Counterstrike + Agitator + Focus/SAB/Artillery (OG demoted)", () => {

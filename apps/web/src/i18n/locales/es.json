@@ -206,7 +206,7 @@
       "wyvernheart": "Wyvernheart",
       "wyvernheartHint": "Primario raw: SAB + Focus + Crit Boost (Heart hace crítico; Artillery no aplica); gauge con focus strikes.",
       "wyvernpiercer": "Wyvernpiercer",
-      "wyvernpiercerHint": "Primario situacional: Ballistics + SAB + Focus + Pierce.",
+      "wyvernpiercerHint": "Primario situacional: Ballistics + SAB + Focus (Piercing Shots solo sube la Pierce Ammo normal).",
       "wyverncounter": "Wyverncounter (offset)",
       "wyverncounterHint": "Offset: Counterstrike + Agitator + Focus/SAB/Artillery + Burst 1 (los offsets no activan Offensive Guard)."
     }
