@@ -35,6 +35,15 @@ describe("targetsForElement", () => {
     expect(waterAttack("sword-shield")!.weight).toBeLessThan(og!.weight);
   });
 
+  it("lets Gunlance gem Element Attack 1 when an element is selected, never on raw", () => {
+    const gl = (element: "water" | "raw") =>
+      targetsForElement(catalog, element, "gunlance", "attack").find(
+        (t) => t.skillId === 1,
+      );
+    expect(gl("water")).toMatchObject({ weight: 1.75, usefulLevel: 1 });
+    expect(gl("raw")).toBeUndefined();
+  });
+
   it("keeps the default Element Attack 3 target on element weapons", () => {
     expect(waterAttack("dual-blades")).toMatchObject({ weight: 3, usefulLevel: 3 });
   });

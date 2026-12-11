@@ -53,7 +53,7 @@ export function wantsElementSkills(
   gogmaFocus?: GogmaFocus,
 ): boolean {
   if (element === "raw") return false;
-  // GL damage is overwhelmingly shelling (raw); no elemental objective path.
+  // GL damage is overwhelmingly shelling (raw); only the Element Attack gem survives (expert pack).
   if (weaponKind === "gunlance") return false;
   if (
     (weaponKind === "light-bowgun" ||
@@ -218,13 +218,13 @@ export function targetsForElement(
     targets.push(row);
   };
 
-  if (includeElement && element !== "raw") {
-    const eleAttack = weaponExpertPackFor(weaponKind)?.elementAttack ?? {
-      weight: 3,
-      usefulLevel: 3,
-    };
-    push(ELEMENT_SKILL_NAMES[element], eleAttack.weight, {
-      usefulLevel: eleAttack.usefulLevel,
+  const eleAttack = weaponExpertPackFor(weaponKind)?.elementAttack;
+  if (
+    element !== "raw" &&
+    (includeElement || eleAttack?.withoutElementSkills === true)
+  ) {
+    push(ELEMENT_SKILL_NAMES[element], eleAttack?.weight ?? 3, {
+      usefulLevel: eleAttack?.usefulLevel ?? 3,
     });
   }
 

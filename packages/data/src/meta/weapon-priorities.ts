@@ -482,7 +482,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "Cross-check 2026-12 (Mobalytics TU4, Game8, nixzxin, QuestDuo): Artillery3 + Load Shells2 + OG3 + Burst5 + Agitator + CS3 + Attack Boost 4–5. Normal (Attack Focus) vs Wide (Element Focus) is near-even and playstyle-dependent (Wide for charged shells / Wyvern's Fire spam). TU4 best weapon = Auguring Omen (Gogma). Shelling is raw-only — no elemental objective. Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
+        "Cross-check 2026-12 (Mobalytics TU4, Game8, nixzxin, QuestDuo): Artillery3 + Load Shells2 + OG3 + Burst5 + Agitator + CS3 + Attack Boost 4–5. Normal (Attack Focus) vs Wide (Element Focus) is near-even and playstyle-dependent (Wide for charged shells / Wyvern's Fire spam). TU4 best weapon = Auguring Omen (Gogma). Shelling is raw — no Crit Element / Coalescence; with an element selected only the Element Attack 1 gem is added (Mobalytics: Guardian/Elem over Guardian/Handicraft). Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
     },
   },
   {

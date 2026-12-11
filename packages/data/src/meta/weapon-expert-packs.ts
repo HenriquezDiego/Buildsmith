@@ -52,8 +52,15 @@ export type WeaponExpertPack = {
   dpsNeverSkills: readonly string[];
   /** Soft-caps called out for audits (skill → usefulLevel). */
   softCaps: Readonly<Record<string, number>>;
-  /** Element Attack target when an element is selected; default weight 3, level 3. */
-  elementAttack?: { weight: number; usefulLevel: number };
+  /**
+   * Element Attack target when an element is selected; default weight 3, level 3.
+   * `withoutElementSkills` keeps it even when the rest of the element package is stripped.
+   */
+  elementAttack?: {
+    weight: number;
+    usefulLevel: number;
+    withoutElementSkills?: boolean;
+  };
   /** Replaces baseline / Focus weights when no element skills apply (raw objective). */
   rawOverlay?: ReadonlyArray<{
     skillName: string;
@@ -430,6 +437,9 @@ const PACKS: readonly WeaponExpertPack[] = [
       Burst: 5,
       "Attack Boost": 5,
     },
+    // TU4 buffed GL element / Wyrmstake crits; Mobalytics: Guardian/Elem over Guardian/Handicraft
+    // is slightly more damage. Crit Element / Coalescence stay out (shelling is raw).
+    elementAttack: { weight: 1.75, usefulLevel: 1, withoutElementSkills: true },
     preferredSets: ["Nu Udra's Mutiny", "Gogmapocalypse"],
     preferredGroups: ["Lord's Soul"],
     referenceBuilds: [
@@ -458,7 +468,7 @@ const PACKS: readonly WeaponExpertPack[] = [
     consultedAt: "2026-12-11",
     patch: "TU4",
     notes:
-      "Shelling is raw-only — no elemental objective. Attack→Normal, Affinity→Long, Element Focus→Wide shelling.",
+      "Shelling is raw — no Crit Element / Coalescence; an element only adds the Element Attack 1 gem (Guardian/Elem). Attack→Normal, Affinity→Long, Element Focus→Wide shelling.",
   },
   {
     weaponKind: "long-sword",
