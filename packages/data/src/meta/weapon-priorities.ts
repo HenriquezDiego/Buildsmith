@@ -631,29 +631,30 @@ const RAW: WeaponSkillPriority[] = [
         usefulLevel: 3,
       },
       { rank: 8, skillName: "Agitator", weight: 2.7, role: "core" },
-      // §1.3 / combos: Focus + Power Prolonger sustain Demon Gauge / Demon Boost.
-      {
-        rank: 9,
-        skillName: "Power Prolonger",
-        weight: 2.45,
-        role: "weapon",
-        usefulLevel: 3,
-      },
+      // §2.3: Crit Eye 3 talisman is the primary meta charm; every TU4 set runs CE3.
+      { rank: 9, skillName: "Critical Eye", weight: 2.55, role: "core" },
       {
         rank: 10,
-        skillName: "Focus",
-        weight: 2.25,
-        role: "weapon",
-        usefulLevel: 3,
-      },
-      {
-        rank: 11,
         skillName: "Critical Element",
         weight: 2.15,
         role: "element",
         usefulLevel: 3,
       },
-      { rank: 12, skillName: "Critical Eye", weight: 1.55, role: "filler" },
+      // §1.3 comfort section: Focus / Power Prolonger ease Demon Gauge upkeep; no meta set gems them.
+      {
+        rank: 11,
+        skillName: "Power Prolonger",
+        weight: 1.5,
+        role: "comfort",
+        usefulLevel: 3,
+      },
+      {
+        rank: 12,
+        skillName: "Focus",
+        weight: 1.4,
+        role: "comfort",
+        usefulLevel: 3,
+      },
       {
         rank: 13,
         skillName: "Constitution",
@@ -688,11 +689,11 @@ const RAW: WeaponSkillPriority[] = [
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "Wilds Dual Blades Guide (Pilgrim2092 / KreaTV1 / OreoPancakes) — §2.1 Gogma Focus / §1.3 uptimes / §4 Endgame / FAQ §7.6 skill priority (https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc); https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta",
-      consultedAt: "2026-12-09",
+        "Wilds Dual Blades Guide (Pilgrim2092 / KreaTV1 / OreoPancakes) — §2.1 Gogma Focus / §1.3 uptimes / §4 Endgame / FAQ §7.6 skill priority (https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc); https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta; https://nixzxin.com/builds/gallery/db-ele; https://www.icy-veins.com/monster-hunter-wilds/dual-blades-high-rank-builds",
+      consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "Best weapon = Eternal Cusp (Gogma). Element Focus wins; Attack/Affinity Focus are DPS downgrades (§2.1). Weapon gems Crit Boost + Master's Touch + Ele Attack/Handicraft. TU4.1 armor = Gore Magala's Tyranny + Lord's Soul + Antivirus; Burst always maxed (§1.3). Max Might only ~10% uptime without Second Wind — not default DPS. FAQ: Evade Extender often overshoots.",
+        "Guide v1.041 §2.3: Crit Eye 3 (1W) talisman is the primary meta charm — Mobalytics / nixzxin / Icy Veins / Reddit TU4 sets all run CE3. Focus / Power Prolonger sit in the §1.3 comfort discussion and appear in no meta set. Best weapon = Eternal Cusp (Gogma). Element Focus wins; Attack/Affinity Focus are DPS downgrades (§2.1). Weapon gems Crit Boost + Master's Touch + Ele Attack/Handicraft. TU4.1 armor = Gore Magala's Tyranny + Lord's Soul + Antivirus; Burst always maxed (§1.3). Max Might only ~10% uptime without Second Wind — not default DPS. FAQ: Evade Extender often overshoots.",
     },
   },
   {

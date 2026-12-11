@@ -560,6 +560,8 @@ const PACKS: readonly WeaponExpertPack[] = [
           "Weakness Exploit",
           "Counterstrike",
           "Critical Element",
+          "Critical Eye",
+          "Antivirus",
         ],
         mustExclude: ["Maximum Might", "Evade Extender"],
       },
@@ -567,11 +569,13 @@ const PACKS: readonly WeaponExpertPack[] = [
     sources: [
       "https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc",
       "https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta",
+      "https://nixzxin.com/builds/gallery/db-ele",
+      "https://www.icy-veins.com/monster-hunter-wilds/dual-blades-high-rank-builds",
     ],
-    consultedAt: "2026-12-09",
+    consultedAt: "2026-12-11",
     patch: "TU4",
     notes:
-      "Eternal Cusp Element Focus (§2.1). FAQ §7.6: Burst1→AR1→WEX→CS1→Burst2–5→Agitator→CS3→AR2–5. Burst always maxed. Gore+Lord's Soul+Antivirus. Focus/Power Prolonger for Demon Gauge/Boost.",
+      "Eternal Cusp Element Focus (§2.1). FAQ §7.6: Burst1→AR1→WEX→CS1→Burst2–5→Agitator→CS3→AR2–5. Burst always maxed. Gore+Lord's Soul+Antivirus. Crit Eye 3 talisman is meta (§2.3). Focus/Power Prolonger are Demon Gauge comfort only.",
   },
   {
     weaponKind: "sword-shield",

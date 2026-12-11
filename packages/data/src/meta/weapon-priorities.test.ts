@@ -223,6 +223,11 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(cs.usefulLevel).toBe(3);
     expect(pp.usefulLevel).toBe(3);
     expect(focus.usefulLevel).toBe(3);
+    // §2.3: Crit Eye 3 talisman is meta; Focus / PP are comfort only.
+    expect(by("Critical Eye").weight).toBeGreaterThan(by("Critical Element").weight);
+    expect(by("Critical Element").weight).toBeGreaterThan(pp.weight);
+    expect(pp.role).toBe("comfort");
+    expect(focus.role).toBe("comfort");
     // FAQ: AR1 before WEX block; CS1 before finishing Burst/Agitator stack.
     expect(ar.weight).toBeGreaterThan(wex.weight);
     expect(wex.weight).toBeGreaterThan(cs.weight);
@@ -232,7 +237,10 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(coal.weight).toBeLessThan(1.2);
     expect(crit.weight).toBeGreaterThan(attack.weight);
     expect(db.attribution.source).toMatch(/Dual Blades Guide|Eternal Cusp/);
-    expect(db.attribution.notes).toMatch(/Element Focus|Lord's Soul|Max Might/);
+    expect(db.attribution.tag).toBe("NO_VERIFICADO");
+    if (db.attribution.tag === "NO_VERIFICADO") {
+      expect(db.attribution.notes).toMatch(/Element Focus|Lord's Soul|Max Might/);
+    }
   });
 
   it("prioritizes Crit Boost, Offensive Guard, and Burst1 on Sword & Shield", () => {
