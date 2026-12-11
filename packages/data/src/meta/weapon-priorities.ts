@@ -339,7 +339,6 @@ const RAW: WeaponSkillPriority[] = [
         role: "element",
         usefulLevel: 1,
       },
-      // Wyverncounter overlay re-adds OG for offset play.
       {
         rank: 12,
         skillName: "Offensive Guard",
@@ -384,7 +383,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-12-11",
       patch: "TU4.5",
       notes:
-        "MHGH HBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening; armor Agitator5 → Max Might3 (Normal/Spread only) → Burst1 → LP/WEX → Flayer1 → Antivirus3 → Counterstrike3. Tetrad/OG are elemental-table only. Baseline = shared DPS (Agitator/MaxMight/Peak/Burst1/Antivirus + Opening/Ballistics). Element path adds Coalescence/Crit Element/OG. Ammo via Gogma Focus (Attack≈Spread, Affinity≈Pierce, Element≈ele table). Wyvernblast → Artillery3/SAB2/Focus3 (+ Peak/Counterstrike); Wyverncounter → Offensive Guard + Counterstrike + Focus/SAB. No Constitution in DPS beam. Trembling Hels (ele/hybrid); Insurrection Cannon (raw Spread).",
+        "MHGH HBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening; armor Agitator5 → Max Might3 (Normal/Spread only) → Burst1 → LP/WEX → Flayer1 → Antivirus3 → Counterstrike3. Tetrad/OG are elemental-table only. Baseline = shared DPS (Agitator/MaxMight/Peak/Burst1/Antivirus + Opening/Ballistics). Element path adds Coalescence/Crit Element/OG. Ammo via Gogma Focus (Attack≈Spread, Affinity≈Pierce, Element≈ele table). Wyvernblast → Artillery3/SAB2/Focus3 (+ Peak/Counterstrike); Wyverncounter → Counterstrike + Agitator + Focus/SAB/Artillery + Burst1 (offsets don't proc OG). No Constitution in DPS beam. Trembling Hels (ele/hybrid); Insurrection Cannon (raw Spread).",
     },
   },
   {

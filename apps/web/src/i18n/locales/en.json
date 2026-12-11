@@ -208,7 +208,7 @@
       "wyvernpiercer": "Wyvernpiercer",
       "wyvernpiercerHint": "Situational primary: Ballistics + SAB + Focus + Pierce.",
       "wyverncounter": "Wyverncounter (offset)",
-      "wyverncounterHint": "Offset: Counterstrike + Offensive Guard + Focus/SAB (no Artillery)."
+      "wyverncounterHint": "Offset: Counterstrike + Agitator + Focus/SAB/Artillery + Burst 1 (offsets don't proc Offensive Guard)."
     }
   }
 }

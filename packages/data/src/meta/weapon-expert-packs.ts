@@ -334,15 +334,16 @@ const PACKS: readonly WeaponExpertPack[] = [
       },
       {
         id: "hbg-wyverncounter",
-        label: "Wyverncounter offset — Offensive Guard + Counterstrike + Focus/SAB",
+        label: "Wyverncounter offset — Counterstrike + Agitator + Focus/SAB/Artillery + Burst1",
         mustInclude: [
-          "Offensive Guard",
           "Counterstrike",
+          "Agitator",
           "Focus",
           "Special Ammo Boost",
-          "Agitator",
+          "Artillery",
+          "Burst",
         ],
-        mustExclude: ["Constitution", "Artillery"],
+        mustExclude: ["Constitution"],
       },
       {
         id: "hbg-ele",
@@ -377,7 +378,7 @@ const PACKS: readonly WeaponExpertPack[] = [
     consultedAt: "2026-12-11",
     patch: "TU4.5",
     notes:
-      "MHGH §1.1: pick Special Ammo in UI — none (Spread/ele), Wyvernblast (Artillery/SAB/Focus), Wyverncounter (OG+Counterstrike), Heart/Piercer. Element preferred most matchups; Attack Focus for raw Spread/Insurrection. Never gem Constitution.",
+      "MHGH §1.1: pick Special Ammo in UI — none (Spread/ele), Wyvernblast (Artillery/SAB/Focus), Wyverncounter (Counterstrike/Agitator + Focus/SAB/Artillery; AngBata 11 offset set), Heart/Piercer. Element preferred most matchups; Attack Focus for raw Spread/Insurrection. Never gem Constitution.",
   },
   {
     weaponKind: "gunlance",

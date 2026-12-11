@@ -104,16 +104,18 @@ describe("HBG priority audit (baseline vs overlays)", () => {
     expect(w.get("Piercing Shots") ?? 0).toBeGreaterThan(2.5);
   });
 
-  it("Wyverncounter restores Offensive Guard + Counterstrike + SAB (no Artillery)", () => {
+  it("Wyverncounter leads with Counterstrike + Agitator + Focus/SAB/Artillery (OG demoted)", () => {
     const w = effectiveNames("wyverncounter", "attack");
     for (const row of hbgSpecialAmmoOverlay("wyverncounter")) {
       w.set(row.skillName, row.weight);
     }
-    expect(w.get("Offensive Guard") ?? 0).toBeGreaterThan(3);
     expect(w.get("Counterstrike") ?? 0).toBeGreaterThan(3);
+    expect(w.get("Agitator") ?? 0).toBeGreaterThan(3);
     expect(w.get("Special Ammo Boost") ?? 0).toBeGreaterThan(2.5);
     expect(w.get("Focus") ?? 0).toBeGreaterThan(3);
-    expect(w.get("Artillery") ?? 0).toBe(0);
+    expect(w.get("Artillery") ?? 0).toBeGreaterThan(2.5);
+    // Offsets don't proc Offensive Guard (timed guard only).
+    expect(w.get("Offensive Guard") ?? 0).toBeLessThan(2);
   });
 
   it("none omits ignition package but keeps Focus ammo skills", () => {

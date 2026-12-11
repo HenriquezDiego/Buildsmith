@@ -94,16 +94,19 @@ export function hbgSpecialAmmoOverlay(
     ];
   }
 
-  // wyverncounter — offset / Perfect Guard (secondary special; exclusive vs blast).
-  // Guide: Counterstrike procs off offsets; Focus for gauge; SAB on special damage.
-  // Community offset sets also stack Agitator. No Artillery listed for counter.
+  // wyverncounter — offset (secondary special; exclusive vs blast).
+  // AngBata 11 offset set: CS3 > Agi5 > Focus3 > SAB2 > Artillery3, Burst1 mandatory,
+  // Attack Boost as upgrade. Offsets proc Counterstrike but NOT Offensive Guard
+  // (OG needs a timed guard).
   return [
     { skillName: "Counterstrike", weight: 3.55, usefulLevel: 3 },
-    { skillName: "Offensive Guard", weight: 3.4, usefulLevel: 3 },
-    { skillName: "Focus", weight: 3.25, usefulLevel: 3 },
-    { skillName: "Special Ammo Boost", weight: 3.1, usefulLevel: 2 },
-    { skillName: "Agitator", weight: 3.05 },
-    { skillName: "Attack Boost", weight: 1.85 },
+    { skillName: "Agitator", weight: 3.4 },
+    { skillName: "Focus", weight: 3.3, usefulLevel: 3 },
+    { skillName: "Special Ammo Boost", weight: 3.2, usefulLevel: 2 },
+    { skillName: "Artillery", weight: 3.0, usefulLevel: 3 },
+    { skillName: "Burst", weight: 2.95, usefulLevel: 1 },
+    { skillName: "Attack Boost", weight: 2.4 },
+    { skillName: "Offensive Guard", weight: 1.6, usefulLevel: 3 },
     { skillName: "Critical Boost", weight: 1.4 },
   ];
 }
