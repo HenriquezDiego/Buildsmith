@@ -333,17 +333,23 @@ const RAW: MetaProfile[] = [
     name: "Sword & Shield — Fire element (baseline + Fire Attack)",
     weaponKind: "sword-shield",
     description:
-      "Kyrie Verd Element Focus path: same cores + Fire Attack (Crit Element still near-worthless).",
-    targets: withElementOverlay("sword-shield", "Fire Attack", 2.9).filter(
-      (t) => t.skillName !== "Critical Element" && t.skillName !== "Coalescence",
-    ),
+      "Kyrie Verd Element Focus path: same raw cores + Fire Attack 1 from the OG3 // Element Attack jewel (Crit Element still near-worthless).",
+    targets: withElementOverlay("sword-shield", "Fire Attack", 1.5)
+      .filter(
+        (t) =>
+          t.skillName !== "Critical Element" && t.skillName !== "Coalescence",
+      )
+      .map((t) =>
+        t.skillName === "Fire Attack" ? { ...t, usefulLevel: 1 } : t,
+      ),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority sword-shield-baseline-tu4 + Fire Attack — Wilds SnS Guide §3.1 Kyrie Verd",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
-      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon on other matchups.",
+        "WeaponSkillPriority sword-shield-baseline-tu4 + Fire Attack — Wilds SnS Guide v1.4.3 §2.1C / §3.1.2 / §3.2",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
+      notes:
+        "§2.1C: Element Attack is weapon tier 3 (with AB / Crit Eye), below OG3 and CB4–5; every Kyrie set runs only Element Attack 1. Swap Fire Attack for the matchup element.",
     },
   },
 ];

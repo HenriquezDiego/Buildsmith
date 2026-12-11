@@ -1,5 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { effectivePriorityRows, wantsElementSkills } from "./objectives";
+import type { EquipmentCatalog } from "@buildsmith/engine";
+import {
+  effectivePriorityRows,
+  targetsForElement,
+  wantsElementSkills,
+} from "./objectives";
+
+function catalogWithSkills(names: string[]): EquipmentCatalog {
+  return {
+    skills: new Map(names.map((name, i) => [i + 1, { id: i + 1, name }])),
+    decorations: new Map(),
+    armor: new Map(),
+    weapons: new Map(),
+    charms: new Map(),
+  } as unknown as EquipmentCatalog;
+}
+
+describe("targetsForElement", () => {
+  const catalog = catalogWithSkills([
+    "Water Attack",
+    "Offensive Guard",
+    "Critical Boost",
+  ]);
+  const waterAttack = (kind: "sword-shield" | "dual-blades") =>
+    targetsForElement(catalog, "water", kind, "element").find(
+      (t) => t.skillId === 1,
+    );
+
+  it("keeps SnS Element Attack at level 1 below Offensive Guard", () => {
+    const og = targetsForElement(catalog, "water", "sword-shield", "element").find(
+      (t) => t.skillId === 2,
+    );
+    expect(waterAttack("sword-shield")?.usefulLevel).toBe(1);
+    expect(waterAttack("sword-shield")!.weight).toBeLessThan(og!.weight);
+  });
+
+  it("keeps the default Element Attack 3 target on element weapons", () => {
+    expect(waterAttack("dual-blades")).toMatchObject({ weight: 3, usefulLevel: 3 });
+  });
+});
 
 describe("effectivePriorityRows", () => {
   it("injects Artillery/SAB/Focus and demotes Crit Boost for Wyvernblast", () => {

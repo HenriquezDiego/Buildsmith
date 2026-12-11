@@ -64,6 +64,14 @@ describe("META_PROFILES", () => {
     expect(w("Critical Boost")).toBeGreaterThan(w("Power Prolonger"));
   });
 
+  it("sword-shield-element-fire keeps Fire Attack at 1 below Offensive Guard", () => {
+    const ele = META_PROFILES.find((p) => p.id === "sword-shield-element-fire")!;
+    const row = (n: string) => ele.targets.find((t) => t.skillName === n);
+    expect(row("Fire Attack")?.usefulLevel).toBe(1);
+    expect(row("Fire Attack")!.weight).toBeLessThan(row("Offensive Guard")!.weight);
+    expect(row("Critical Element")).toBeUndefined();
+  });
+
   it("gunlance-comfort adds Guard Up and caps Guard/Earplugs at 3", () => {
     const comfort = META_PROFILES.find((p) => p.id === "gunlance-comfort")!;
     const level = (n: string) =>

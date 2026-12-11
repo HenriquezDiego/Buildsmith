@@ -6,6 +6,7 @@ import {
   type GameSnapshot,
   type HbgSpecialAmmo,
   type MetaProfile,
+  weaponExpertPackFor,
   weaponSkillPriorityFor,
 } from "@buildsmith/data";
 import {
@@ -210,7 +211,13 @@ export function targetsForElement(
   };
 
   if (includeElement && element !== "raw") {
-    push(ELEMENT_SKILL_NAMES[element], 3, { usefulLevel: 3 });
+    const eleAttack = weaponExpertPackFor(weaponKind)?.elementAttack ?? {
+      weight: 3,
+      usefulLevel: 3,
+    };
+    push(ELEMENT_SKILL_NAMES[element], eleAttack.weight, {
+      usefulLevel: eleAttack.usefulLevel,
+    });
   }
 
   const profile = weaponSkillPriorityFor(weaponKind);

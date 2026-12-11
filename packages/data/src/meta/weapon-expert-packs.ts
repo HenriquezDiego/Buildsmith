@@ -52,6 +52,8 @@ export type WeaponExpertPack = {
   dpsNeverSkills: readonly string[];
   /** Soft-caps called out for audits (skill → usefulLevel). */
   softCaps: Readonly<Record<string, number>>;
+  /** Element Attack target when an element is selected; default weight 3, level 3. */
+  elementAttack?: { weight: number; usefulLevel: number };
   /** Preferred set/group skill names for notes + audits. */
   preferredSets: readonly string[];
   preferredGroups: readonly string[];
@@ -613,6 +615,8 @@ const PACKS: readonly WeaponExpertPack[] = [
       "Critical Element": 1,
       Handicraft: 1,
     },
+    // §2.1C: Element Attack is weapon tier 3 (with AB / Crit Eye); sets ride the OG3 // Element Attack 1 jewel.
+    elementAttack: { weight: 1.5, usefulLevel: 1 },
     preferredSets: [
       "Gore Magala's Tyranny",
       "Ebony Odogaron's Power",
