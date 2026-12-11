@@ -87,24 +87,26 @@ const RAW: MetaProfile[] = [
     name: "Bow — Comfort (Con5, SS3)",
     weaponKind: "bow",
     description:
-      "Gogma Comfort (Con5, SS3): same offense cores; Constitution soft-cap raised to 5.",
-    targets: baselineTargets("bow").map((t) => {
-      if (t.skillName === "Constitution") {
-        return { ...t, usefulLevel: 5 };
-      }
-      if (t.skillName === "Stamina Surge") {
-        return { ...t, usefulLevel: 3 };
-      }
-      return t;
-    }),
+      "Gogma Comfort (Con5, SS3): same offense cores; Constitution to 5 and Stamina Surge 3 weighted above weapon gems so no stamina food is needed.",
+    targets: baselineTargets("bow")
+      .map((t) => {
+        if (t.skillName === "Constitution") {
+          return { ...t, weight: 2.85, usefulLevel: 5 };
+        }
+        if (t.skillName === "Stamina Surge") {
+          return { ...t, weight: 2.6, usefulLevel: 3 };
+        }
+        return t;
+      })
+      .sort((a, b) => b.weight - a.weight),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "MH:Wilds Bow Compendium — Gogma Comfort (Con5, SS3) / Gorcher Comfort",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+        "MH:Wilds Bow Compendium — Gogma Comfort (Con5, SS3) / Gorcher Comfort; https://www.youtube.com/watch?v=fF_4I4Mtoa4 (TU4.5 AT Arkveld Bow sets)",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Raises Con soft-cap to 5 so jewels fill Physique to max; SS stays capped at 3.",
+        "Con5 reaches max stamina without Black Belt food at ~1% DPS cost vs the Con2–3 DPS sets; SS3 helps regain stamina in multiplayer when the monster isn't targeting you.",
     },
   },
   {

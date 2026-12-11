@@ -52,6 +52,11 @@ describe("META_PROFILES", () => {
     expect(comfort.targets.some((t) => t.skillName === "Charge Master")).toBe(
       true,
     );
+    const w = (n: string) =>
+      comfort.targets.find((t) => t.skillName === n)!.weight;
+    expect(w("Constitution")).toBeGreaterThan(w("Spread/Power Shots"));
+    expect(w("Stamina Surge")).toBeGreaterThan(w("Ballistics"));
+    expect(w("Weakness Exploit")).toBeGreaterThan(w("Constitution"));
   });
 
   it("dual-blades-comfort lifts Demon Gauge comfort above Crit Element and adds Evade Window", () => {
