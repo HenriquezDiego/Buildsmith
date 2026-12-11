@@ -12,7 +12,7 @@ const RAW: WeaponSkillPriority[] = [
     weaponKind: "bow",
     name: "Bow — TU4 baseline",
     description:
-      "MHGH Bow Compendium TU4 Gogma DPS: WEX/Agitator/Crit Boost/Burst1/Peak; Con≤3 (+ food BBLo); weapon Spread/Power Shots + Tetrad/Ballistics. Element path prefers Element Attack / Crit Element / Coalescence — not Charge Master (abysmal Bow modifiers). Pierce coatings still use Spread jewel (not Pierce).",
+      "MHGH Bow Compendium TU4 Gogma DPS: WEX/Agitator/Crit Boost/Burst1/Peak; Con≤3 (+ food BBLo); weapon Spread/Power Shots + Tetrad/Ballistics. Element path prefers Element Attack / Crit Element / Coalescence, then Charge Master as a mid-tier element gem. Pierce coatings still use Spread jewel (not Pierce).",
     priorities: [
       { rank: 1, skillName: "Weakness Exploit", weight: 3.35, role: "core" },
       { rank: 2, skillName: "Agitator", weight: 3.25, role: "core" },
@@ -77,8 +77,6 @@ const RAW: WeaponSkillPriority[] = [
         role: "core",
         usefulLevel: 2,
       },
-      // Crit Element > Charge Master on Bow (CM only multiplies elem *stat* on
-      // basic charge moves; Game8 Bow modifiers ~1.5–2% at Lv3 — filler at best).
       {
         rank: 13,
         skillName: "Critical Element",
@@ -93,28 +91,31 @@ const RAW: WeaponSkillPriority[] = [
         role: "element",
         usefulLevel: 3,
       },
+      // Compendium: +5/10/15% element on charged shots / Power Shot / Volley / FSS
+      // (not uncharged, TD, DP). Mid-tier element gem below Spread/Tetrad/Ballistics;
+      // AT Arkveld video swaps it for Crit Boost once affinity is high.
       {
         rank: 15,
+        skillName: "Charge Master",
+        weight: 1.65,
+        role: "element",
+        usefulLevel: 3,
+      },
+      {
+        rank: 16,
         skillName: "Counterstrike",
         weight: 1.6,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 16,
+        rank: 17,
         skillName: "Maximum Might",
         weight: 1.45,
         role: "core",
         usefulLevel: 3,
       },
-      { rank: 17, skillName: "Critical Eye", weight: 1.0, role: "filler" },
-      {
-        rank: 18,
-        skillName: "Charge Master",
-        weight: 0.4,
-        role: "element",
-        usefulLevel: 3,
-      },
+      { rank: 18, skillName: "Critical Eye", weight: 1.0, role: "filler" },
       { rank: 19, skillName: "Attack Boost", weight: 0.55, role: "filler" },
     ],
     attribution: {
@@ -124,7 +125,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Gogma DPS: Con≤3 + Black Belt Lo (BBLo). Burst soft-cap 1. Peak with Gog shield. Weapon gems: Spread + Tetrad/Bandolier + Ballistics — not Charge Master (weak Bow elem modifiers). Pierce coatings use Spread/Power Shots. Affinity Focus / power coating is a downgrade. Anti-Arkveld = raw path + BBHi.",
+        "Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Gogma DPS: Con≤3 + Black Belt Lo (BBLo). Burst soft-cap 1. Peak with Gog shield. Weapon gems: Spread + Tetrad/Bandolier + Ballistics, then Charge Master (Mobalytics TU4 Comfort runs CM3; AT Arkveld video: acceptable gem, swap for Crit Boost at high affinity). Pierce coatings use Spread/Power Shots. Affinity Focus / power coating is a downgrade. Anti-Arkveld = raw path + BBHi.",
     },
   },
   {

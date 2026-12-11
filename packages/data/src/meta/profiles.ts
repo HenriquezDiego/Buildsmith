@@ -40,7 +40,7 @@ const RAW: MetaProfile[] = [
     name: "Bow — Fire (baseline + Fire Attack)",
     weaponKind: "bow",
     description:
-      "Gogma DPS elemental: Fire Attack + Crit Element / Coalescence + Spread gems; Con≤3 + BBLo. Charge Master is filler.",
+      "Gogma DPS elemental: Fire Attack + Crit Element / Coalescence + Spread gems; Con≤3 + BBLo. Charge Master is a mid-tier element gem.",
     targets: withElementOverlay("bow", "Fire Attack", 3.25),
     attribution: {
       tag: "NO_VERIFICADO",
@@ -49,7 +49,7 @@ const RAW: MetaProfile[] = [
       consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "Swap Fire Attack for Water/Thunder/Ice/Dragon. Prefer Crit Element / Element Attack over Charge Master.",
+        "Swap Fire Attack for Water/Thunder/Ice/Dragon. Crit Element / Element Attack / Spread gems before Charge Master.",
     },
   },
   {

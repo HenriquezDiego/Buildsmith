@@ -65,6 +65,9 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(spread.weight).toBeGreaterThan(attack.weight);
     expect(spread.weight).toBeGreaterThan(chargeMaster.weight);
     expect(critElement.weight).toBeGreaterThan(chargeMaster.weight);
+    const by = (n: string) => bow.priorities.find((x) => x.skillName === n)!;
+    expect(by("Tetrad Shot").weight).toBeGreaterThan(chargeMaster.weight);
+    expect(chargeMaster.weight).toBeGreaterThan(by("Critical Eye").weight);
     expect(pierce).toBeUndefined();
     expect(bow.attribution.source).toMatch(
       /Bow Compendium|1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE/,
