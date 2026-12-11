@@ -58,6 +58,9 @@ describe("gogma focus overlays", () => {
     expect(names).toContain("Tetrad Shot");
     expect(names).toContain("Ballistics");
     expect(names).toContain("Rapid Fire Up");
+    expect(names.at(-1)).toBe("Focus");
+    expect(names).not.toContain("Piercing Shots");
+    expect(names).not.toContain("Spread/Power Shots");
   });
 
   it("maps HBG Attack Focus to Spread ammo bias (not Artillery)", () => {

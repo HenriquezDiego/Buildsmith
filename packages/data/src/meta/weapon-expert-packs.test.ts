@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ammoSkillOverlayForGogmaFocus } from "./gogma-focus.js";
+import {
+  BASELINE_AMMO_SKILL_NAMES,
+  ammoSkillOverlayForGogmaFocus,
+} from "./gogma-focus.js";
 import {
   hbgSpecialAmmoOverlay,
   type HbgSpecialAmmo,
@@ -27,6 +30,7 @@ function effectiveNames(
   const map = new Map<string, number>();
   for (const p of profile.priorities) {
     if (!includeElement && p.role === "element") continue;
+    if (BASELINE_AMMO_SKILL_NAMES.has(p.skillName)) continue;
     map.set(p.skillName, p.weight);
   }
   for (const row of ammoSkillOverlayForGogmaFocus(weaponKind, focus)) {

@@ -97,6 +97,10 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(ballistics.usefulLevel).toBe(3);
     expect(tetrad.usefulLevel).toBe(1);
     expect(opening.weight).toBeGreaterThan(attack.weight);
+    expect(opening.weight).toBeGreaterThan(focus.weight);
+    expect(tetrad.weight).toBeGreaterThan(focus.weight);
+    expect(by("Peak Performance").weight).toBeGreaterThan(by("Weakness Exploit").weight);
+    expect(by("Adrenaline Rush").usefulLevel).toBe(2);
     expect(counter.role).toBe("filler");
     expect(counter.weight).toBeLessThan(1);
     expect(lbg.attribution.source).toMatch(

@@ -79,15 +79,14 @@ export function ammoSkillOverlayForGogmaFocus(
         { skillName: "Normal Shots", weight: 2.35 },
       ];
     }
-    // Element Focus Bethorned: Opening → Focus → Tetrad1 → Ballistics → RF Up.
+    // Element Focus Bethorned: Opening → Tetrad1 → Ballistics → RF Up → Focus (lowest).
+    // Ammo Shots jewels don't appear in any TU4 element set.
     return [
       { skillName: "Opening Shot", weight: 2.95 },
-      { skillName: "Focus", weight: 2.85 },
+      { skillName: "Tetrad Shot", weight: 2.65 },
       { skillName: "Ballistics", weight: 2.6 },
       { skillName: "Rapid Fire Up", weight: 2.5 },
-      { skillName: "Tetrad Shot", weight: 2.3 },
-      { skillName: "Piercing Shots", weight: 2.2 },
-      { skillName: "Spread/Power Shots", weight: 2.1 },
+      { skillName: "Focus", weight: 2.3 },
     ];
   }
 

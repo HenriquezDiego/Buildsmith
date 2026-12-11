@@ -189,6 +189,7 @@ const PACKS: readonly WeaponExpertPack[] = [
       Ambush: 3,
       Flayer: 1,
       "Peak Performance": 5,
+      "Adrenaline Rush": 2,
     },
     preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
     preferredGroups: ["Lord's Soul"],
@@ -220,7 +221,7 @@ const PACKS: readonly WeaponExpertPack[] = [
       {
         id: "lbg-ele",
         label:
-          "Bethorned Element Focus — Coalescence/Crit Element + Opening/Focus/Tetrad1",
+          "Bethorned Element Focus — Coalescence/Crit Element/Max Might + Opening/Tetrad1 + Peak/AR",
         mustInclude: [
           "Coalescence",
           "Critical Element",
@@ -231,19 +232,30 @@ const PACKS: readonly WeaponExpertPack[] = [
           "Burst",
           "Agitator",
           "Antivirus",
+          "Peak Performance",
+          "Adrenaline Rush",
         ],
-        mustExclude: ["Constitution", "Artillery", "Counterstrike"],
+        mustExclude: [
+          "Constitution",
+          "Artillery",
+          "Counterstrike",
+          "Piercing Shots",
+          "Spread/Power Shots",
+        ],
       },
     ],
     sources: [
       "https://docs.google.com/document/d/1Mm7rOM0V7VLsOHlXW5zO8uD5ht5rhlVeVNLn3cdDXy8",
       "https://mobalytics.gg/mhw/builds/endgame-light-bowgun-meta",
-      "https://wiggler.pet/wilds/endgame/light_bowgun",
+      "https://game8.co/games/Monster-Hunter-Wilds/archives/502870",
+      "https://www.icy-veins.com/monster-hunter-wilds/light-bowgun-high-rank-builds",
+      "https://www.mhwildsbuild.com/builds/light-bowgun-gogmazios-coalescence",
+      "https://www.reddit.com/r/MonsterHunterMeta/comments/1t1u8e9/tu4_lbg_build_help_gore_tyranny_lords_soul_scorch/",
     ],
-    consultedAt: "2026-12-09",
-    patch: "TU4",
+    consultedAt: "2026-12-11",
+    patch: "TU4.5",
     notes:
-      "MHGH §1.1: Element ammo meta (Bethorned Agony Element Focus, Gore+Gog). Coalescence3 + Crit Element3 + Opening/Focus/Tetrad1. Raw still uses Ballistics≥Crit Boost + Agitator. Constitution comfort; Counterstrike only activates by getting hit.",
+      "MHGH v1.4.5 + community cross-check: Element ammo meta (Bethorned Agony Element Focus, Gore+Gog). Coalescence3 + Crit Element3 + Max Might3 + Opening; Tetrad1 > Ballistics > RF Up > Focus (lowest weapon pick). Peak3–5 + AR2 in every Gog set. Burst soft-cap 1 (2–3 only free from Gogmazios armor). Raw: Ballistics ≥ Shots > Crit Boost. Counterstrike only activates by getting hit.",
   },
   {
     weaponKind: "heavy-bowgun",

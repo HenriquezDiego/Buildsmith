@@ -173,21 +173,22 @@ const RAW: WeaponSkillPriority[] = [
         role: "weapon",
         usefulLevel: 3,
       },
-      // Elemental table only (RF gauge loop) — not in the §1.1.1 raw table.
+      // Ballistics subjectively ≥ Crit Boost on raw; mandatory 2 for Spread point-blank.
       {
         rank: 7,
-        skillName: "Focus",
-        weight: 2.8,
-        role: "element",
-        usefulLevel: 3,
-      },
-      // Raw: Ballistics subjectively ≥ Crit Boost; mandatory 2 for Spread point-blank.
-      {
-        rank: 8,
         skillName: "Ballistics",
         weight: 2.75,
         role: "weapon",
         usefulLevel: 3,
+      },
+      // Peak 3–5 sits in every TU4 Gog build (MHGH, Mobalytics, Game8, Icy Veins) —
+      // the Gogmapocalypse barrier keeps it up (~80% uptime assumed by MHGH).
+      {
+        rank: 8,
+        skillName: "Peak Performance",
+        weight: 2.7,
+        role: "core",
+        usefulLevel: 5,
       },
       {
         rank: 9,
@@ -196,37 +197,47 @@ const RAW: WeaponSkillPriority[] = [
         role: "core",
         usefulLevel: 3,
       },
-      { rank: 10, skillName: "Rapid Fire Up", weight: 2.55, role: "weapon" },
+      // AR2 on Mobalytics/Icy Veins; MHGH ele build keeps AR for Elemental Absorption.
+      {
+        rank: 10,
+        skillName: "Adrenaline Rush",
+        weight: 2.6,
+        role: "core",
+        usefulLevel: 2,
+      },
+      { rank: 11, skillName: "Rapid Fire Up", weight: 2.55, role: "weapon" },
       // Raw weapon #1 — still valuable when affinity is high on raw guns.
-      { rank: 11, skillName: "Critical Boost", weight: 2.45, role: "core" },
+      { rank: 12, skillName: "Critical Boost", weight: 2.45, role: "core" },
       // Elemental table only — not in the §1.1.1 raw table.
       {
-        rank: 12,
+        rank: 13,
         skillName: "Tetrad Shot",
-        weight: 2.25,
+        weight: 2.4,
         role: "element",
         usefulLevel: 1,
       },
-      // Ammo stand-in — replaced by Gogma Focus overlay when set.
-      { rank: 13, skillName: "Piercing Shots", weight: 1.9, role: "weapon" },
+      // "Focus is the lowest priority of the skills on the weapon" (MHGH); absent
+      // from Mobalytics/Game8 TU4 element sets.
       {
         rank: 14,
-        skillName: "Peak Performance",
-        weight: 1.8,
-        role: "core",
-        usefulLevel: 5,
+        skillName: "Focus",
+        weight: 2.2,
+        role: "element",
+        usefulLevel: 3,
       },
-      { rank: 15, skillName: "Weakness Exploit", weight: 1.7, role: "core" },
-      { rank: 16, skillName: "Latent Power", weight: 1.65, role: "core" },
+      // Ammo stand-in — replaced by Gogma Focus overlay when set.
+      { rank: 15, skillName: "Piercing Shots", weight: 1.9, role: "weapon" },
+      { rank: 16, skillName: "Weakness Exploit", weight: 1.7, role: "core" },
+      { rank: 17, skillName: "Latent Power", weight: 1.65, role: "core" },
       {
-        rank: 17,
+        rank: 18,
         skillName: "Ambush",
         weight: 1.5,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 18,
+        rank: 19,
         skillName: "Flayer",
         weight: 1.3,
         role: "filler",
@@ -234,13 +245,13 @@ const RAW: WeaponSkillPriority[] = [
       },
       // Guide: LBG can only activate Counterstrike by getting hit — not a DPS pick.
       {
-        rank: 19,
+        rank: 20,
         skillName: "Counterstrike",
         weight: 0.7,
         role: "filler",
         usefulLevel: 1,
       },
-      { rank: 20, skillName: "Attack Boost", weight: 0.45, role: "filler" },
+      { rank: 21, skillName: "Attack Boost", weight: 0.45, role: "filler" },
     ],
     attribution: {
       tag: "NO_VERIFICADO",
@@ -249,7 +260,7 @@ const RAW: WeaponSkillPriority[] = [
       consultedAt: "2026-12-11",
       patch: "TU4.5",
       notes:
-        "MHGH LBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening > RF Up; armor Agitator5 → Max Might3 (Normal/Spread only — Pierce burns stamina) → Burst1 → LP/WEX → Flayer1 → Antivirus3. Focus/Tetrad are elemental-table only. Bethorned Agony (Gogma). Element ammo strongest except AT Arkveld; Element Focus + 3×Atk/2×Cap; Gore + Gogmapocalypse (+ Lord's Soul). Raw: Crit Boost + Ballistics + ammo shot + Opening/RF Up; armor Agitator→Max Might→Burst1. Element: Element Attack3 + Crit Element3 + Opening/Focus/Tetrad1; armor Coalescence3→Max Might→Burst1→Agitator. Attack Boost unused. Counterstrike not recommended.",
+        "MHGH LBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening > RF Up; armor Agitator5 → Max Might3 (Normal/Spread only — Pierce burns stamina) → Burst1 → LP/WEX → Flayer1 → Antivirus3. Focus/Tetrad are elemental-table only; Focus is the lowest weapon pick. Community cross-check (Mobalytics/Game8/Icy Veins/mhwildsbuild TU4 element sets): Max Might3 + Opening kept high, Peak3–5 + AR2 in every Gog set, Burst 2–3 only incidental from Gogmazios armor (soft-cap 1). Bethorned Agony (Gogma). Element ammo strongest except AT Arkveld; Element Focus + 3×Atk/2×Cap; Gore + Gogmapocalypse (+ Lord's Soul). Raw: Crit Boost + Ballistics + ammo shot + Opening/RF Up; armor Agitator→Max Might→Burst1. Element: Element Attack3 + Crit Element3 + Opening/Focus/Tetrad1; armor Coalescence3→Max Might→Burst1→Agitator. Attack Boost unused. Counterstrike not recommended.",
     },
   },
   {
