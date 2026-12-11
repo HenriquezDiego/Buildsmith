@@ -39,25 +39,109 @@ import type {
 /** Final-form Artian / Gogma weapons in mhdb (Calamitous Angel, etc.). */
 const ARTIAN_FINAL_RARITY = 8;
 
+/** Innate skill levels already secured (pinned charm, weapon skills, prior pieces). */
+function cloneSkillLevels(
+  seed?: ReadonlyMap<number, number>,
+): Map<number, number> {
+  return seed ? new Map(seed) : new Map();
+}
+
+function addGrantLevels(
+  levels: Map<number, number>,
+  grants: readonly { skillId: number; level: number }[],
+  catalog: EquipmentCatalog,
+): void {
+  for (const g of grants) {
+    const def = catalog.skills.get(g.skillId);
+    if (def?.kind === "set" || def?.kind === "group") continue;
+    levels.set(g.skillId, (levels.get(g.skillId) ?? 0) + g.level);
+  }
+}
+
+/** Baseline levels before armor search: pinned charm + fixed weapon skills. */
+function armorSearchBaseline(
+  catalog: EquipmentCatalog,
+  pins: RandomPins | undefined,
+  weaponId: number | undefined,
+): Map<number, number> {
+  const levels = new Map<number, number>();
+  if (pins?.charm) {
+    addGrantLevels(levels, pins.charm.skills, catalog);
+  }
+  if (weaponId !== undefined) {
+    const weapon = catalog.weapons.get(weaponId);
+    if (weapon) addGrantLevels(levels, weapon.skills, catalog);
+  }
+  return levels;
+}
+
+/**
+ * Untargeted set/group baggage must not erase a clearly better flex piece
+ * (e.g. Arkvulcan γ WEX3 + Hunger/Lord's Soul vs Analytic E.Y.E. WEX2 clean).
+ * Cap negative set/group score to this fraction of flex skill value.
+ */
+const SET_BAGGAGE_VS_FLEX_CAP = 0.25;
+
+/** Community set/group prefs + Festival-style excludes from the RNG profile. */
+type SetGroupMeta = {
+  preferences: Readonly<Record<string, number>>;
+  excludeNameSubstrings: readonly string[];
+};
+
+function emptySetGroupMeta(): SetGroupMeta {
+  return { preferences: {}, excludeNameSubstrings: [] };
+}
+
+function setGroupMetaFromRequest(request: OptimizeRequest): SetGroupMeta {
+  return {
+    preferences: request.gogmaRng?.skillPreferences ?? {},
+    excludeNameSubstrings: request.gogmaRng?.excludeNameSubstrings ?? [],
+  };
+}
+
+function isExcludedSetGroupName(
+  name: string,
+  excludeNameSubstrings: readonly string[],
+): boolean {
+  const n = name.toLowerCase();
+  return excludeNameSubstrings.some((x) => n.includes(x.toLowerCase()));
+}
+
 function pieceTargetScore(
   grants: readonly { skillId: number; level: number }[],
   targets: readonly SkillTarget[],
   catalog: EquipmentCatalog,
   gogma?: GogmaPair,
+  currentLevels?: ReadonlyMap<number, number>,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): number {
-  let s = 0;
+  let flexScore = 0;
   for (const g of grants) {
     const def = catalog.skills.get(g.skillId);
     // Set/group: valued via carrier nudge / baggage / layout unlock — not innate levels.
     if (def?.kind === "set" || def?.kind === "group") continue;
     const t = targets.find((x) => x.skillId === g.skillId);
     if (t) {
-      // Piece innate levels scored from 0 (no prior context on the piece alone).
-      s += marginalSkillScore(0, g.level, t.weight, t.usefulLevel);
+      const cur = currentLevels?.get(g.skillId) ?? 0;
+      // Soft-cap: only remaining useful levels count on armor. Extra innate
+      // ranks (Con4 piece when charm already has Con4) are wasted for search.
+      const room =
+        t.usefulLevel !== undefined && t.usefulLevel > 0
+          ? Math.max(0, t.usefulLevel - cur)
+          : g.level;
+      flexScore += marginalSkillScore(
+        cur,
+        Math.min(g.level, room),
+        t.weight,
+        t.usefulLevel,
+      );
     }
   }
-  s += setGroupPieceScore(grants, catalog, targets, gogma);
-  return s;
+  let setScore = setGroupPieceScore(grants, catalog, targets, gogma, meta);
+  if (setScore < 0 && flexScore > 0) {
+    setScore = Math.max(setScore, -flexScore * SET_BAGGAGE_VS_FLEX_CAP);
+  }
+  return flexScore + setScore;
 }
 
 /**
@@ -79,13 +163,15 @@ function untargetedSetGroupBaggage(
 /**
  * Score set/group on a single piece:
  * - Gogma / targeted carriers: small positive so they stay in the beam
- * - Untargeted non-Gogma: baggage (Festival Spirit etc. lose vs equal slots+skills)
+ * - Community-preferred (Lord's Soul, Arkveld's Hunger…): seed value, not baggage
+ * - Excluded junk (Festival…): baggage so clean flex pieces still win
  */
 function setGroupPieceScore(
   grants: readonly { skillId: number }[],
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   gogma?: GogmaPair,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): number {
   let s = 0;
   for (const g of grants) {
@@ -102,9 +188,20 @@ function setGroupPieceScore(
     if (target && target.weight > 0) {
       // Wanted group/set: keep carriers available; unlock scored at layout.
       s += Math.min(1.2, target.weight * 0.25);
-    } else {
-      s -= untargetedSetGroupBaggage(need);
+      continue;
     }
+    const pref = meta.preferences[def.name];
+    if (pref !== undefined && pref > 0) {
+      // Meta seed: Arkvulcan γ Lord's Soul / Hunger should beat clean WEX2 heads.
+      s += Math.min(2.5, pref * 0.2);
+      continue;
+    }
+    if (isExcludedSetGroupName(def.name, meta.excludeNameSubstrings)) {
+      s -= untargetedSetGroupBaggage(need);
+      continue;
+    }
+    // Unknown set/group: light baggage only.
+    s -= untargetedSetGroupBaggage(need) * 0.35;
   }
   return s;
 }
@@ -127,6 +224,7 @@ function orphanSetGroupPenalty(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   gogma?: GogmaPair,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): number {
   const counts = new Map<number, number>();
   for (const slot of ARMOR_SLOTS) {
@@ -145,13 +243,27 @@ function orphanSetGroupPenalty(
   let penalty = 0;
   for (const [skillId, count] of counts) {
     const def = catalog.skills.get(skillId);
+    if (!def) continue;
     const need = firstRankNeed(def);
     const wanted = targets.some((t) => t.skillId === skillId && t.weight > 0);
+    const pref = meta.preferences[def.name] ?? 0;
+    const excluded = isExcludedSetGroupName(
+      def.name,
+      meta.excludeNameSubstrings,
+    );
     if (need <= 0) continue;
     if (count < need) {
-      // Incomplete: harsh when the group isn't wanted; mild when building toward a target.
-      penalty += count * (wanted ? ORPHAN_SET_PENALTY * 0.2 : ORPHAN_SET_PENALTY);
-    } else if (!wanted) {
+      if (wanted || pref > 0) {
+        // Building toward a wanted/meta set — no cost for a single seed piece.
+        if (count >= 2) penalty += count * ORPHAN_SET_PENALTY * 0.15;
+      } else if (excluded) {
+        penalty += count * ORPHAN_SET_PENALTY;
+      } else if (count === 1) {
+        // Lone unknown tag: ignore (skills/slots decide the piece).
+      } else {
+        penalty += count * ORPHAN_SET_PENALTY;
+      }
+    } else if (!wanted && pref <= 0) {
       // Completed junk group (e.g. Festival Spirit): no scoreSkills reward, but
       // still spent armor pieces that could have carried a useful group.
       penalty += need * (ORPHAN_SET_PENALTY * 0.35);
@@ -160,12 +272,13 @@ function orphanSetGroupPenalty(
   return penalty;
 }
 
-/** Layout bonus when a targeted (non-Gogma) set/group actually unlocks. */
+/** Layout bonus when a targeted or community-preferred set/group unlocks. */
 function targetedSetGroupUnlockBonus(
   armor: Partial<Record<ArmorSlot, number>>,
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   gogma?: GogmaPair,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): number {
   const counts = new Map<number, number>();
   for (const slot of ARMOR_SLOTS) {
@@ -197,6 +310,19 @@ function targetedSetGroupUnlockBonus(
       );
     }
   }
+  // Preferred groups (Lord's Soul, etc.) even when not in skill-weight targets.
+  for (const [skillId, pieces] of counts) {
+    if (targets.some((t) => t.skillId === skillId && t.weight > 0)) continue;
+    if (isPinnedGogmaSkill(skillId, gogma)) continue;
+    const def = catalog.skills.get(skillId);
+    if (!def || (def.kind !== "set" && def.kind !== "group")) continue;
+    const pref = meta.preferences[def.name] ?? 0;
+    if (pref <= 0) continue;
+    const need = firstRankNeed(def);
+    if (need > 0 && pieces >= need) {
+      bonus += Math.min(6, pref * 0.4);
+    }
+  }
   return bonus;
 }
 
@@ -206,8 +332,9 @@ function estimateSlotTargetValue(
   kind: "weapon" | "armor",
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
+  seedLevels?: ReadonlyMap<number, number>,
 ): number {
-  const levels = new Map<number, number>();
+  const levels = cloneSkillLevels(seedLevels);
   let total = 0;
   for (const size of [...slots].sort((a, b) => b - a)) {
     let best = 0;
@@ -318,15 +445,22 @@ function evaluate(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   gogma?: GogmaPair,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): ScoredBuild | null {
   const validation = validateBuild(build, catalog);
   if (!validation.ok) return null;
   const skills = aggregateSkills(build, catalog);
-  // Skills drive the score; untargeted/incomplete set/group is real opportunity cost
-  // (Festival Spirit orphans lose to equal slots+skills without the junk group).
+  // Skills drive the score; junk incomplete sets cost; preferred unlocks reward.
   const score =
     scoreSkills(skills, targets) -
-    orphanSetGroupPenalty(build.armor, catalog, targets, gogma);
+    orphanSetGroupPenalty(build.armor, catalog, targets, gogma, meta) +
+    targetedSetGroupUnlockBonus(
+      build.armor,
+      catalog,
+      targets,
+      gogma,
+      meta,
+    );
   return { build, skills, score };
 }
 
@@ -366,6 +500,8 @@ function topArmorBySlot(
   targets: readonly SkillTarget[],
   beam: number,
   gogma?: GogmaPair,
+  baseline?: ReadonlyMap<number, number>,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): Record<ArmorSlot, number[]> {
   const flex = flexTargets(targets, gogma);
   const out = {} as Record<ArmorSlot, number[]>;
@@ -376,9 +512,9 @@ function topArmorBySlot(
         id: a.id,
         skills: a.skills,
         score:
-          pieceTargetScore(a.skills, flex, catalog, gogma) +
+          pieceTargetScore(a.skills, flex, catalog, gogma, baseline, meta) +
           gogmaArmorPieceBonus(a.skills, gogma) +
-          estimateSlotTargetValue(a.slots, "armor", catalog, flex),
+          estimateSlotTargetValue(a.slots, "armor", catalog, flex, baseline),
       }))
       .sort((a, b) => b.score - a.score);
 
@@ -481,19 +617,43 @@ function scoreArmorLayout(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[],
   gogma?: GogmaPair,
+  baseline?: ReadonlyMap<number, number>,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): number {
   const flex = flexTargets(targets, gogma);
+  const levels = cloneSkillLevels(baseline);
   let score = 0;
   for (const slot of ARMOR_SLOTS) {
     const id = armor[slot];
     if (id === undefined) continue;
     const piece = catalog.armor.get(id);
     if (!piece) continue;
-    score += pieceTargetScore(piece.skills, flex, catalog, gogma);
-    score += estimateSlotTargetValue(piece.slots, "armor", catalog, flex);
+    // Marginal value vs levels already secured (charm / weapon / earlier pieces).
+    score += pieceTargetScore(
+      piece.skills,
+      flex,
+      catalog,
+      gogma,
+      levels,
+      meta,
+    );
+    addGrantLevels(levels, piece.skills, catalog);
+    score += estimateSlotTargetValue(
+      piece.slots,
+      "armor",
+      catalog,
+      flex,
+      levels,
+    );
   }
-  score -= orphanSetGroupPenalty(armor, catalog, targets, gogma);
-  score += targetedSetGroupUnlockBonus(armor, catalog, targets, gogma);
+  score -= orphanSetGroupPenalty(armor, catalog, targets, gogma, meta);
+  score += targetedSetGroupUnlockBonus(
+    armor,
+    catalog,
+    targets,
+    gogma,
+    meta,
+  );
   if (gogma) {
     const { setPieces, groupPieces } = countGogmaArmorPieces(
       armor,
@@ -515,6 +675,8 @@ function cartesianArmor(
   targets: readonly SkillTarget[],
   gogma: GogmaPair | undefined,
   keep: number,
+  baseline?: ReadonlyMap<number, number>,
+  meta: SetGroupMeta = emptySetGroupMeta(),
 ): Array<Partial<Record<ArmorSlot, number>>> {
   let combos: Array<Partial<Record<ArmorSlot, number>>> = [{}];
   for (const slot of ARMOR_SLOTS) {
@@ -535,7 +697,14 @@ function cartesianArmor(
   const scored = combos
     .map((armor) => ({
       armor,
-      score: scoreArmorLayout(armor, catalog, targets, gogma),
+      score: scoreArmorLayout(
+        armor,
+        catalog,
+        targets,
+        gogma,
+        baseline,
+        meta,
+      ),
       unlock: gogma
         ? layoutUnlocksGogma(armor, catalog, gogma)
         : { setOk: true, groupOk: true },
@@ -682,12 +851,18 @@ export function optimizeBuild(
 
   const beam = request.beamPerSlot ?? 10;
   const topN = request.topN ?? 5;
+  const setMeta = setGroupMetaFromRequest(request);
   const weapons = candidateWeapons(workingCatalog, request);
   const charms = candidateCharms(workingCatalog, request);
 
   const scored: ScoredBuild[] = [];
 
   for (const weaponId of weapons) {
+    const baseline = armorSearchBaseline(
+      workingCatalog,
+      request.pins,
+      weaponId,
+    );
     const gogmaOptions = gogmaCandidatesForWeapon(
       weaponId,
       workingCatalog,
@@ -696,12 +871,21 @@ export function optimizeBuild(
 
     for (const gogma of gogmaOptions) {
       const armors = cartesianArmor(
-        topArmorBySlot(workingCatalog, request.targets, beam, gogma),
+        topArmorBySlot(
+          workingCatalog,
+          request.targets,
+          beam,
+          gogma,
+          baseline,
+          setMeta,
+        ),
         workingCatalog,
         request.targets,
         gogma,
         // Keep a manageable mix of threshold-complete + high-flex layouts.
         Math.max(24, beam * 8),
+        baseline,
+        setMeta,
       );
 
       for (const armor of armors) {
@@ -751,7 +935,13 @@ export function optimizeBuild(
                 : {}),
             },
           );
-          const row = evaluate(build, workingCatalog, request.targets, gogma);
+          const row = evaluate(
+            build,
+            workingCatalog,
+            request.targets,
+            gogma,
+            setMeta,
+          );
           if (row) {
             // Prefer activating the rolled/pinned Gogma set+group.
             if (gogma) {

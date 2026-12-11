@@ -14,14 +14,25 @@ describe("augmentTargetsWithPins", () => {
     Object.entries(skills).map(([id, name]) => [name, Number(id)]),
   );
 
-  it("boosts pinned charm skill as a primary target", () => {
+  it("keeps meta weight for pinned charm skills already in targets", () => {
+    const out = augmentTargetsWithPins(
+      (n) => byName[n],
+      (id) => skills[id],
+      [{ skillId: 72, weight: 2.55, usefulLevel: 3 }],
+      { charm: { skills: [{ skillId: 72, level: 4 }] } },
+    );
+    // Do not inflate to 4.5 — remaining need is scored via charm baseline.
+    expect(out.find((t) => t.skillId === 72)?.weight).toBe(2.55);
+  });
+
+  it("adds a light target for pinned charm skills missing from the profile", () => {
     const out = augmentTargetsWithPins(
       (n) => byName[n],
       (id) => skills[id],
       [{ skillId: 72, weight: 2 }],
       { charm: { skills: [{ skillId: 1, level: 3 }] } },
     );
-    expect(out.find((t) => t.skillId === 1)?.weight).toBe(4.5);
+    expect(out.find((t) => t.skillId === 1)?.weight).toBe(2);
     expect(out.find((t) => t.skillId === 72)?.weight).toBe(2);
   });
 

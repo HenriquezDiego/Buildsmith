@@ -20,9 +20,106 @@ describe("optimizeBuild", () => {
     expect(result.builds[0]?.score).toBeGreaterThan(0);
   });
 
+  it("prefers a higher-WEX head even when it carries untargeted set/group tags", () => {
+    // Mirrors Analytic E.Y.E. (WEX2, clean) vs Arkvulcan γ (WEX3 + Hunger/Soul).
+    // Untargeted set baggage must not make the worse WEX piece win.
+    const cat = makeTestCatalog();
+    const WEX = 57;
+    const HUNGER = 901;
+    const SOUL = 902;
+    cat.skills.set(WEX, {
+      id: WEX,
+      name: "Weakness Exploit",
+      kind: "armor",
+      ranks: [
+        { level: 1 },
+        { level: 2 },
+        { level: 3 },
+        { level: 4 },
+        { level: 5 },
+      ],
+    });
+    cat.skills.set(HUNGER, {
+      id: HUNGER,
+      name: "Arkveld's Hunger",
+      kind: "set",
+      ranks: [{ level: 1, setPiecesRequired: 2 }],
+    });
+    cat.skills.set(SOUL, {
+      id: SOUL,
+      name: "Lord's Soul",
+      kind: "group",
+      ranks: [{ level: 1, setPiecesRequired: 3 }],
+    });
+    cat.armor.clear();
+    // Same slots so the decision is WEX3 (+set tags) vs WEX2 (clean).
+    cat.armor.set(687, {
+      id: 687,
+      name: "Analytic E.Y.E. α",
+      kind: "head",
+      slots: [2, 1],
+      skills: [{ skillId: WEX, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(705, {
+      id: 705,
+      name: "Arkvulcan Helm γ",
+      kind: "head",
+      slots: [2, 1],
+      skills: [
+        { skillId: HUNGER, level: 1 },
+        { skillId: WEX, level: 3 },
+        { skillId: SOUL, level: 1 },
+      ],
+      armorSetId: null,
+      rarity: 8,
+    });
+    // Fill other slots so optimize can complete a build.
+    for (const [id, kind] of [
+      [801, "chest"],
+      [802, "arms"],
+      [803, "waist"],
+      [804, "legs"],
+    ] as const) {
+      cat.armor.set(id, {
+        id,
+        name: `${kind} filler`,
+        kind,
+        slots: [1],
+        skills: [{ skillId: 72, level: 1 }],
+        armorSetId: null,
+        rarity: 8,
+      });
+    }
+
+    const result = optimizeBuild(cat, {
+      weaponKind: "bow",
+      weaponId: 1,
+      mode: "ideal",
+      targets: [
+        { skillId: WEX, weight: 3.35, usefulLevel: 5 },
+        { skillId: 72, weight: 1 },
+      ],
+      beamPerSlot: 4,
+      topN: 1,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        skillPreferences: {
+          "Arkveld's Hunger": 4,
+          "Lord's Soul": 12,
+        },
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
+    });
+    expect(result.builds[0]?.build.armor.head).toBe(705);
+  });
+
   it("prefers equal slots+skills without a useless group over Gala+Festival Spirit", () => {
     // Same Coalescence 2 + ②②①: Flex Blast Chest (32) beats Gala (30) because
-    // Festival Spirit is untargeted baggage — scored by group, not a name ban.
+    // Festival Spirit is excluded junk baggage — scored by group, not a name ban.
     const result = optimizeBuild(catalog, {
       weaponKind: "bow",
       weaponId: 1,
@@ -33,6 +130,12 @@ describe("optimizeBuild", () => {
       ],
       beamPerSlot: 4,
       topN: 3,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
     });
     expect(result.builds.length).toBeGreaterThan(0);
     expect(result.builds[0]?.build.armor.chest).toBe(32);
@@ -93,6 +196,138 @@ describe("optimizeBuild", () => {
     });
     expect(result.builds[0]?.build.pins?.charm).toBeDefined();
     expect(result.marginal?.some((m) => m.pin === "charm")).toBe(true);
+  });
+
+  it("does not stack Constitution armor when the pin already covers the soft-cap", () => {
+    // Charm Con4 + usefulLevel 5 → only +1 needed. Overkill Con4/Con2 pieces
+    // must lose to a light Con1 + offense piece.
+    const cat = makeTestCatalog();
+    const CON = 42;
+    cat.skills.set(CON, {
+      id: CON,
+      name: "Constitution",
+      kind: "armor",
+      ranks: [
+        { level: 1 },
+        { level: 2 },
+        { level: 3 },
+        { level: 4 },
+        { level: 5 },
+      ],
+    });
+    // Empty the default armor so the beam only sees this controlled set.
+    cat.armor.clear();
+    cat.armor.set(201, {
+      id: 201,
+      name: "Con Overkill Head",
+      kind: "head",
+      slots: [],
+      skills: [{ skillId: CON, level: 4 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(211, {
+      id: 211,
+      name: "Attack Head",
+      kind: "head",
+      slots: [2],
+      skills: [{ skillId: 72, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(202, {
+      id: 202,
+      name: "Con Overkill Chest",
+      kind: "chest",
+      slots: [],
+      skills: [{ skillId: CON, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(212, {
+      id: 212,
+      name: "Attack Chest",
+      kind: "chest",
+      slots: [2],
+      skills: [{ skillId: 72, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(203, {
+      id: 203,
+      name: "Con Finish Arms",
+      kind: "arms",
+      slots: [],
+      skills: [{ skillId: CON, level: 1 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(213, {
+      id: 213,
+      name: "Attack Arms",
+      kind: "arms",
+      slots: [2],
+      skills: [{ skillId: 72, level: 1 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(204, {
+      id: 204,
+      name: "Attack Waist",
+      kind: "waist",
+      slots: [3, 2],
+      skills: [{ skillId: 72, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+    cat.armor.set(205, {
+      id: 205,
+      name: "Attack Legs",
+      kind: "legs",
+      slots: [3, 2],
+      skills: [{ skillId: 72, level: 2 }],
+      armorSetId: null,
+      rarity: 8,
+    });
+
+    const result = optimizeBuild(cat, {
+      weaponKind: "bow",
+      weaponId: 1,
+      mode: "pinned",
+      targets: [
+        { skillId: CON, weight: 2.55, usefulLevel: 5 },
+        { skillId: 72, weight: 3 },
+      ],
+      beamPerSlot: 5,
+      topN: 1,
+      pins: {
+        charm: {
+          skills: [{ skillId: CON, level: 4 }],
+          slots: [],
+        },
+      },
+    });
+
+    const build = result.builds[0]?.build;
+    expect(build).toBeDefined();
+    expect(build?.armor.head).not.toBe(201);
+    expect(build?.armor.chest).not.toBe(202);
+    // Prefer finishing Con (+1) and Attack pieces over dumping Con4+Con2.
+    expect(build?.armor.arms).toBe(203);
+    const conLevel =
+      result.builds[0]?.skills.find((s) => s.skillId === CON)?.level ?? 0;
+    expect(conLevel).toBeLessThanOrEqual(5);
+    // Armor should not contribute more than ~1 Con beyond the pin.
+    const armorCon = [build?.armor.head, build?.armor.chest, build?.armor.arms]
+      .map((id) =>
+        id === undefined
+          ? 0
+          : (cat.armor
+              .get(id)
+              ?.skills.find((g) => g.skillId === CON)?.level ?? 0),
+      )
+      .reduce((a, b) => a + b, 0);
+    expect(armorCon).toBeLessThanOrEqual(1);
   });
 
   it("ideal Artian picks activatable Gogma pair and matching armor pieces", () => {
@@ -282,6 +517,12 @@ describe("optimizeBuild", () => {
       targets: [{ skillId: 72, weight: 3 }],
       beamPerSlot: 4,
       topN: 1,
+      gogmaRng: {
+        setPoolSize: 21,
+        groupPoolSize: 15,
+        excludeNameSubstrings: ["festival"],
+        attribution: { tag: "NO_VERIFICADO", source: "test" },
+      },
     });
     expect(result.builds[0]?.build.armor.head).toBe(31);
   });

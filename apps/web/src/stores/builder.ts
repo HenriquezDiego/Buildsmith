@@ -34,7 +34,7 @@ import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
 import {
   CHARM_PIN_MAX_SKILLS,
   CHARM_PIN_MAX_SLOTS,
-  clampCharmSkillLevel,
+  clampPinnedCharmSkillLevel,
   emptyCharmSkillPins,
   emptyCharmSlots,
   normalizeCharmSlotPin,
@@ -111,12 +111,15 @@ export const useBuilderStore = defineStore("builder", () => {
   }
 
   function normalizeCharmPinsInPlace(): void {
+    const catalogStore = useCatalogStore();
+    const cat = catalogStore.catalog;
     const skills = emptyCharmSkillPins();
     for (let i = 0; i < CHARM_PIN_MAX_SKILLS; i++) {
       const raw = pinCharmSkills.value[i];
+      const skillId = normalizeSkillId(raw?.skillId ?? null);
       skills[i] = {
-        skillId: normalizeSkillId(raw?.skillId ?? null),
-        level: clampCharmSkillLevel(i, raw?.level ?? 1),
+        skillId,
+        level: clampPinnedCharmSkillLevel(cat, skillId, i, raw?.level ?? 1),
       };
     }
     pinCharmSkills.value = skills;
@@ -131,12 +134,15 @@ export const useBuilderStore = defineStore("builder", () => {
   function loadPinsFromStorage(): void {
     const stored = readStoredPins();
     if (!stored) return;
+    const catalogStore = useCatalogStore();
+    const cat = catalogStore.catalog;
     const skills = emptyCharmSkillPins();
     for (let i = 0; i < CHARM_PIN_MAX_SKILLS; i++) {
       const raw = stored.charmSkills[i];
+      const skillId = normalizeSkillId(raw?.skillId ?? null);
       skills[i] = {
-        skillId: normalizeSkillId(raw?.skillId ?? null),
-        level: clampCharmSkillLevel(i, raw?.level ?? 1),
+        skillId,
+        level: clampPinnedCharmSkillLevel(cat, skillId, i, raw?.level ?? 1),
       };
     }
     pinCharmSkills.value = skills;
@@ -184,11 +190,16 @@ export const useBuilderStore = defineStore("builder", () => {
     const setId = normalizeSkillId(pinGogmaSetId.value);
     const groupId = normalizeSkillId(pinGogmaGroupId.value);
 
+    const catalogStore = useCatalogStore();
+    const cat = catalogStore.catalog;
     const skills = pinCharmSkills.value
-      .map((s, i) => ({
-        skillId: normalizeSkillId(s.skillId),
-        level: clampCharmSkillLevel(i, s.level),
-      }))
+      .map((s, i) => {
+        const skillId = normalizeSkillId(s.skillId);
+        return {
+          skillId,
+          level: clampPinnedCharmSkillLevel(cat, skillId, i, s.level),
+        };
+      })
       .filter((s) => s.skillId !== null)
       .map((s) => ({ skillId: s.skillId!, level: s.level }));
     const slots = pinCharmSlots.value
@@ -229,8 +240,10 @@ export const useBuilderStore = defineStore("builder", () => {
     return {
       weaponKind: weaponKind.value,
       targets,
-      beamPerSlot: 3,
-      topN: 1,
+      // Wider beam so high-WEX pieces with set tags (Arkvulcan γ) still compete
+      // with "clean" flex heads (Analytic E.Y.E.) instead of falling off early.
+      beamPerSlot: 6,
+      topN: 3,
       mode: "ideal",
       gogmaFocus: gogmaFocus.value,
       idealReinforcements: idealReinforcementsFor(

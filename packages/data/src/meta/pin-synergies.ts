@@ -50,17 +50,23 @@ export type PinTargetAugment = {
  * targets — that made every slot go mono-Gore. Set/group activation is
  * handled by threshold-aware armor mixing in the optimizer (weapon = +1).
  */
+export type PinSkillTarget = {
+  skillId: number;
+  weight: number;
+  usefulLevel?: number;
+};
+
 export function augmentTargetsWithPins(
   findSkillId: (name: string) => number | undefined,
   skillNameById: (id: number) => string | undefined,
-  targets: ReadonlyArray<{ skillId: number; weight: number }>,
+  targets: ReadonlyArray<PinSkillTarget>,
   pins: PinTargetAugment | undefined,
   options?: { includeElementSynergies?: boolean },
-): Array<{ skillId: number; weight: number }> {
-  if (!pins?.charm && !pins?.gogma) return [...targets];
+): PinSkillTarget[] {
+  if (!pins?.charm && !pins?.gogma) return targets.map((t) => ({ ...t }));
 
   const includeElement = options?.includeElementSynergies !== false;
-  const out = targets.map((t) => ({ ...t }));
+  const out: PinSkillTarget[] = targets.map((t) => ({ ...t }));
   const bump = (skillId: number, weight: number) => {
     const existing = out.find((t) => t.skillId === skillId);
     if (existing) {
@@ -70,10 +76,13 @@ export function augmentTargetsWithPins(
     out.push({ skillId, weight });
   };
 
-  // Build around the pinned talisman skill(s).
+  // Pinned charm skills: keep meta weights. Remaining need is handled by
+  // baseline-aware armor scoring in the optimizer (not by inflating weight).
   if (pins.charm) {
     for (const g of pins.charm.skills) {
-      bump(g.skillId, 4.5);
+      if (out.some((t) => t.skillId === g.skillId)) continue;
+      // Skill absent from the profile — light target so leftover levels matter.
+      out.push({ skillId: g.skillId, weight: 2 });
     }
   }
 

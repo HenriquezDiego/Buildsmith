@@ -39,15 +39,16 @@ const RAW: MetaProfile[] = [
     name: "Bow — Fire (baseline + Fire Attack)",
     weaponKind: "bow",
     description:
-      "Gogma DPS elemental: Fire Attack + Charge Master / Crit Element / Coalescence; Con≤3 + BBLo.",
+      "Gogma DPS elemental: Fire Attack + Crit Element / Coalescence + Spread gems; Con≤3 + BBLo. Charge Master is filler.",
     targets: withElementOverlay("bow", "Fire Attack", 3.25),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
         "WeaponSkillPriority bow-baseline-tu4 + Fire Attack overlay (MHGH Bow Compendium)",
-      consultedAt: "2026-12-09",
+      consultedAt: "2026-12-11",
       patch: "TU4",
-      notes: "Swap Fire Attack for Water/Thunder/Ice/Dragon. Keep Charge Master + Spread gems.",
+      notes:
+        "Swap Fire Attack for Water/Thunder/Ice/Dragon. Prefer Crit Element / Element Attack over Charge Master.",
     },
   },
   {
@@ -55,7 +56,7 @@ const RAW: MetaProfile[] = [
     name: "Bow — Raw / affinity (baseline)",
     weaponKind: "bow",
     description:
-      "Anti-Arkveld / raw path: drops Charge Master / Crit Element / Coalescence; keep WEX/Agitator/Crit Boost/Burst/Peak.",
+      "Anti-Arkveld / raw path: drops Crit Element / Coalescence / Charge Master; keep WEX/Agitator/Crit Boost/Burst/Peak.",
     targets: baselineTargets("bow").filter((t) => {
       const base = weaponSkillPriorityFor("bow");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)

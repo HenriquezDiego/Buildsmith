@@ -124,6 +124,13 @@ function toggleLocale(): void {
       role="alert"
     >
       {{ catalog.error }}
+      <button
+        type="button"
+        class="ml-2 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500"
+        @click="catalog.ensureLoaded(true)"
+      >
+        {{ t("bow.retry") }}
+      </button>
     </p>
     <p
       v-if="builder.runError"

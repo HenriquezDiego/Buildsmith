@@ -32,7 +32,7 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("soft-caps Constitution at 3 and allows full Burst for Bow DPS", () => {
+  it("soft-caps Constitution at 3 and Burst at 1 for Bow DPS", () => {
     const bow = weaponSkillPriorityFor("bow")!;
     const constitution = bow.priorities.find(
       (x) => x.skillName === "Constitution",
@@ -41,13 +41,13 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     const peak = bow.priorities.find((x) => x.skillName === "Peak Performance")!;
     const wex = bow.priorities.find((x) => x.skillName === "Weakness Exploit")!;
     expect(constitution.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(5);
+    expect(burst.usefulLevel).toBe(1);
     expect(peak.usefulLevel).toBe(5);
     expect(wex.rank).toBeLessThan(constitution.rank);
     expect(wex.weight).toBeGreaterThan(constitution.weight);
   });
 
-  it("prioritizes Charge Master and Spread weapon gems on Bow", () => {
+  it("prioritizes Spread weapon gems over Charge Master on Bow", () => {
     const bow = weaponSkillPriorityFor("bow")!;
     const chargeMaster = bow.priorities.find(
       (x) => x.skillName === "Charge Master",
@@ -55,12 +55,16 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     const spread = bow.priorities.find(
       (x) => x.skillName === "Spread/Power Shots",
     )!;
+    const critElement = bow.priorities.find(
+      (x) => x.skillName === "Critical Element",
+    )!;
     const attack = bow.priorities.find((x) => x.skillName === "Attack Boost")!;
     const pierce = bow.priorities.find((x) => x.skillName === "Piercing Shots");
     expect(chargeMaster.role).toBe("element");
     expect(chargeMaster.usefulLevel).toBe(3);
     expect(spread.weight).toBeGreaterThan(attack.weight);
-    expect(chargeMaster.weight).toBeGreaterThan(attack.weight);
+    expect(spread.weight).toBeGreaterThan(chargeMaster.weight);
+    expect(critElement.weight).toBeGreaterThan(chargeMaster.weight);
     expect(pierce).toBeUndefined();
     expect(bow.attribution.source).toMatch(
       /Bow Compendium|1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE/,
@@ -139,7 +143,7 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(
       targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
     ).toBe(3);
-    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(5);
+    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(1);
   });
 
   it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {

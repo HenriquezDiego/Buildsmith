@@ -12,18 +12,20 @@ const RAW: WeaponSkillPriority[] = [
     weaponKind: "bow",
     name: "Bow — TU4 baseline",
     description:
-      "MHGH Bow Compendium TU4 Gogma DPS: WEX/Agitator/Crit Boost/Burst/Peak; Con≤3 (+ food BBLo); weapon Charge Master + Spread/Power Shots + Tetrad/Ballistics. Pierce coatings still use Spread jewel (not Pierce). Affinity Focus / power coating is a downgrade.",
+      "MHGH Bow Compendium TU4 Gogma DPS: WEX/Agitator/Crit Boost/Burst1/Peak; Con≤3 (+ food BBLo); weapon Spread/Power Shots + Tetrad/Ballistics. Element path prefers Element Attack / Crit Element / Coalescence — not Charge Master (abysmal Bow modifiers). Pierce coatings still use Spread jewel (not Pierce).",
     priorities: [
       { rank: 1, skillName: "Weakness Exploit", weight: 3.35, role: "core" },
       { rank: 2, skillName: "Agitator", weight: 3.25, role: "core" },
       { rank: 3, skillName: "Critical Boost", weight: 3.1, role: "core" },
-      // TU4 Gogma sets stack Burst (Burst Boost from Ebony Odo); no Lv2 soft-cap.
+      // Front-loaded: Lv1 ≈ 6 raw + 40 elem (ranged); +1 raw/+20 elem per extra rank.
+      // Default soft-cap 1 (r/MHMeta + updated endgame Bow videos). Burst 2–5 only
+      // when fully stacking element / high combo uptime (playstyle-dependent).
       {
         rank: 4,
         skillName: "Burst",
         weight: 3.0,
         role: "core",
-        usefulLevel: 5,
+        usefulLevel: 1,
       },
       {
         rank: 5,
@@ -34,93 +36,95 @@ const RAW: WeaponSkillPriority[] = [
       },
       {
         rank: 6,
-        skillName: "Charge Master",
-        weight: 2.75,
-        role: "element",
-        usefulLevel: 3,
-      },
-      {
-        rank: 7,
         skillName: "Constitution",
         weight: 2.55,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 8,
+        rank: 7,
         skillName: "Antivirus",
         weight: 2.45,
         role: "core",
         usefulLevel: 3,
       },
-      { rank: 9, skillName: "Spread/Power Shots", weight: 2.4, role: "weapon" },
+      { rank: 8, skillName: "Spread/Power Shots", weight: 2.4, role: "weapon" },
       {
-        rank: 10,
+        rank: 9,
         skillName: "Stamina Surge",
         weight: 2.25,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 11,
+        rank: 10,
         skillName: "Ballistics",
         weight: 2.15,
         role: "weapon",
         usefulLevel: 3,
       },
       {
-        rank: 12,
+        rank: 11,
         skillName: "Tetrad Shot",
         weight: 2.05,
         role: "weapon",
         usefulLevel: 1,
       },
       {
-        rank: 13,
+        rank: 12,
         skillName: "Adrenaline Rush",
         weight: 1.95,
         role: "core",
         usefulLevel: 2,
       },
+      // Crit Element > Charge Master on Bow (CM only multiplies elem *stat* on
+      // basic charge moves; Game8 Bow modifiers ~1.5–2% at Lv3 — filler at best).
       {
-        rank: 14,
+        rank: 13,
         skillName: "Critical Element",
         weight: 1.85,
         role: "element",
         usefulLevel: 3,
       },
       {
-        rank: 15,
+        rank: 14,
         skillName: "Coalescence",
         weight: 1.7,
         role: "element",
         usefulLevel: 3,
       },
       {
-        rank: 16,
+        rank: 15,
         skillName: "Counterstrike",
         weight: 1.6,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 17,
+        rank: 16,
         skillName: "Maximum Might",
         weight: 1.45,
         role: "core",
         usefulLevel: 3,
       },
-      { rank: 18, skillName: "Critical Eye", weight: 1.0, role: "filler" },
+      { rank: 17, skillName: "Critical Eye", weight: 1.0, role: "filler" },
+      {
+        rank: 18,
+        skillName: "Charge Master",
+        weight: 0.4,
+        role: "element",
+        usefulLevel: 3,
+      },
       { rank: 19, skillName: "Attack Boost", weight: 0.55, role: "filler" },
     ],
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "MH:Wilds Bow Compendium — p_chu / ninjazenia, MH:GH (https://docs.google.com/document/d/1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE); https://mobalytics.gg/mhw/builds/endgame-bow-meta",
-      consultedAt: "2026-12-09",
+        "MH:Wilds Bow Compendium — p_chu / ninjazenia, MH:GH (https://docs.google.com/document/d/1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE); https://mobalytics.gg/mhw/builds/endgame-bow-meta ; Game8 Charge Master (Bow modifiers); community CM vs Crit Element / Element Attack comparisons",
+      consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Gogma DPS: Con≤3 + Black Belt Lo (BBLo). Peak Performance valued with Gog shield (nullifies chip → better Peak uptime). Gems Charge Master + Bandolier/Tetrad + Spread. Pierce coatings use Spread/Power Shots — Pierce jewel only buffs DP/TD. Affinity Focus / power coating is a downgrade. Anti-Arkveld = raw path + BBHi.",
+        "Calamitous Angel + Gogmapocalypse (4p via weapon). Group skill secondary. Gogma DPS: Con≤3 + Black Belt Lo (BBLo). Burst soft-cap 1. Peak with Gog shield. Weapon gems: Spread + Tetrad/Bandolier + Ballistics — not Charge Master (weak Bow elem modifiers). Pierce coatings use Spread/Power Shots. Affinity Focus / power coating is a downgrade. Anti-Arkveld = raw path + BBHi.",
     },
   },
   {

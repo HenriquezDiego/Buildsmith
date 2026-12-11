@@ -85,10 +85,10 @@ const PACKS: readonly WeaponExpertPack[] = [
       "Piercing Shots",
     ],
     softCaps: {
-      Burst: 5,
+      // Front-loaded: default 1. Burst 2–5 is playstyle / full-ele stack only.
+      Burst: 1,
       Constitution: 3,
       "Stamina Surge": 3,
-      "Charge Master": 3,
       "Peak Performance": 5,
       "Maximum Might": 3,
       Antivirus: 3,
@@ -109,14 +109,13 @@ const PACKS: readonly WeaponExpertPack[] = [
       {
         id: "bow-ele-gogma",
         label:
-          "Calamitous Angel Attack Focus — Charge Master + Spread + Peak + Con3/BBLo",
+          "Calamitous Angel Attack Focus — Spread + Tetrad + Peak + Con3/BBLo",
         mustInclude: [
           "Weakness Exploit",
           "Agitator",
           "Burst",
           "Peak Performance",
           "Constitution",
-          "Charge Master",
           "Spread/Power Shots",
           "Tetrad Shot",
         ],
@@ -125,12 +124,11 @@ const PACKS: readonly WeaponExpertPack[] = [
       {
         id: "bow-ele-pierce",
         label:
-          "Element Focus / pierce coating — Charge Master + Spread (not Pierce jewel)",
+          "Element Focus / pierce coating — Spread + Crit Element (not Pierce jewel)",
         mustInclude: [
           "Weakness Exploit",
           "Agitator",
           "Constitution",
-          "Charge Master",
           "Spread/Power Shots",
           "Peak Performance",
           "Critical Element",
@@ -153,11 +151,12 @@ const PACKS: readonly WeaponExpertPack[] = [
       "https://docs.google.com/document/d/1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE",
       "https://mobalytics.gg/mhw/builds/endgame-bow-meta",
       "https://www.reddit.com/r/MonsterHunterMeta/comments/1qgputy/which_set_bonuses_do_i_want_for_a_gogma_bow/",
+      "https://game8.co/games/Monster-Hunter-Wilds/archives/514592",
     ],
-    consultedAt: "2026-12-09",
+    consultedAt: "2026-12-11",
     patch: "TU4",
     notes:
-      "Calamitous Angel + Gogmapocalypse (4p). Attack Focus≈close-range; Element Focus≈pierce (both strong). Affinity/power is a downgrade. Con≤3 + BBLo. Peak with Gog shield. Pierce jewel does not buff pierce coatings.",
+      "Calamitous Angel + Gogmapocalypse (4p). Attack Focus≈close-range; Element Focus≈pierce (both strong). Affinity/power is a downgrade. Con≤3 + BBLo. Burst soft-cap 1. Peak with Gog shield. Weapon gems: Spread + Tetrad/Ballistics — Charge Master is filler at best on Bow (weak elem modifiers). Pierce jewel does not buff pierce coatings.",
   },
   {
     weaponKind: "light-bowgun",

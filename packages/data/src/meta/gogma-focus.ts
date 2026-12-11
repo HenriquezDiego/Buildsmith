@@ -30,8 +30,7 @@ export function ammoSkillOverlayForGogmaFocus(
     // Coatings: Attack→close-range, Affinity→power (downgrade), Element→pierce.
     // Pierce coatings still gem Spread/Power Shots — never Pierce jewel (Compendium).
     if (focus === "attack") {
-      // Close-range coating. Charge Master stays on baseline element role
-      // (included whenever the hunt is elemental — not on raw Anti-Ark).
+      // Close-range coating — Spread/Tetrad/Ballistics weapon gems.
       return [
         { skillName: "Spread/Power Shots", weight: 2.55 },
         { skillName: "Ballistics", weight: 2.3 },
@@ -46,9 +45,10 @@ export function ammoSkillOverlayForGogmaFocus(
         { skillName: "Tetrad Shot", weight: 1.75 },
       ];
     }
-    // Element → Pierce coating (TU4 buff): Charge Master + Spread (not Pierce jewel).
+    // Element → Pierce coating (TU4 buff): still Spread jewel (not Pierce / not Charge Master).
+    // Charge Master is a weak Bow filler (Game8 ~1–2% elem on basics); Element Attack
+    // comes from the element profile overlay, Crit Element from baseline.
     return [
-      { skillName: "Charge Master", weight: 2.9 },
       { skillName: "Spread/Power Shots", weight: 2.6 },
       { skillName: "Ballistics", weight: 2.2 },
       { skillName: "Tetrad Shot", weight: 2.05 },

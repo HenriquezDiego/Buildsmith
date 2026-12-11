@@ -6,17 +6,17 @@ import {
 } from "./gogma-focus.js";
 
 describe("gogma focus overlays", () => {
-  it("maps bow element focus to Charge Master + Spread (pierce coatings, not Pierce jewel)", () => {
+  it("maps bow element focus to Spread/Ballistics/Tetrad (not Charge Master / Pierce jewel)", () => {
     const overlay = ammoSkillOverlayForGogmaFocus("bow", "element");
     const names = overlay.map((s) => s.skillName);
-    expect(names[0]).toBe("Charge Master");
-    expect(names).toContain("Spread/Power Shots");
+    expect(names[0]).toBe("Spread/Power Shots");
     expect(names).toContain("Ballistics");
     expect(names).toContain("Tetrad Shot");
+    expect(names).not.toContain("Charge Master");
     expect(names).not.toContain("Piercing Shots");
   });
 
-  it("maps bow Attack Focus to Spread + Ballistics (Charge Master via element baseline)", () => {
+  it("maps bow Attack Focus to Spread + Ballistics + Tetrad", () => {
     const names = ammoSkillOverlayForGogmaFocus("bow", "attack").map(
       (s) => s.skillName,
     );

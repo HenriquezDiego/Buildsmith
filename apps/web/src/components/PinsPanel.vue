@@ -5,11 +5,12 @@ import { GOGMA_RNG_PROFILE } from "@buildsmith/data";
 import {
   CHARM_PIN_MAX_SKILLS,
   CHARM_PIN_MAX_SLOTS,
-  charmSkillMaxLevel,
-  clampCharmSkillLevel,
+  charmLevelOptions,
+  clampPinnedCharmSkillLevel,
   clampCharmSlotKind,
   clampCharmSlotSize,
   normalizeCharmSlotPin,
+  pinnedCharmSkillMaxLevel,
 } from "../lib/charm-pins";
 import type { GameUiLocale } from "../lib/locale-names";
 import { useBuilderStore } from "../stores/builder";
@@ -79,24 +80,53 @@ function skillOptionsFor(index: number) {
   return index === 0 ? weaponSkillOptions.value : anySkillOptions.value;
 }
 
-function charmSkillModel(index: number) {
-  return {
-    get: () => {
-      const id = builder.pinCharmSkills[index]?.skillId ?? null;
-      return id === null ? "" : String(id);
-    },
-    set: (v: string) => {
-      const row = builder.pinCharmSkills[index];
-      if (!row) return;
-      row.skillId = v === "" ? null : Number(v);
-      row.level = clampCharmSkillLevel(index, row.level);
-    },
-  };
+function maxLevelFor(index: number): number {
+  const row = builder.pinCharmSkills[index];
+  return pinnedCharmSkillMaxLevel(
+    catalog.catalog,
+    row?.skillId ?? null,
+    index,
+  );
 }
 
-const charmSkillModels = skillSlotIndexes.map((i) =>
-  computed(charmSkillModel(i)),
-);
+function levelChoicesFor(index: number): number[] {
+  return charmLevelOptions(maxLevelFor(index));
+}
+
+function charmSkillValue(index: number): string {
+  const id = builder.pinCharmSkills[index]?.skillId ?? null;
+  return id === null ? "" : String(id);
+}
+
+function onCharmSkillSelect(index: number, event: Event): void {
+  const raw = (event.target as HTMLSelectElement).value;
+  const row = builder.pinCharmSkills[index];
+  if (!row) return;
+  const skillId = raw === "" ? null : Number(raw);
+  row.skillId = skillId;
+  // New skill → start at legal max roll for that jewel (often Lv1–3).
+  const max = pinnedCharmSkillMaxLevel(catalog.catalog, skillId, index);
+  row.level = clampPinnedCharmSkillLevel(
+    catalog.catalog,
+    skillId,
+    index,
+    skillId == null ? 1 : max,
+  );
+  onChange();
+}
+
+function onCharmLevelSelect(index: number, event: Event): void {
+  const raw = (event.target as HTMLSelectElement).value;
+  const row = builder.pinCharmSkills[index];
+  if (!row) return;
+  row.level = clampPinnedCharmSkillLevel(
+    catalog.catalog,
+    row.skillId,
+    index,
+    Number(raw),
+  );
+  onChange();
+}
 
 const setModel = computed({
   get: () =>
@@ -117,13 +147,6 @@ const groupModel = computed({
 /** Persist only — optimize runs when the user clicks Calcular. */
 function onChange(): void {
   builder.persistPins();
-}
-
-function onCharmLevelChange(index: number): void {
-  const row = builder.pinCharmSkills[index];
-  if (!row) return;
-  row.level = clampCharmSkillLevel(index, row.level);
-  onChange();
 }
 
 function onCharmSlotChange(index: number): void {
@@ -171,22 +194,32 @@ function clearPins(): void {
         <p class="text-[11px] leading-snug text-bone-300">
           {{ $t("bow.pinCharmHint") }}
         </p>
+        <p class="text-[11px] leading-snug text-ember-400/90">
+          {{ $t("bow.pinCharmLevelHint") }}
+        </p>
+        <p
+          v-if="!catalog.ready"
+          class="text-[11px] leading-snug text-ember-500"
+        >
+          {{ catalog.error ? catalog.error : $t("bow.loadingData") }}
+        </p>
 
         <div
           v-for="index in skillSlotIndexes"
           :key="`charm-skill-${index}`"
-          class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_5.5rem]"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_7.5rem]"
         >
-          <label class="block text-sm text-bone-300">
+          <label class="block min-w-0 text-sm text-bone-300">
             {{ $t("bow.pinCharmSkillN", { n: index + 1 }) }}
             <span
               v-if="index === 0"
               class="text-[10px] text-bone-300/80"
             > · {{ $t("bow.pinCharmSkill1Note") }}</span>
             <select
-              v-model="charmSkillModels[index]"
               class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
-              @change="onChange"
+              :value="charmSkillValue(index)"
+              :disabled="!catalog.ready"
+              @change="onCharmSkillSelect(index, $event)"
             >
               <option value="">
                 {{ $t("bow.none") }}
@@ -201,19 +234,22 @@ function clearPins(): void {
             </select>
           </label>
 
-          <label
-            v-if="builder.pinCharmSkills[index]?.skillId != null"
-            class="block text-sm text-bone-300"
-          >
+          <label class="block text-sm text-bone-300">
             {{ $t("bow.pinCharmLevel") }}
-            <input
-              v-model.number="builder.pinCharmSkills[index]!.level"
-              type="number"
-              min="1"
-              :max="charmSkillMaxLevel(index)"
-              class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100"
-              @change="onCharmLevelChange(index)"
+            <select
+              class="mt-1 w-full border border-ink-700 bg-ink-950 px-3 py-2 text-bone-100 disabled:cursor-not-allowed disabled:opacity-40"
+              :value="builder.pinCharmSkills[index]?.level ?? 1"
+              :disabled="builder.pinCharmSkills[index]?.skillId == null"
+              @change="onCharmLevelSelect(index, $event)"
             >
+              <option
+                v-for="lv in levelChoicesFor(index)"
+                :key="`lv-${index}-${lv}`"
+                :value="lv"
+              >
+                Lv {{ lv }}
+              </option>
+            </select>
           </label>
         </div>
 

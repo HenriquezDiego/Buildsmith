@@ -214,9 +214,10 @@ describe("bow expert pack (MHGH Compendium)", () => {
   it("prefers Attack Focus with Gogmapocalypse first", () => {
     const p = pack();
     expect(p.preferredFocus).toBe("attack");
-    expect(p.softCaps.Burst).toBe(5);
+    expect(p.softCaps.Burst).toBe(1);
     expect(p.softCaps.Constitution).toBe(3);
-    expect(p.softCaps["Charge Master"]).toBe(3);
+    expect(p.softCaps["Critical Element"]).toBe(3);
+    expect(p.softCaps["Charge Master"]).toBeUndefined();
     expect(p.gogmaSkillPreferences.Gogmapocalypse!).toBeGreaterThan(
       p.gogmaSkillPreferences["Gore Magala's Tyranny"]!,
     );
