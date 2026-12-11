@@ -119,7 +119,12 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     const tetrad = by("Tetrad Shot");
     const coal = by("Coalescence");
     const wex = by("Weakness Exploit");
-    expect(agitator.rank).toBe(1);
+    expect(
+      hbg.priorities
+        .filter((p) => p.role !== "element")
+        .sort((a, b) => a.rank - b.rank)[0]?.skillName,
+    ).toBe("Agitator");
+    expect(coal.weight).toBeGreaterThan(agitator.weight);
     expect(peak.usefulLevel).toBe(5);
     expect(burst.usefulLevel).toBe(1);
     expect(ballistics.usefulLevel).toBe(3);

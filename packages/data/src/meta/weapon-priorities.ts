@@ -270,28 +270,29 @@ const RAW: WeaponSkillPriority[] = [
     description:
       "MHGH HBG Guide §1.1 universal cores only. Ammo = Gogma Focus overlay; Ignition (Wyvernblast / Heart / Piercer / Counter) = Primary Special Ammo overlay. Constitution is comfort — not an HBG DPS priority.",
     priorities: [
-      // Shared armor staples (raw §1.1.2 Agitator first; ele §1.1.1 Coalescence/MM/Peak).
-      { rank: 1, skillName: "Agitator", weight: 3.25, role: "core" },
+      // Ele armor #1 (§1.1.1: "extremely high value, 30% elemental buff") — stripped on raw.
       {
-        rank: 2,
+        rank: 1,
+        skillName: "Coalescence",
+        weight: 3.3,
+        role: "element",
+        usefulLevel: 3,
+      },
+      // Raw armor #1 (§1.1.2); top core on every playstyle.
+      { rank: 2, skillName: "Agitator", weight: 3.25, role: "core" },
+      {
+        rank: 3,
         skillName: "Maximum Might",
         weight: 3.1,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 3,
+        rank: 4,
         skillName: "Peak Performance",
         weight: 3.0,
         role: "core",
         usefulLevel: 5,
-      },
-      {
-        rank: 4,
-        skillName: "Coalescence",
-        weight: 2.95,
-        role: "element",
-        usefulLevel: 3,
       },
       {
         rank: 5,
@@ -346,20 +347,28 @@ const RAW: WeaponSkillPriority[] = [
         role: "element",
         usefulLevel: 3,
       },
+      // AR2 on Icy Veins TU4 Gog set, AR1 on Mobalytics raw — not in MHGH tables.
+      {
+        rank: 13,
+        skillName: "Adrenaline Rush",
+        weight: 1.9,
+        role: "core",
+        usefulLevel: 2,
+      },
       // Supplemental affinity (raw §1.1.2 Latent/WEX).
-      { rank: 13, skillName: "Weakness Exploit", weight: 1.85, role: "core" },
-      { rank: 14, skillName: "Latent Power", weight: 1.75, role: "core" },
+      { rank: 14, skillName: "Weakness Exploit", weight: 1.85, role: "core" },
+      { rank: 15, skillName: "Latent Power", weight: 1.75, role: "core" },
       // Raw / Wyvernblast armor; Counter overlay raises hard.
       {
-        rank: 15,
+        rank: 16,
         skillName: "Counterstrike",
         weight: 1.55,
         role: "core",
         usefulLevel: 3,
       },
-      { rank: 16, skillName: "Attack Boost", weight: 1.25, role: "filler" },
+      { rank: 17, skillName: "Attack Boost", weight: 1.25, role: "filler" },
       {
-        rank: 17,
+        rank: 18,
         skillName: "Flayer",
         weight: 0.9,
         role: "filler",

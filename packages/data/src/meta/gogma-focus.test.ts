@@ -93,9 +93,11 @@ describe("gogma focus overlays", () => {
       (s) => s.skillName,
     );
     expect(element[0]).toBe("Opening Shot");
+    expect(element[1]).toBe("Tetrad Shot");
     expect(element).toContain("Ballistics");
-    expect(element).toContain("Tetrad Shot");
     expect(element).not.toContain("Artillery");
+    expect(element).not.toContain("Piercing Shots");
+    expect(element).not.toContain("Spread/Power Shots");
   });
 
   it("summarizes bow coating from mhdb fields", () => {

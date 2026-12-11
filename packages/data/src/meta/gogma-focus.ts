@@ -113,12 +113,11 @@ export function ammoSkillOverlayForGogmaFocus(
       ];
     }
     // Element Focus — Opening → Tetrad1 → Ballistics (Crit Element stays baseline role).
+    // Ammo Shots jewels don't appear in any TU4 element set.
     return [
       { skillName: "Opening Shot", weight: 2.85 },
+      { skillName: "Tetrad Shot", weight: 2.75 },
       { skillName: "Ballistics", weight: 2.7 },
-      { skillName: "Tetrad Shot", weight: 2.4 },
-      { skillName: "Piercing Shots", weight: 1.7 },
-      { skillName: "Spread/Power Shots", weight: 1.6 },
     ];
   }
 
