@@ -798,10 +798,10 @@ const RAW: WeaponSkillPriority[] = [
       tag: "NO_VERIFICADO",
       source:
         "Wilds Sword and Shield Guide by BK, MOPOP, HungryDave, PokerDew — §2.1 Skill Priority / §3.1 Kyrie Verd (https://docs.google.com/document/d/1AUrozQQ77v71PAN-HkXdCjHSzC4QM0zFlDmT6RhEZSM); https://mobalytics.gg/mhw/builds/endgame-sword-and-shield-meta; https://wiggler.pet/wilds/endgame/sword_and_shield",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Best weapon = Kyrie Verd (Gogma). Element Focus slightly preferred over Attack Focus (<0.05% DPS; better affinity for Master's Touch). Weapon gems Crit Boost + Master's Touch + Offensive Guard (or Ele Attack / Handicraft). Armor Lord's Soul + Gore Magala's Tyranny + Antivirus3; Burst soft-cap 1. Crit Element / Coalescence / Counterstrike / Charge Master are not DPS picks. Jin Dahaad's Revolt often free with Lord's Soul AT Jin pieces.",
+        "Re-checked against guide v1.4.3 (TU4.51): §2.1 tiers unchanged; every §3.2 Kyrie set gems Crit Boost 3 + Offensive Guard 3 // Element Attack 1 + Master's Touch, god charm adds Crit Eye 3 or Attack Boost 4 (equal DPS). Best weapon = Kyrie Verd (Gogma). Element Focus slightly preferred over Attack Focus (<0.05% DPS; better affinity for Master's Touch). Weapon gems Crit Boost + Master's Touch + Offensive Guard (or Ele Attack / Handicraft). Armor Lord's Soul + Gore Magala's Tyranny + Antivirus3; Burst soft-cap 1. Crit Element / Coalescence / Counterstrike / Charge Master are not DPS picks. Jin Dahaad's Revolt often free with Lord's Soul AT Jin pieces.",
     },
   },
 ];

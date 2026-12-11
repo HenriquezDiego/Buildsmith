@@ -656,8 +656,8 @@ const PACKS: readonly WeaponExpertPack[] = [
       "https://mobalytics.gg/mhw/builds/endgame-sword-and-shield-meta",
       "https://wiggler.pet/wilds/endgame/sword_and_shield",
     ],
-    consultedAt: "2026-12-09",
-    patch: "TU4",
+    consultedAt: "2026-12-11",
+    patch: "TU4.5",
     notes:
       "BK/Mopop SnS Guide §2.1: Lord's Soul #1 group; Gore+Antivirus package; Burst soft-cap 1; Crit Element / Coalescence / Counterstrike / Charge Master are not DPS picks. Element Focus slightly > Attack Focus for MT affinity. Kyrie Verd gems: Crit Boost + Master's Touch + Offensive Guard (or Ele Attack / Handicraft).",
   },
