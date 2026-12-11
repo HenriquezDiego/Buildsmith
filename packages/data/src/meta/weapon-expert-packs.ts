@@ -409,16 +409,27 @@ const PACKS: readonly WeaponExpertPack[] = [
     referenceBuilds: [
       {
         id: "gl-shelling",
-        label: "Shelling path — Artillery / Load Shells / OG",
-        mustInclude: ["Artillery", "Load Shells", "Offensive Guard", "Burst"],
+        label: "Shelling path — Artillery / Load Shells / OG + Burst5 / Agitator / Attack Boost",
+        mustInclude: [
+          "Artillery",
+          "Load Shells",
+          "Offensive Guard",
+          "Burst",
+          "Agitator",
+          "Attack Boost",
+          "Counterstrike",
+        ],
         mustExclude: ["Critical Element", "Coalescence"],
       },
     ],
     sources: [
       "Priam GL Meta TU4",
       "https://mobalytics.gg/mhw/builds/endgame-gunlance-meta",
+      "https://game8.co/games/Monster-Hunter-Wilds/archives/503030",
+      "https://nixzxin.com/builds/gallery/gl",
+      "https://questduo.com/monster-hunter-wilds/monster-hunter-wilds-best-gunlance-builds/",
     ],
-    consultedAt: "2026-12-09",
+    consultedAt: "2026-12-11",
     patch: "TU4",
     notes:
       "Shelling is raw-only — no elemental objective. Attack→Normal, Affinity→Long, Element Focus→Wide shelling.",

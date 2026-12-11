@@ -422,29 +422,29 @@ const RAW: WeaponSkillPriority[] = [
         usefulLevel: 5,
       },
       { rank: 5, skillName: "Agitator", weight: 2.55, role: "core" },
+      // Shelling scales raw — AB4–5 in Game8/nixzxin TU4 sets; Mobalytics gems Magazine/Attack.
+      { rank: 6, skillName: "Attack Boost", weight: 2.45, role: "core" },
       {
-        rank: 6,
+        rank: 7,
         skillName: "Counterstrike",
         weight: 2.4,
         role: "core",
         usefulLevel: 3,
       },
       {
-        rank: 7,
+        rank: 8,
         skillName: "Peak Performance",
         weight: 2.25,
         role: "core",
         usefulLevel: 5,
       },
       {
-        rank: 8,
+        rank: 9,
         skillName: "Resentment",
         weight: 2.15,
         role: "core",
         usefulLevel: 5,
       },
-      // Shelling scales raw — AB is real DPS here (unlike Bow/LBG meta)
-      { rank: 9, skillName: "Attack Boost", weight: 1.95, role: "core" },
       {
         rank: 10,
         skillName: "Handicraft",
@@ -478,10 +478,10 @@ const RAW: WeaponSkillPriority[] = [
       tag: "NO_VERIFICADO",
       source:
         "Priam MHWilds Gunlance Meta — General Purpose Auguring Omen / Odo-Udra-Gog (https://drive.google.com/file/d/1fxPYiv_dLdQhZDQrCqcbqrxsQLStM9sH); https://mobalytics.gg/mhw/builds/endgame-gunlance-meta",
-      consultedAt: "2026-11-27",
+      consultedAt: "2026-12-11",
       patch: "TU4",
       notes:
-        "TU4 best weapon = Auguring Omen (Gogma). Shelling is raw-only — no elemental objective. Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
+        "Cross-check 2026-12 (Mobalytics TU4, Game8, nixzxin, QuestDuo): Artillery3 + Load Shells2 + OG3 + Burst5 + Agitator + CS3 + Attack Boost 4–5. Normal (Attack Focus) vs Wide (Element Focus) is near-even and playstyle-dependent (Wide for charged shells / Wyvern's Fire spam). TU4 best weapon = Auguring Omen (Gogma). Shelling is raw-only — no elemental objective. Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
     },
   },
   {
