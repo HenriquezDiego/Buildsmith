@@ -173,11 +173,12 @@ const RAW: WeaponSkillPriority[] = [
         role: "weapon",
         usefulLevel: 3,
       },
+      // Elemental table only (RF gauge loop) — not in the §1.1.1 raw table.
       {
         rank: 7,
         skillName: "Focus",
         weight: 2.8,
-        role: "weapon",
+        role: "element",
         usefulLevel: 3,
       },
       // Raw: Ballistics subjectively ≥ Crit Boost; mandatory 2 for Spread point-blank.
@@ -198,11 +199,12 @@ const RAW: WeaponSkillPriority[] = [
       { rank: 10, skillName: "Rapid Fire Up", weight: 2.55, role: "weapon" },
       // Raw weapon #1 — still valuable when affinity is high on raw guns.
       { rank: 11, skillName: "Critical Boost", weight: 2.45, role: "core" },
+      // Elemental table only — not in the §1.1.1 raw table.
       {
         rank: 12,
         skillName: "Tetrad Shot",
         weight: 2.25,
-        role: "weapon",
+        role: "element",
         usefulLevel: 1,
       },
       // Ammo stand-in — replaced by Gogma Focus overlay when set.
@@ -244,10 +246,10 @@ const RAW: WeaponSkillPriority[] = [
       tag: "NO_VERIFICADO",
       source:
         "MHGH Light Bowgun Guide (Dingus, Cylon, Damo, UnkemptHerald, Scrub) — §1.1 Skill Priority (https://docs.google.com/document/d/1Mm7rOM0V7VLsOHlXW5zO8uD5ht5rhlVeVNLn3cdDXy8); https://mobalytics.gg/mhw/builds/endgame-light-bowgun-meta; https://wiggler.pet/wilds/endgame/light_bowgun",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Bethorned Agony (Gogma). Element ammo strongest except AT Arkveld; Element Focus + 3×Atk/2×Cap; Gore + Gogmapocalypse (+ Lord's Soul). Raw: Crit Boost + Ballistics + ammo shot + Opening/RF Up; armor Agitator→Max Might→Burst1. Element: Element Attack3 + Crit Element3 + Opening/Focus/Tetrad1; armor Coalescence3→Max Might→Burst1→Agitator. Attack Boost unused. Counterstrike not recommended.",
+        "MHGH LBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening > RF Up; armor Agitator5 → Max Might3 (Normal/Spread only — Pierce burns stamina) → Burst1 → LP/WEX → Flayer1 → Antivirus3. Focus/Tetrad are elemental-table only. Bethorned Agony (Gogma). Element ammo strongest except AT Arkveld; Element Focus + 3×Atk/2×Cap; Gore + Gogmapocalypse (+ Lord's Soul). Raw: Crit Boost + Ballistics + ammo shot + Opening/RF Up; armor Agitator→Max Might→Burst1. Element: Element Attack3 + Crit Element3 + Opening/Focus/Tetrad1; armor Coalescence3→Max Might→Burst1→Agitator. Attack Boost unused. Counterstrike not recommended.",
     },
   },
   {

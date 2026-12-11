@@ -102,7 +102,7 @@ const RAW: MetaProfile[] = [
     name: "LBG — Raw / RF (baseline)",
     weaponKind: "light-bowgun",
     description:
-      "LBG raw path (§1.1.1): drops Crit Element/Coalescence; keeps Agitator/Max Might/Ballistics/Opening Shot/RF Up/Crit Boost.",
+      "LBG raw path (§1.1.1): drops Crit Element/Coalescence/Focus/Tetrad; keeps Agitator/Max Might/Burst1/Ballistics/Opening Shot/RF Up/Crit Boost.",
     targets: baselineTargets("light-bowgun").filter((t) => {
       const base = weaponSkillPriorityFor("light-bowgun");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)

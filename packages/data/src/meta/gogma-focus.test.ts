@@ -43,6 +43,11 @@ describe("gogma focus overlays", () => {
     expect(names).toContain("Spread/Power Shots");
     expect(names).toContain("Opening Shot");
     expect(names).toContain("Rapid Fire Up");
+    const w = (n: string) => overlay.find((s) => s.skillName === n)!.weight;
+    expect(w("Critical Boost")).toBeGreaterThan(w("Opening Shot"));
+    expect(w("Normal Shots")).toBeGreaterThan(w("Critical Boost"));
+    expect(names).not.toContain("Focus");
+    expect(names).not.toContain("Tetrad Shot");
   });
 
   it("maps LBG element focus toward Opening Shot / Focus / Tetrad", () => {

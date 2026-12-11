@@ -210,6 +210,8 @@ const PACKS: readonly WeaponExpertPack[] = [
         mustExclude: [
           "Critical Element",
           "Coalescence",
+          "Focus",
+          "Tetrad Shot",
           "Constitution",
           "Artillery",
           "Counterstrike",

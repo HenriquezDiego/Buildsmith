@@ -60,9 +60,11 @@ export function ammoSkillOverlayForGogmaFocus(
     if (focus === "attack") {
       return [
         // Ballistics subjectively ≥ Crit Boost on raw; 2pts mandatory for Spread point-blank.
+        // Ammo Shots > Crit Boost below ~65% average affinity (guide FAQ).
         { skillName: "Ballistics", weight: 2.9 },
         { skillName: "Normal Shots", weight: 2.75 },
         { skillName: "Spread/Power Shots", weight: 2.7 },
+        { skillName: "Critical Boost", weight: 2.65 },
         { skillName: "Opening Shot", weight: 2.6 },
         { skillName: "Rapid Fire Up", weight: 2.5 },
       ];
@@ -71,9 +73,10 @@ export function ammoSkillOverlayForGogmaFocus(
       return [
         { skillName: "Ballistics", weight: 2.85 },
         { skillName: "Piercing Shots", weight: 2.75 },
-        { skillName: "Normal Shots", weight: 2.35 },
+        { skillName: "Critical Boost", weight: 2.65 },
         { skillName: "Opening Shot", weight: 2.6 },
         { skillName: "Rapid Fire Up", weight: 2.45 },
+        { skillName: "Normal Shots", weight: 2.35 },
       ];
     }
     // Element Focus Bethorned: Opening → Focus → Tetrad1 → Ballistics → RF Up.
