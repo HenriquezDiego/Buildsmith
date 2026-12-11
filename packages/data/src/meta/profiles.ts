@@ -238,20 +238,22 @@ const RAW: MetaProfile[] = [
     },
   },
   {
-    id: "long-sword-element-fire",
-    name: "Long Sword — Fire full element (baseline + Fire Attack)",
+    id: "long-sword-element-water",
+    name: "Long Sword — Water full element (baseline + Water Attack)",
     weaponKind: "long-sword",
     description:
-      "Full element path §3.4 (Odo/Grav/Gog): Fire Attack3 + Crit Element3 + Coalescence.",
-    targets: withElementOverlay("long-sword", "Fire Attack", 3.35),
+      "Full element path §3.4 (Odo/Grav water; Dragon for Gog P3): Water Attack3 + Crit Element3 + Burst5 on Element Focus.",
+    targets: withElementOverlay("long-sword", "Water Attack", 3.35).map((t) =>
+      t.skillName === "Burst" ? { ...t, usefulLevel: 5 } : t,
+    ),
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "WeaponSkillPriority long-sword-baseline-tu4 + Fire Attack — Wilds Longsword Guide §3.4 FULL ELEMENT",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+        "WeaponSkillPriority long-sword-baseline-tu4 + Water Attack — Wilds Longsword Guide §2.1 / §3.4 FULL ELEMENT; https://nixzxin.com/builds/gallery/ls-ele",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Swap Fire Attack for Water/Thunder/Ice/Dragon. Anti-Gog rolls Gogmapocalypse on the weapon.",
+        "Full element only for Odo / Gravios (Water) and Gog P3 (Dragon; Gog P1 Fire stays Attack Focus raw + Mind's Eye). Burst 2–5 only on full element. Anti-Gog rolls Gogmapocalypse on the weapon.",
     },
   },
   {

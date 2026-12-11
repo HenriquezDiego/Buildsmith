@@ -153,7 +153,10 @@ export function effectivePriorityRows(
   };
 
   for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
-    bump(t.skillName, t.weight, "weapon", { replace: true });
+    bump(t.skillName, t.weight, "weapon", {
+      replace: true,
+      ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+    });
   }
   if (
     weaponKind === "heavy-bowgun" &&
@@ -232,7 +235,10 @@ export function targetsForElement(
 
   if (gogmaFocus) {
     for (const t of ammoSkillOverlayForGogmaFocus(weaponKind, gogmaFocus)) {
-      push(t.skillName, t.weight, { replace: true });
+      push(t.skillName, t.weight, {
+        replace: true,
+        ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
+      });
     }
   }
 

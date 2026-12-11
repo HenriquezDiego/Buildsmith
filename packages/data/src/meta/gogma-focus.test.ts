@@ -156,16 +156,21 @@ describe("gogma focus overlays", () => {
     ]);
   });
 
-  it("maps Long Sword Element Focus to Crit Boost / Crit Element / MT / QS", () => {
-    const names = ammoSkillOverlayForGogmaFocus("long-sword", "element").map(
-      (s) => s.skillName,
-    );
-    expect(names).toEqual([
+  it("maps Long Sword Element Focus to Crit Boost / Crit Element / MT / QS / Burst5", () => {
+    const overlay = ammoSkillOverlayForGogmaFocus("long-sword", "element");
+    expect(overlay.map((s) => s.skillName)).toEqual([
       "Critical Boost",
       "Critical Element",
       "Master's Touch",
       "Quick Sheathe",
+      "Burst",
     ]);
+    expect(overlay.find((s) => s.skillName === "Burst")?.usefulLevel).toBe(5);
+    expect(
+      ammoSkillOverlayForGogmaFocus("long-sword", "attack").some(
+        (s) => s.skillName === "Burst",
+      ),
+    ).toBe(false);
   });
 
   it("maps Dual Blades Element Focus to Crit Boost / Master's Touch / Crit Element", () => {

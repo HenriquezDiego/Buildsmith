@@ -32,6 +32,15 @@ describe("effectivePriorityRows", () => {
     );
     expect(rows.find((r) => r.skillName === "Artillery")).toBeUndefined();
   });
+
+  it("raises LS Burst to 5 only on Element Focus (full element)", () => {
+    const burst = (focus: "attack" | "element") =>
+      effectivePriorityRows("long-sword", "water", focus).find(
+        (r) => r.skillName === "Burst",
+      );
+    expect(burst("element")?.usefulLevel).toBe(5);
+    expect(burst("attack")?.usefulLevel).toBe(1);
+  });
 });
 
 describe("wantsElementSkills", () => {

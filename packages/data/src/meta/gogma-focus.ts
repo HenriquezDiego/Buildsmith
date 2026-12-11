@@ -25,7 +25,7 @@ export function gunlanceShellForFocus(
 export function ammoSkillOverlayForGogmaFocus(
   weaponKind: WeaponKind,
   focus: GogmaFocus,
-): ReadonlyArray<{ skillName: string; weight: number }> {
+): ReadonlyArray<{ skillName: string; weight: number; usefulLevel?: number }> {
   if (weaponKind === "bow") {
     // Coatings: Attack→close-range, Affinity→power (downgrade), Element→pierce.
     // Pierce coatings still gem Spread/Power Shots — never Pierce jewel (Compendium).
@@ -135,12 +135,15 @@ export function ammoSkillOverlayForGogmaFocus(
   if (weaponKind === "long-sword") {
     // Headsman's Hamus: Attack Focus = general element-flavored raw; Element Focus = full-ele.
     // Weapon gems always Crit Boost + Master's Touch; QS is armor/weapon loop skill.
+    // Full-ele (Water Odo/Grav, Dragon Gog P3): guide §2.1 Burst 2–5 "only worth for full
+    // element sets"; nixzxin water set runs Burst5 + Crit Element3 + Water Attack3.
     if (focus === "element") {
       return [
         { skillName: "Critical Boost", weight: 3.35 },
         { skillName: "Critical Element", weight: 3.05 },
         { skillName: "Master's Touch", weight: 3.0 },
         { skillName: "Quick Sheathe", weight: 2.95 },
+        { skillName: "Burst", weight: 2.8, usefulLevel: 5 },
       ];
     }
     return [

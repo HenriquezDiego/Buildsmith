@@ -487,13 +487,18 @@ const PACKS: readonly WeaponExpertPack[] = [
       },
       {
         id: "ls-ele",
-        label: "Element Focus full-ele (Odo/Grav/Gog) — Crit Element + Crit Boost + QS",
+        label:
+          "Element Focus full-ele (Water Odo/Grav, Dragon Gog P3) — Crit Element + Burst5 + Crit Boost + QS",
         mustInclude: [
           "Critical Element",
           "Critical Boost",
           "Quick Sheathe",
           "Master's Touch",
           "Weakness Exploit",
+          "Burst",
+          "Antivirus",
+          "Counterstrike",
+          "Maximum Might",
         ],
         mustExclude: ["Focus", "Power Prolonger"],
       },
