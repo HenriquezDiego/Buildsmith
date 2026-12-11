@@ -220,7 +220,7 @@ const RAW: MetaProfile[] = [
     name: "Long Sword — Raw / affinity (baseline)",
     weaponKind: "long-sword",
     description:
-      "Guide §3.3 element-flavored raw: Crit Boost + MT + WEX/Max Might/Agitator/QS3/Counterstrike/Burst1; drops Crit Element/Coalescence.",
+      "Guide §3.3 element-flavored raw: Crit Boost + MT + WEX/Max Might/Agitator/QS3/Counterstrike/Burst1, Latent Power for bad-WEX matchups, AR1/Flayer1 filler; drops Crit Element/Coalescence.",
     targets: baselineTargets("long-sword").filter((t) => {
       const base = weaponSkillPriorityFor("long-sword");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)

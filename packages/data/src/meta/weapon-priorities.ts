@@ -489,7 +489,7 @@ const RAW: WeaponSkillPriority[] = [
     weaponKind: "long-sword",
     name: "Long Sword — TU4 baseline",
     description:
-      "Wilds Longsword Guide §2.1 (timmy/Mikalya): armor WEX + Max Might + Gore/Antivirus3 + Agitator + Quick Sheathe3 + Counterstrike + Burst1; weapon Crit Boost5 + Master's Touch. Full element only (Odo/Grav/Gog) adds Ele Attack/Crit Element. No Focus / Power Prolonger / Flayer.",
+      "Wilds Longsword Guide §2.1 (timmy/Mikalya): armor WEX + Max Might + Gore/Antivirus3 + Agitator + Quick Sheathe3 + Counterstrike + Burst1; weapon Crit Boost5 + Master's Touch. Full element only (Odo/Grav/Gog) adds Ele Attack/Crit Element. Latent Power for bad-WEX matchups; Flayer1 ≈ AR1 post-TU4. No Focus / Power Prolonger.",
     priorities: [
       { rank: 1, skillName: "Critical Boost", weight: 3.4, role: "weapon" },
       { rank: 2, skillName: "Weakness Exploit", weight: 3.3, role: "core" },
@@ -536,49 +536,58 @@ const RAW: WeaponSkillPriority[] = [
         role: "core",
         usefulLevel: 1,
       },
+      // Bad-WEX matchups (Lagi / Gore / Gog) swap WEX for Latent Power 3–5.
+      { rank: 10, skillName: "Latent Power", weight: 2.35, role: "core" },
       {
-        rank: 10,
+        rank: 11,
         skillName: "Adrenaline Rush",
         weight: 2.2,
         role: "core",
         usefulLevel: 1,
       },
+      // TU4 raised proc rate ~33%→50%; ≈ AR1 once Agi5/Burst1/WEX-or-LP are in.
+      {
+        rank: 12,
+        skillName: "Flayer",
+        weight: 2.05,
+        role: "filler",
+        usefulLevel: 1,
+      },
       // Tier-2 / full-ele only — stripped on raw Attack Focus path.
       {
-        rank: 11,
+        rank: 13,
         skillName: "Coalescence",
         weight: 1.95,
         role: "element",
         usefulLevel: 3,
       },
       {
-        rank: 12,
+        rank: 14,
         skillName: "Critical Element",
         weight: 1.85,
         role: "element",
         usefulLevel: 3,
       },
-      // Lord's Soul / AT Rey sets lean on Latent Power for affinity.
-      { rank: 13, skillName: "Latent Power", weight: 1.55, role: "core" },
+      // Unconditional affinity smooths stacked conditional sources (Gore/Agi/LP).
+      { rank: 15, skillName: "Critical Eye", weight: 1.6, role: "filler" },
       // FAQ: Con3 + Black Belt meal keeps Max Might up with Foresight Slash.
       {
-        rank: 14,
+        rank: 16,
         skillName: "Constitution",
         weight: 1.35,
         role: "comfort",
         usefulLevel: 3,
       },
-      { rank: 15, skillName: "Critical Eye", weight: 1.1, role: "filler" },
-      { rank: 16, skillName: "Attack Boost", weight: 0.8, role: "filler" },
+      { rank: 17, skillName: "Attack Boost", weight: 0.8, role: "filler" },
     ],
     attribution: {
       tag: "NO_VERIFICADO",
       source:
-        "Wilds Longsword Guide by timmy & Mikalya — §2.1 Skill Priority / §3 Meta (https://docs.google.com/document/d/1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM); https://wiggler.pet/wilds/endgame/longsword; https://mobalytics.gg/mhw/builds/endgame-long-sword-meta",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+        "Wilds Longsword Guide by timmy & Mikalya — §2.1 Skill Priority / §3 Meta (https://docs.google.com/document/d/1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM); https://wiggler.pet/wilds/endgame/longsword; https://mobalytics.gg/mhw/builds/endgame-long-sword-meta; https://www.reddit.com/r/MonsterHunterMeta/comments/1pyvt7x/long_sword_build_compilation_after_tu_45_at_jin/",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Best weapon = Headsman's Hamus (Gogma). Attack Focus for general raw/element-flavored; Element Focus only for full-ele Odo/Grav/Gog (Anti-Gog rolls Gogmapocalypse). Weapon roll: Gore first (Lord's Soul no longer required on weapon). Gems Crit Boost5 + Master's Touch. Quick Sheathe3 mandatory for Special Sheathe→ISS. Burst soft-cap 1 on raw (2–5 only full ele). FAQ: no Focus / Power Prolonger / Flayer.",
+        "Guide v1.4.1 FAQ: Flayer 'received big buffs in TU4, so it's good now'; Mobalytics TU4 runs Flayer1; r/MonsterHunterMeta TU4.5 compilation: Flayer1 ≈ AR1, WEX5 for good matchups vs Agi5 + Latent Power 3–5 for bad WEX matchups, Crit Eye valued for unconditional affinity. AR stays 1 point (front-loaded). Best weapon = Headsman's Hamus (Gogma). Attack Focus for general raw/element-flavored; Element Focus only for full-ele Odo/Grav/Gog (Anti-Gog rolls Gogmapocalypse). Weapon roll: Gore first (Lord's Soul no longer required on weapon). Gems Crit Boost5 + Master's Touch. Quick Sheathe3 mandatory for Special Sheathe→ISS. Burst soft-cap 1 on raw (2–5 only full ele). FAQ: no Focus / Power Prolonger.",
     },
   },
   {

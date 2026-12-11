@@ -205,10 +205,12 @@ describe("long-sword expert pack (timmy/Mikalya guide)", () => {
     );
   });
 
-  it("bans Focus / Power Prolonger / Flayer from DPS", () => {
-    for (const name of ["Focus", "Power Prolonger", "Flayer"]) {
+  it("bans Focus / Power Prolonger from DPS; Flayer is a 1-point filler post-TU4", () => {
+    for (const name of ["Focus", "Power Prolonger"]) {
       expect(pack().dpsNeverSkills).toContain(name);
     }
+    expect(pack().dpsNeverSkills).not.toContain("Flayer");
+    expect(pack().softCaps.Flayer).toBe(1);
   });
 });
 

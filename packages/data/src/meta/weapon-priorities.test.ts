@@ -189,7 +189,9 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(counter.usefulLevel).toBe(3);
     expect(burst.usefulLevel).toBe(1);
     expect(crit.weight).toBeGreaterThan(attack.weight);
-    expect(flayer).toBeUndefined();
+    expect(flayer?.usefulLevel).toBe(1);
+    expect(flayer!.weight).toBeLessThan(by("Adrenaline Rush").weight);
+    expect(by("Latent Power").weight).toBeGreaterThan(flayer!.weight);
     expect(ls.attribution.source).toMatch(
       /Longsword Guide|1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM/,
     );
