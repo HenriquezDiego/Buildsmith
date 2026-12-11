@@ -81,6 +81,10 @@ describe("HBG priority audit (baseline vs overlays)", () => {
     );
     expect(w.get("Focus") ?? 0).toBeGreaterThan(w.get("Critical Boost") ?? 0);
     expect(w.get("Critical Boost") ?? 0).toBeLessThan(2);
+    // §1.1.3 order: Attack Boost before Focus; Agitator → Burst1 → Peak.
+    expect(w.get("Attack Boost")!).toBeGreaterThan(w.get("Focus")!);
+    expect(w.get("Agitator")!).toBeGreaterThan(w.get("Burst")!);
+    expect(w.get("Burst")!).toBeGreaterThan(w.get("Peak Performance")!);
     expect(w.get("Spread/Power Shots") ?? 0).toBeGreaterThan(0);
   });
 

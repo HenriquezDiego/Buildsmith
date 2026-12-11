@@ -52,11 +52,12 @@ export function hbgSpecialAmmoOverlay(
     return [
       { skillName: "Artillery", weight: 3.7, usefulLevel: 3 },
       { skillName: "Special Ammo Boost", weight: 3.55, usefulLevel: 2 },
-      { skillName: "Focus", weight: 3.35, usefulLevel: 3 },
-      { skillName: "Peak Performance", weight: 3.2, usefulLevel: 5 },
-      { skillName: "Agitator", weight: 3.15 },
-      { skillName: "Attack Boost", weight: 2.95 },
-      { skillName: "Burst", weight: 2.85, usefulLevel: 1 },
+      { skillName: "Attack Boost", weight: 3.4 },
+      { skillName: "Focus", weight: 3.3, usefulLevel: 3 },
+      { skillName: "Agitator", weight: 3.25 },
+      { skillName: "Burst", weight: 3.15, usefulLevel: 1 },
+      { skillName: "Peak Performance", weight: 3.05, usefulLevel: 5 },
+      // ~40%+ uptime from getting hit justifies it over AR (MHGH §3.4).
       { skillName: "Counterstrike", weight: 2.7, usefulLevel: 3 },
       // Hybrid ele+blast drops OG/Ballistics for Artillery/SAB — demote here.
       { skillName: "Offensive Guard", weight: 1.25, usefulLevel: 3 },
