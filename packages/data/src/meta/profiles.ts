@@ -192,20 +192,27 @@ const RAW: MetaProfile[] = [
   },
   {
     id: "gunlance-comfort",
-    name: "Gunlance — Comfort (Guard3, Earplugs2)",
+    name: "Gunlance — Comfort (Guard3, Guard Up, Earplugs3)",
     weaponKind: "gunlance",
     description:
-      "Same shelling cores with Guard and Earplugs soft-caps raised for block-heavy hunts.",
-    targets: baselineTargets("gunlance").map((t) => {
-      if (t.skillName === "Guard") return { ...t, usefulLevel: 3 };
-      if (t.skillName === "Earplugs") return { ...t, usefulLevel: 3 };
-      return t;
-    }),
+      "Same shelling cores plus Guard / Guard Up / Earplugs / Divine Blessing for block-heavy hunts (feeds Peak Performance).",
+    targets: [
+      ...baselineTargets("gunlance").map((t) => {
+        if (t.skillName === "Guard") return { ...t, usefulLevel: 3 };
+        if (t.skillName === "Earplugs") return { ...t, usefulLevel: 3 };
+        return t;
+      }),
+      { skillName: "Guard Up", weight: 1.15, usefulLevel: 3 },
+      { skillName: "Divine Blessing", weight: 0.95, usefulLevel: 3 },
+    ],
     attribution: {
       tag: "NO_VERIFICADO",
-      source: "WeaponSkillPriority gunlance-baseline-tu4 comfort overlay — Priam GL Meta",
-      consultedAt: "2026-11-27",
+      source:
+        "WeaponSkillPriority gunlance-baseline-tu4 comfort overlay — Priam GL Meta; Game8 Gogma Burst Boost / defensive GL sets (https://game8.co/games/Monster-Hunter-Wilds/archives/503030)",
+      consultedAt: "2026-12-11",
       patch: "TU4",
+      notes:
+        "Game8 TU4 defensive sets: Guard 2–3 + Guard Up 2–3 + Earplugs 3 + Divine Blessing 1–3 on top of Artillery/OG/Burst.",
     },
   },
   {

@@ -54,6 +54,16 @@ describe("META_PROFILES", () => {
     );
   });
 
+  it("gunlance-comfort adds Guard Up and caps Guard/Earplugs at 3", () => {
+    const comfort = META_PROFILES.find((p) => p.id === "gunlance-comfort")!;
+    const level = (n: string) =>
+      comfort.targets.find((t) => t.skillName === n)?.usefulLevel;
+    expect(level("Guard")).toBe(3);
+    expect(level("Guard Up")).toBe(3);
+    expect(level("Earplugs")).toBe(3);
+    expect(comfort.targets[0]?.skillName).toBe("Artillery");
+  });
+
   it("gunlance-raw keeps Artillery and drops Crit Element", () => {
     const raw = META_PROFILES.find((p) => p.id === "gunlance-raw")!;
     const names = raw.targets.map((t) => t.skillName);
