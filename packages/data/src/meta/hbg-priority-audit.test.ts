@@ -88,11 +88,15 @@ describe("HBG priority audit (baseline vs overlays)", () => {
     expect(w.get("Spread/Power Shots") ?? 0).toBeGreaterThan(0);
   });
 
-  it("Wyvernheart restores SAB + Focus + Artillery", () => {
+  it("Wyvernheart restores SAB + Focus + Crit Boost (no Artillery)", () => {
     const w = effectiveNames("wyvernheart", "affinity");
+    for (const row of hbgSpecialAmmoOverlay("wyvernheart")) {
+      w.set(row.skillName, row.weight);
+    }
     expect(w.get("Special Ammo Boost") ?? 0).toBeGreaterThan(3);
     expect(w.get("Focus") ?? 0).toBeGreaterThan(3);
-    expect(w.get("Artillery") ?? 0).toBeGreaterThan(3);
+    expect(w.get("Critical Boost") ?? 0).toBeGreaterThan(2.5);
+    expect(w.get("Artillery") ?? 0).toBeLessThan(1);
     expect(w.get("Piercing Shots") ?? 0).toBeGreaterThan(0);
   });
 

@@ -204,7 +204,7 @@
       "wyvernblast": "Wyvernblast (explosiva)",
       "wyvernblastHint": "§1.1.3: Artillery 3 + SAB 2 + Focus 3. Con elemento = Hybrid Ele+Blast.",
       "wyvernheart": "Wyvernheart",
-      "wyvernheartHint": "Primario raw: SAB + Focus + Artillery; gauge con focus strikes.",
+      "wyvernheartHint": "Primario raw: SAB + Focus + Crit Boost (Heart hace crítico; Artillery no aplica); gauge con focus strikes.",
       "wyvernpiercer": "Wyvernpiercer",
       "wyvernpiercerHint": "Primario situacional: Ballistics + SAB + Focus + Pierce.",
       "wyverncounter": "Wyverncounter (offset)",

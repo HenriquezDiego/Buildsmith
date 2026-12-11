@@ -69,15 +69,18 @@ export function hbgSpecialAmmoOverlay(
   }
 
   if (special === "wyvernheart") {
-    // Guide §6: main raw ignition option; SAB/Focus/Artillery on weapon.
+    // Community Heart sets (r/MHMeta, Mobalytics "Big Dakka", Nyce Gaming): SAB2 + Focus3 +
+    // Crit Boost on the gun — Heart bullets crit. Artillery does not touch Heart
+    // (shells / Wyvern's Fire / CB phials / Sticky only). Tetrad doesn't apply either.
     return [
       { skillName: "Special Ammo Boost", weight: 3.55, usefulLevel: 2 },
       { skillName: "Focus", weight: 3.35, usefulLevel: 3 },
-      { skillName: "Artillery", weight: 3.2, usefulLevel: 3 },
       { skillName: "Agitator", weight: 3.15 },
-      { skillName: "Attack Boost", weight: 2.4 },
       { skillName: "Maximum Might", weight: 2.95, usefulLevel: 3 },
-      { skillName: "Critical Boost", weight: 1.55 },
+      { skillName: "Critical Boost", weight: 2.9 },
+      { skillName: "Ballistics", weight: 2.75, usefulLevel: 3 },
+      { skillName: "Attack Boost", weight: 2.4 },
+      { skillName: "Artillery", weight: 0.3, usefulLevel: 3 },
     ];
   }
 
