@@ -93,12 +93,13 @@ export function ammoSkillOverlayForGogmaFocus(
   if (weaponKind === "heavy-bowgun") {
     // Ammo-table bias only. Ignition specials = hbgSpecialAmmoOverlay.
     // Attack≈Spread (Insurrection), Affinity≈Pierce gauge, Element≈ele table (§1.1.1).
+    // Raw table (§1.1.2): Ballistics ≥ ammo Shots > Crit Boost > Opening; no Tetrad.
     if (focus === "attack") {
       return [
         { skillName: "Spread/Power Shots", weight: 2.9 },
         { skillName: "Ballistics", weight: 2.75 },
+        { skillName: "Critical Boost", weight: 2.65 },
         { skillName: "Opening Shot", weight: 2.6 },
-        { skillName: "Tetrad Shot", weight: 2.15 },
         { skillName: "Normal Shots", weight: 2.0 },
       ];
     }
@@ -106,8 +107,8 @@ export function ammoSkillOverlayForGogmaFocus(
       return [
         { skillName: "Piercing Shots", weight: 2.9 },
         { skillName: "Ballistics", weight: 2.8 },
+        { skillName: "Critical Boost", weight: 2.65 },
         { skillName: "Opening Shot", weight: 2.55 },
-        { skillName: "Tetrad Shot", weight: 2.15 },
         { skillName: "Normal Shots", weight: 1.9 },
       ];
     }

@@ -139,7 +139,7 @@ const RAW: MetaProfile[] = [
     name: "HBG — Raw / Spread-Pierce (baseline)",
     weaponKind: "heavy-bowgun",
     description:
-      "Raw HBG path (§1.1.2): drops Crit Element/Coalescence; keeps Agitator/Max Might/Ballistics/Opening Shot/Crit Boost. Pick Special Ammo in UI for blast/counter.",
+      "Raw HBG path (§1.1.2): drops Crit Element/Coalescence/Tetrad/OG; keeps Agitator/Max Might/Burst1/Ballistics/Opening Shot/Crit Boost. Pick Special Ammo in UI for blast/counter.",
     targets: baselineTargets("heavy-bowgun").filter((t) => {
       const base = weaponSkillPriorityFor("heavy-bowgun");
       const role = base?.priorities.find((p) => p.skillName === t.skillName)

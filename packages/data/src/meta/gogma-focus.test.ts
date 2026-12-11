@@ -69,6 +69,10 @@ describe("gogma focus overlays", () => {
     expect(names[0]).toBe("Spread/Power Shots");
     expect(names).toContain("Opening Shot");
     expect(names).not.toContain("Artillery");
+    expect(names).not.toContain("Tetrad Shot");
+    expect(
+      attack.find((s) => s.skillName === "Critical Boost")!.weight,
+    ).toBeGreaterThan(attack.find((s) => s.skillName === "Opening Shot")!.weight);
     expect(
       attack.find((s) => s.skillName === "Spread/Power Shots")!.weight,
     ).toBeGreaterThan(

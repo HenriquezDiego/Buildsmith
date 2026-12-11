@@ -330,19 +330,20 @@ const RAW: WeaponSkillPriority[] = [
         usefulLevel: 3,
       },
       { rank: 10, skillName: "Critical Boost", weight: 2.35, role: "core" },
+      // Tetrad / OG are elemental-table only (§1.1.1) — not in the raw table.
       {
         rank: 11,
         skillName: "Tetrad Shot",
         weight: 2.2,
-        role: "weapon",
+        role: "element",
         usefulLevel: 1,
       },
-      // Ele weapon table lists OG; Wyverncounter overlay raises it further.
+      // Wyverncounter overlay re-adds OG for offset play.
       {
         rank: 12,
         skillName: "Offensive Guard",
         weight: 2.05,
-        role: "weapon",
+        role: "element",
         usefulLevel: 3,
       },
       // Supplemental affinity (raw §1.1.2 Latent/WEX).
@@ -371,10 +372,10 @@ const RAW: WeaponSkillPriority[] = [
       tag: "NO_VERIFICADO",
       source:
         "MHGH Heavy Bowgun Guide — §1.1 Skill Priority (https://docs.google.com/document/d/17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8); https://mobalytics.gg/mhw/builds/endgame-heavy-bowgun-meta; https://www.switchbladegaming.com/monster-hunter-wilds/heavy-bowgun-build/",
-      consultedAt: "2026-12-09",
-      patch: "TU4",
+      consultedAt: "2026-12-11",
+      patch: "TU4.5",
       notes:
-        "Baseline = shared DPS (Agitator/MaxMight/Peak/Burst1/Antivirus + Opening/Ballistics). Element path adds Coalescence/Crit Element/OG. Ammo via Gogma Focus (Attack≈Spread, Affinity≈Pierce, Element≈ele table). Wyvernblast → Artillery3/SAB2/Focus3 (+ Peak/Counterstrike); Wyverncounter → Offensive Guard + Counterstrike + Focus/SAB. No Constitution in DPS beam. Trembling Hels (ele/hybrid); Insurrection Cannon (raw Spread).",
+        "MHGH HBG Guide v1.4.5 (TU4.5). Raw table: Ballistics ≥ ammo Shots > Crit Boost > Opening; armor Agitator5 → Max Might3 (Normal/Spread only) → Burst1 → LP/WEX → Flayer1 → Antivirus3 → Counterstrike3. Tetrad/OG are elemental-table only. Baseline = shared DPS (Agitator/MaxMight/Peak/Burst1/Antivirus + Opening/Ballistics). Element path adds Coalescence/Crit Element/OG. Ammo via Gogma Focus (Attack≈Spread, Affinity≈Pierce, Element≈ele table). Wyvernblast → Artillery3/SAB2/Focus3 (+ Peak/Counterstrike); Wyverncounter → Offensive Guard + Counterstrike + Focus/SAB. No Constitution in DPS beam. Trembling Hels (ele/hybrid); Insurrection Cannon (raw Spread).",
     },
   },
   {

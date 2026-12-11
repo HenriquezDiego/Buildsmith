@@ -307,7 +307,16 @@ const PACKS: readonly WeaponExpertPack[] = [
           "Ballistics",
           "Critical Boost",
         ],
-        mustExclude: ["Artillery", "Constitution", "Special Ammo Boost", "Focus"],
+        mustExclude: [
+          "Artillery",
+          "Constitution",
+          "Special Ammo Boost",
+          "Focus",
+          "Tetrad Shot",
+          "Offensive Guard",
+          "Critical Element",
+          "Coalescence",
+        ],
       },
       {
         id: "hbg-wyvernblast",
