@@ -23,12 +23,12 @@ import { RouterView } from "vue-router";
           </span>
         </a>
         <a
-          href="https://github.com/HenriquezDiego"
+          href="https://github.com/HenriquezDiego/Buildsmith"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-2 text-bone-300/75 no-underline transition-colors duration-200 hover:text-bone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-600/50"
           :aria-label="$t('home.githubProfile')"
-          title="HenriquezDiego"
+          title="HenriquezDiego/Buildsmith"
         >
           <svg
             class="h-5 w-5"
