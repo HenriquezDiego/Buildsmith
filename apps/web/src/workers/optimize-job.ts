@@ -42,11 +42,14 @@ export function runOptimizeJob(
       ...request,
       mode: "ideal",
       reserveComfortSlots: 3,
+      // Holes DPS/filler could not use still get swappable comfort jewels.
+      fillLeftoverWithComfort: true,
     });
   }
 
   return optimizeBuild(catalog, {
     ...request,
     mode: "pinned",
+    fillLeftoverWithComfort: true,
   });
 }
