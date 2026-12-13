@@ -23,6 +23,19 @@ import GameIcon, {
   weaponIconName,
 } from "./icons/GameIcon.vue";
 import SkillLevelBar from "./SkillLevelBar.vue";
+import { rarityColor } from "../lib/rarity";
+
+function rarityNameStyle(rarity: number | undefined) {
+  const color = rarityColor(rarity);
+  return color ? { color } : undefined;
+}
+
+function rarityTileStyle(rarity: number | undefined) {
+  const color = rarityColor(rarity);
+  return color
+    ? { borderColor: color, boxShadow: `inset 0 0 8px ${color}55` }
+    : undefined;
+}
 
 function decoSlotIcon(size: number): string {
   const n = Math.min(3, Math.max(1, Math.round(size) || 1));
@@ -205,7 +218,10 @@ const gogmaOdds = computed(() => {
               :key="row.key"
               class="loadout-equip-row grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-start gap-x-2.5 gap-y-2 py-2.5 sm:grid-cols-[2.25rem_minmax(0,1fr)_minmax(9.5rem,1fr)_auto]"
             >
-              <span class="equip-icon-tile mt-0.5">
+              <span
+                class="equip-icon-tile mt-0.5"
+                :style="rarityTileStyle(row.rarity)"
+              >
                 <GameIcon
                   :name="equipIconName(row.key)"
                   :size="28"
@@ -219,8 +235,16 @@ const gogmaOdds = computed(() => {
                   <p class="text-[10px] uppercase tracking-[0.16em] text-bone-300">
                     {{ $t(row.labelKey) }}
                   </p>
-                  <p class="truncate text-[15px] leading-snug text-bone-50">
+                  <p
+                    class="truncate text-[15px] leading-snug text-bone-50"
+                    :style="rarityNameStyle(row.rarity)"
+                  >
                     {{ row.name }}
+                    <span
+                      v-if="row.rarity !== undefined"
+                      class="ml-1 text-[10px] font-medium tracking-wide opacity-80"
+                      :title="$t('loadout.rarity', { n: row.rarity })"
+                    >R{{ row.rarity }}</span>
                   </p>
                 </div>
 

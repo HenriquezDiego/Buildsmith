@@ -45,6 +45,8 @@ export type SlotView = {
   key: string;
   labelKey: string;
   name: string;
+  /** mhdb rarity (weapon/armor); absent for charms. */
+  rarity?: number;
   /** Hole sizes, largest → smallest (game order). */
   slots: number[];
   /** Parallel to slots — deco id in that hole, or undefined if empty. */
@@ -257,6 +259,7 @@ export function buildEquipmentRows(
       key: "weapon",
       labelKey: "loadout.primary",
       name: localizedName(locale, "weapons", b.weaponId, weaponEnglish),
+      ...(weapon?.rarity !== undefined ? { rarity: weapon.rarity } : {}),
       slots: weaponDecos.slots,
       filled: weaponDecos.filled,
       comfortFilled: weaponDecos.comfortFilled,
@@ -289,6 +292,7 @@ export function buildEquipmentRows(
         id !== undefined
           ? localizedName(locale, "armor", id, pieceEnglish)
           : pieceEnglish,
+      ...(piece?.rarity !== undefined ? { rarity: piece.rarity } : {}),
       slots: ordered.slots,
       filled: ordered.filled,
       comfortFilled: ordered.comfortFilled,

@@ -7,6 +7,7 @@
     "madeBy": "Built by"
   },
   "loadout": {
+    "rarity": "Rarity {n}",
     "tiers": "Build tier",
     "equipment": "Equipment",
     "skills": "Skills",
