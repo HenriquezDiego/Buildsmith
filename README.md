@@ -1,77 +1,65 @@
 # Buildsmith
 
-**Planificador de builds endgame para Monster Hunter Wilds.**
-
-Elige arma, Focus Gogma y modo de build. Buildsmith arma un set a partir de prioridades community (con etiqueta **NO VERIFICADO**) y datos en vivo de [mhdb](https://wilds.mhdb.io).
+Endgame armor planner for [Monster Hunter Wilds](https://www.monsterhunter.com/). Pick a weapon, a Gogma Focus, and a build mode. Buildsmith assembles a set from community skill priorities and live equipment data from [mhdb](https://wilds.mhdb.io).
 
 [![Node](https://img.shields.io/badge/node-%3E%3D22-3d6b4f?style=flat-square)](https://nodejs.org)
 [![pnpm](https://img.shields.io/badge/pnpm-9.15-9a7b3c?style=flat-square)](https://pnpm.io)
-[![License](https://img.shields.io/badge/license-private-2a3140?style=flat-square)](#)
 
-Hecho por [Diego Henriquez](https://github.com/HenriquezDiego) · [repo](https://github.com/HenriquezDiego/Buildsmith)
-
----
-
-## Qué hace
-
-- **Ideal / Alcanzable / Con lo que tengo** — tres modos de búsqueda
-- **Gogma Focus** — coating, ammo o shelling según el arma
-- **Prioridades por arma** — Bow, LBG, HBG, Gunlance, Long Sword, Dual Blades, Sword & Shield
-- **EN / ES** — UI y nombres de skills/equipo desde mhdb (default inglés)
-
-El ranking usa skills ponderadas, no DPS. El score de daño está apagado hasta tener motion values verificados.
-
----
+Built by [Diego Henriquez](https://github.com/HenriquezDiego)
 
 ## Quick start
+
+Requires Node 22+ and pnpm 9.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Abre [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173). The app loads the public mhdb API on startup.
 
-```bash
-pnpm test        # tests
-pnpm typecheck   # tipos
-pnpm lint        # eslint
-pnpm build       # build
-```
-
----
-
-## Monorepo
-
-| Path | Rol |
+| Command | What it does |
 | --- | --- |
-| `apps/web` | Cliente Vue 3 + Pinia + i18n |
-| `packages/engine` | Dominio y optimizador |
-| `packages/data` | Cliente mhdb, esquemas, perfiles meta |
-| `docs/adr` | Decisiones de arquitectura |
+| `pnpm test` | Run package tests |
+| `pnpm typecheck` | Typecheck every package |
+| `pnpm lint` | ESLint |
+| `pnpm build` | Production build |
+| `pnpm ingest:mhdb` | Cache an mhdb snapshot under `.cache/mhdb/` (gitignored) |
 
----
+## What you can plan
 
-## Datos mhdb
+Seven weapons: **Bow**, **Light Bowgun**, **Heavy Bowgun**, **Gunlance**, **Long Sword**, **Dual Blades**, and **Sword & Shield**.
 
-Los dumps de juego **no** se republican. En runtime se consume la API pública.
+Three build modes:
 
-```bash
-pnpm ingest:mhdb
-```
+| Mode | Search |
+| --- | --- |
+| **Theoretical ideal** | DPS-first set. Assumes an RNG talisman. Leftover slots get comfort jewels you can swap. |
+| **Reasonably reachable** | Top weapon and a craftable talisman. Holds slots for Earplugs, Divine Blessing, Evade Window, and similar comfort. |
+| **What I have** | Uses only the talisman and Gogma set/group skills you pin. |
 
-Eso escribe cache local en `.cache/mhdb/` (gitignored). Ver [ADR 0001](docs/adr/0001-data-source-mhdb-api.md).
+Gogma Focus changes the weapon package: coatings on Bow, ammo on the bowguns, shelling type on Gunlance. Heavy Bowgun also takes a special ammo (Wyvernblast, Wyverncounter, Wyvernheart, Wyvernpiercer). The UI is in English and Spanish. Equipment and skill names come from mhdb.
 
----
+## How a set is ranked
 
-## Notas
+The optimizer scores **weighted skills**, using priorities taken from community guides (MHGH, Mobalytics, Game8, and weapon discords) for the current title update. Each skill has a weight and, where guides cap it, a soft level (Burst 1 on Bow, Artillery 3 on Gunlance, and so on).
 
-- Perfiles RNG / Gogma / transcendencia llevan **NO VERIFICADO** hasta fuente verificable ([ADR 0002](docs/adr/0002-rng-profiles-unverified.md), [ADR 0008](docs/adr/0008-gogma-rng-transcendence.md)).
-- Prioridades de skills: [ADR 0009](docs/adr/0009-weapon-skill-priorities.md).
-- Damage score diferido: [ADR 0003](docs/adr/0003-damage-score-deferred.md).
+Those priorities are labeled **UNVERIFIED** in the app. They are community consensus, checked against the guides, and they are not datamined from the game files. Gogma rolls, talisman rarity, and armor transcendence use the same label. Expected-damage scoring stays off until motion values are verified.
 
----
+## Repository
 
-<p align="center">
-  <sub>Wilds · Forbidden Lands · forja tu set</sub>
-</p>
+| Path | Role |
+| --- | --- |
+| `apps/web` | Vue 3 client (Vite, Pinia, vue-i18n, UnoCSS) |
+| `packages/engine` | Loadout rules and the skill-beam optimizer |
+| `packages/data` | mhdb client, schemas, and weapon skill priorities |
+| `docs/adr` | Architecture decisions |
+
+Game dumps are not committed. Runtime reads the public mhdb API. See [ADR 0001](docs/adr/0001-data-source-mhdb-api.md).
+
+Further reading:
+
+- [ADR 0006](docs/adr/0006-skill-objective-optimizer.md) — skill objective, not a damage solver
+- [ADR 0009](docs/adr/0009-weapon-skill-priorities.md) — per-weapon priority tables
+- [ADR 0002](docs/adr/0002-rng-profiles-unverified.md) and [ADR 0008](docs/adr/0008-gogma-rng-transcendence.md) — unverified RNG and Gogma rules
+- [ADR 0003](docs/adr/0003-damage-score-deferred.md) — why damage scoring is off
