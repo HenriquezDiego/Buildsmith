@@ -90,6 +90,25 @@ function skillCap(catalog: EquipmentCatalog, skillId: number): number {
   return def ? maxSkillLevel(def) : Number.POSITIVE_INFINITY;
 }
 
+/**
+ * A jewel is illegal if any of its grants would push a skill past its max rank.
+ * Combo jewels (Crit Elem III + Dragon/Crit Elem's extra point) used to slip
+ * through because the other skill still scored.
+ */
+function grantsStayWithinCap(
+  grants: readonly SkillGrant[],
+  levels: ReadonlyMap<number, number>,
+  catalog: EquipmentCatalog,
+): boolean {
+  for (const g of grants) {
+    if (g.level <= 0) continue;
+    const cur = levels.get(g.skillId) ?? 0;
+    const cap = skillCap(catalog, g.skillId);
+    if (cur + g.level > cap) return false;
+  }
+  return true;
+}
+
 function skillName(catalog: EquipmentCatalog, skillId: number): string {
   return catalog.skills.get(skillId)?.name ?? "";
 }
@@ -117,6 +136,7 @@ export function marginalTargetValue(
   targets: readonly SkillTarget[],
   catalog: EquipmentCatalog,
 ): number {
+  if (!grantsStayWithinCap(grants, levels, catalog)) return 0;
   let s = 0;
   for (const g of grants) {
     const t = targets.find((x) => x.skillId === g.skillId);
@@ -146,6 +166,7 @@ export function marginalFillerValue(
   catalog: EquipmentCatalog,
   targets: readonly SkillTarget[] = [],
 ): number {
+  if (!grantsStayWithinCap(grants, levels, catalog)) return 0;
   let s = 0;
   for (const g of grants) {
     const name = skillName(catalog, g.skillId);
@@ -175,6 +196,7 @@ export function marginalComfortValue(
   levels: ReadonlyMap<number, number>,
   catalog: EquipmentCatalog,
 ): number {
+  if (!grantsStayWithinCap(grants, levels, catalog)) return 0;
   let s = 0;
   for (const g of grants) {
     const name = skillName(catalog, g.skillId);

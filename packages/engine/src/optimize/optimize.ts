@@ -1,4 +1,4 @@
-import type { EquipmentCatalog } from "../catalog/types.js";
+import { maxSkillLevel, type EquipmentCatalog } from "../catalog/types.js";
 import type {
   ArmorSlot,
   BuildLoadout,
@@ -123,12 +123,13 @@ function pieceTargetScore(
     const t = targets.find((x) => x.skillId === g.skillId);
     if (t) {
       const cur = currentLevels?.get(g.skillId) ?? 0;
-      // Soft-cap: only remaining useful levels count on armor. Extra innate
-      // ranks (Con4 piece when charm already has Con4) are wasted for search.
-      const room =
+      const cap = def ? maxSkillLevel(def) : g.level;
+      // Never value levels past the skill's max rank, and never past usefulLevel.
+      const stop =
         t.usefulLevel !== undefined && t.usefulLevel > 0
-          ? Math.max(0, t.usefulLevel - cur)
-          : g.level;
+          ? Math.min(cap, t.usefulLevel)
+          : cap;
+      const room = Math.max(0, stop - cur);
       flexScore += marginalSkillScore(
         cur,
         Math.min(g.level, room),

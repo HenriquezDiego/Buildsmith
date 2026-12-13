@@ -68,6 +68,107 @@ describe("packDecorationsForBuild", () => {
     expect(packed.armorDecorationIds.head).toEqual([]);
   });
 
+  it("does not pair a max-rank jewel with a combo jewel that adds another point", () => {
+    // Crit Elem III (3) + Dragon/Crit Elem (Dragon 3 + Crit Element 1) used to
+    // land together because Dragon still scored after Critical Element was capped.
+    const cat = makeTestCatalog();
+    cat.skills.set(82, {
+      id: 82,
+      name: "Critical Element",
+      kind: "weapon",
+      ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+    });
+    cat.skills.set(90, {
+      id: 90,
+      name: "Dragon Attack",
+      kind: "weapon",
+      ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+    });
+    cat.decorations.set(80, {
+      id: 80,
+      name: "Crit Elem III",
+      slot: 3,
+      kind: "weapon",
+      skills: [{ skillId: 82, level: 3 }],
+    });
+    cat.decorations.set(81, {
+      id: 81,
+      name: "Dragon/Crit Elem",
+      slot: 3,
+      kind: "weapon",
+      skills: [
+        { skillId: 90, level: 3 },
+        { skillId: 82, level: 1 },
+      ],
+    });
+    cat.decorations.set(82, {
+      id: 82,
+      name: "Dragon Jewel III",
+      slot: 3,
+      kind: "weapon",
+      skills: [{ skillId: 90, level: 3 }],
+    });
+    cat.decorations.set(83, {
+      id: 83,
+      name: "Crit Element II",
+      slot: 2,
+      kind: "weapon",
+      skills: [{ skillId: 82, level: 2 }],
+    });
+
+    const levels = baseSkillLevels([], cat);
+    const packed = packDecorationsForBuild(
+      [
+        { owner: "weapon", size: 3, kind: "weapon" },
+        { owner: "weapon", size: 3, kind: "weapon" },
+      ],
+      levels,
+      cat,
+      [
+        { skillId: 82, weight: 3, usefulLevel: 3 },
+        { skillId: 90, weight: 2.5, usefulLevel: 3 },
+      ],
+    );
+    expect(levels.get(82) ?? 0).toBeLessThanOrEqual(3);
+    expect(levels.get(82)).toBe(3);
+    expect(levels.get(90)).toBe(3);
+    const ids = packed.weaponDecorationIds;
+    expect(ids.includes(80) && ids.includes(81)).toBe(false);
+  });
+
+  it("fills the remaining ranks with a smaller jewel instead of overshooting", () => {
+    const cat = makeTestCatalog();
+    cat.skills.set(82, {
+      id: 82,
+      name: "Critical Element",
+      kind: "weapon",
+      ranks: [{ level: 1 }, { level: 2 }, { level: 3 }],
+    });
+    cat.decorations.set(80, {
+      id: 80,
+      name: "Crit Elem III",
+      slot: 3,
+      kind: "weapon",
+      skills: [{ skillId: 82, level: 3 }],
+    });
+    cat.decorations.set(83, {
+      id: 83,
+      name: "Crit Element II",
+      slot: 2,
+      kind: "weapon",
+      skills: [{ skillId: 82, level: 2 }],
+    });
+    const levels = baseSkillLevels([{ skillId: 82, level: 1 }], cat);
+    const packed = packDecorationsForBuild(
+      [{ owner: "weapon", size: 3, kind: "weapon" }],
+      levels,
+      cat,
+      [{ skillId: 82, weight: 3, usefulLevel: 3 }],
+    );
+    expect(packed.weaponDecorationIds).toEqual([83]);
+    expect(levels.get(82)).toBe(3);
+  });
+
   it("does not gem past usefulLevel soft-cap (e.g. Con 3)", () => {
     // Attack Boost (72) stands in: already at soft-cap 3, jewels must not push to 5.
     const levels = baseSkillLevels([{ skillId: 72, level: 3 }], catalog);
