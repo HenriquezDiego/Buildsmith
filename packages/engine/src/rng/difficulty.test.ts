@@ -60,6 +60,7 @@ describe("resolveGogmaPoolSizes", () => {
       attribution: { tag: "NO_VERIFICADO", source: "x" },
     });
     expect(pools.setPoolSize).toBe(3);
-    expect(pools.groupPoolSize).toBe(2);
+    // Fixture groups: Target Group, Test Group, Festival Spirit.
+    expect(pools.groupPoolSize).toBe(3);
   });
 });
