@@ -16,7 +16,7 @@ import { useCatalogStore } from "../stores/catalog";
 import {
   effectivePriorityRows,
   findSkillIdByName,
-  type ElementKey,
+  type ObjectiveKey,
 } from "../lib/objectives";
 import type { GameUiLocale } from "../lib/locale-names";
 import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
@@ -87,13 +87,20 @@ const specialAmmoOverlay = computed(() =>
     : [],
 );
 
-const elements: Array<{ id: ElementKey; label: string }> = [
+const elements: Array<{ id: ObjectiveKey; label: string }> = [
   { id: "fire", label: "Fire" },
   { id: "water", label: "Water" },
   { id: "thunder", label: "Thunder" },
   { id: "ice", label: "Ice" },
   { id: "dragon", label: "Dragon" },
   { id: "raw", label: "Raw" },
+];
+
+const statuses: Array<{ id: ObjectiveKey; label: string }> = [
+  { id: "poison", label: "Poison" },
+  { id: "paralysis", label: "Paralysis" },
+  { id: "sleep", label: "Sleep" },
+  { id: "blast", label: "Blast" },
 ];
 
 const buildModes: Array<{ id: BuildMode; titleKey: string; subKey: string }> = [
@@ -231,6 +238,25 @@ function setBuildMode(mode: BuildMode): void {
             :value="el.id"
           >
           {{ el.label }}
+        </label>
+      </div>
+      <p class="mt-3 mb-2 text-sm text-bone-300">
+        {{ $t("bow.modeStatus") }}
+      </p>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <label
+          v-for="st in statuses"
+          :key="st.id"
+          class="flex cursor-pointer items-center gap-2 border border-ink-700 px-3 py-2 text-sm text-bone-100 has-[:checked]:border-ember-500"
+        >
+          <input
+            v-model="builder.element"
+            type="radio"
+            class="accent-ember-500"
+            name="element"
+            :value="st.id"
+          >
+          {{ st.label }}
         </label>
       </div>
     </div>

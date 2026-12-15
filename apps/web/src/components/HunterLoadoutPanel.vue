@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { rangedCustomizationPicks } from "@buildsmith/data";
+import { isStatusKey, rangedCustomizationPicks } from "@buildsmith/data";
 import type { ScoredBuild } from "@buildsmith/engine";
 import {
   buildEquipmentRows,
@@ -83,13 +83,29 @@ const customizationPicks = computed(() => {
     { name: weapon.name, kind: weapon.kind },
     builder.gogmaFocus,
     {
-      element: builder.element,
+      // Status has no Customize slot (ammo is crafted, coatings are fixed per
+      // bow): mods follow the raw bias, and a status tip is shown instead.
+      element: isStatusKey(builder.element) ? "raw" : builder.element,
       ...(weapon.kind === "heavy-bowgun"
         ? { hbgSpecialAmmo: builder.hbgSpecialAmmo }
         : {}),
     },
   );
 });
+
+/** Ranged weapons have no status slot in Customize — we show a community tip instead. */
+const statusTipKey = computed(() => {
+  const kind = builder.weaponKind;
+  if (!isStatusKey(builder.element)) return null;
+  if (kind === "bow" || kind === "light-bowgun" || kind === "heavy-bowgun") {
+    return `bow.statusTip.${kind}`;
+  }
+  return null;
+});
+
+const statusLabel = computed(
+  () => builder.element.charAt(0).toUpperCase() + builder.element.slice(1),
+);
 
 const rows = computed(() => {
   if (!props.build || !catalog.catalog) return [];
@@ -167,6 +183,15 @@ const gogmaOdds = computed(() => {
     </div>
 
     <template v-else>
+      <div
+        v-if="statusTipKey"
+        class="border-b border-ember-500/35 bg-ember-500/10 px-3 py-2.5 text-sm text-bone-100 sm:px-4"
+      >
+        <p class="mb-1 font-display text-[11px] tracking-[0.18em] text-ember-400 uppercase">
+          {{ $t("bow.statusTip.title") }}
+        </p>
+        <p>{{ $t(statusTipKey, { status: statusLabel }) }}</p>
+      </div>
       <div
         v-if="customizationPicks.length"
         class="border-b border-ember-500/35 bg-ember-500/10 px-3 py-2.5 sm:px-4"

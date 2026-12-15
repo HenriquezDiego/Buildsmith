@@ -49,6 +49,7 @@
     "objectiveMode": "Objective mode",
     "buildMode": "Build mode",
     "modeElement": "By element",
+    "modeStatus": "Or by status (replaces the element)",
     "modeMonster": "By monster",
     "modeMeta": "Meta profile",
     "monster": "Monster",
@@ -165,6 +166,12 @@
         "affinity": "+Affinity, −Attack",
         "element": "+Element, −Affinity (preferred)"
       }
+    },
+    "statusTip": {
+      "title": "Status tip",
+      "bow": "Status coating costs ~30-40% of your damage; use {status} only briefly, then switch back to Close-Range (Para > Poison/Sleep > Blast in value). Needs the {status} Functionality jewel.",
+      "light-bowgun": "Status ammo is crafted, not a Customize slot. Poison ammo is the best Rapid Fire gauge refill (about 5 s); {status} is for control. Keep the usual mods.",
+      "heavy-bowgun": "Status ammo is crafted, not a Customize slot. Use Sleep + bombs or Paralysis for control, and keep Wyvernheart as the special ammo; Wyvernblast is not worth it. Status here is support, not damage."
     },
     "customTitle": "Customize Bowgun",
     "custom": {

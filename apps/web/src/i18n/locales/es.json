@@ -49,6 +49,7 @@
     "objectiveMode": "Modo de objetivo",
     "buildMode": "Modo de build",
     "modeElement": "Por elemento",
+    "modeStatus": "O por estado (reemplaza al elemento)",
     "modeMonster": "Por monstruo",
     "modeMeta": "Perfil meta",
     "monster": "Monstruo",
@@ -165,6 +166,12 @@
         "affinity": "+Affinity, −Attack",
         "element": "+Element, −Affinity (preferido)"
       }
+    },
+    "statusTip": {
+      "title": "Consejo de estado",
+      "bow": "El coating de estado cuesta ~30-40% de tu daño; usa {status} solo un momento y vuelve a Close-Range (valor: Para > Veneno/Sueño > Blast). Requiere la joya Functionality de {status}.",
+      "light-bowgun": "La munición de estado se fabrica, no es un slot de Customize. La de veneno es la mejor para recargar el medidor de Rapid Fire (unos 5 s); {status} sirve para control. Mantén los mods habituales.",
+      "heavy-bowgun": "La munición de estado se fabrica, no es un slot de Customize. Usa Sueño + bombas o Parálisis para control y deja Wyvernheart como munición especial; Wyvernblast no vale la pena. Aquí el estado es apoyo, no daño."
     },
     "customTitle": "Personalizar bowgun",
     "custom": {

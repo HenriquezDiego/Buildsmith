@@ -49,6 +49,57 @@ describe("targetsForElement", () => {
   });
 });
 
+describe("status objectives", () => {
+  const catalog = catalogWithSkills([
+    "Critical Status",
+    "Poison Attack",
+    "Paralysis Attack",
+    "Fire Attack",
+    "Critical Element",
+  ]);
+  const idOf = (name: string) =>
+    [...catalog.skills.values()].find((s) => s.name === name)!.id;
+
+  it("targets the matching Attack skill + Critical Status, no element skills", () => {
+    const targets = targetsForElement(catalog, "poison", "dual-blades", "element");
+    expect(targets.find((t) => t.skillId === idOf("Critical Status"))).toMatchObject(
+      { usefulLevel: 3 },
+    );
+    expect(targets.find((t) => t.skillId === idOf("Poison Attack"))).toMatchObject(
+      { usefulLevel: 3 },
+    );
+    expect(targets.some((t) => t.skillId === idOf("Paralysis Attack"))).toBe(false);
+    expect(targets.some((t) => t.skillId === idOf("Fire Attack"))).toBe(false);
+    expect(targets.some((t) => t.skillId === idOf("Critical Element"))).toBe(false);
+  });
+
+  it("drops Burst on Dual Blades but keeps it on Long Sword", () => {
+    const withBurst = catalogWithSkills(["Burst", "Critical Status", "Paralysis Attack"]);
+    const burstId = [...withBurst.skills.values()].find((x) => x.name === "Burst")!.id;
+    const has = (kind: "dual-blades" | "long-sword") =>
+      targetsForElement(withBurst, "paralysis", kind, "attack").some(
+        (t) => t.skillId === burstId,
+      );
+    expect(has("dual-blades")).toBe(false);
+    expect(has("long-sword")).toBe(true);
+  });
+
+  it("is not wanted as element skills and never applies to Gunlance", () => {
+    expect(wantsElementSkills("paralysis", "dual-blades", "element")).toBe(false);
+    const gl = targetsForElement(catalog, "poison", "gunlance", "attack");
+    expect(gl.some((t) => t.skillId === idOf("Poison Attack"))).toBe(false);
+  });
+
+  it("shows the status package in the priority rows", () => {
+    const names = effectivePriorityRows("sword-shield", "poison", "element").map(
+      (r) => r.skillName,
+    );
+    expect(names).toContain("Poison Attack");
+    expect(names).toContain("Critical Status");
+    expect(names).not.toContain("Critical Element");
+  });
+});
+
 describe("Gunlance Artillery", () => {
   // Every TU4 GL guide (Icy Veins, Mobalytics, HunterSaga, Priam) lists
   // Artillery 3 as the floor; it is the top-weighted target on every focus.

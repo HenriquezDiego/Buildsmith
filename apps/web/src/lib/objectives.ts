@@ -3,9 +3,14 @@ import {
   BASELINE_AMMO_SKILL_NAMES,
   HBG_SPECIAL_AMMO_SKILL_NAMES,
   hbgSpecialAmmoOverlay,
+  isStatusKey,
+  STATUS_DROPPED_SKILL_NAMES,
+  statusExtraDroppedSkills,
   type GameSnapshot,
   type HbgSpecialAmmo,
   type MetaProfile,
+  type StatusKey,
+  statusSkillOverlay,
   weaponExpertPackFor,
   weaponSkillPriorityFor,
 } from "@buildsmith/data";
@@ -22,6 +27,14 @@ export type ElementKey =
   | "ice"
   | "dragon"
   | "raw";
+
+/**
+ * What the weapon is built around: raw, one of the five elements, or one of
+ * the four statuses (poison / paralysis / sleep / blast).
+ */
+export type ObjectiveKey = ElementKey | StatusKey;
+
+export type { StatusKey };
 
 const ELEMENT_SKILL_NAMES: Record<Exclude<ElementKey, "raw">, string> = {
   fire: "Fire Attack",
@@ -48,11 +61,11 @@ export function findSkillIdByName(
  * and not LS Attack/Affinity Focus (raw / element-flavored — Crit Element only on Element Focus).
  */
 export function wantsElementSkills(
-  element: ElementKey,
+  element: ObjectiveKey,
   weaponKind: WeaponKind = "bow",
   gogmaFocus?: GogmaFocus,
 ): boolean {
-  if (element === "raw") return false;
+  if (element === "raw" || isStatusKey(element)) return false;
   // GL damage is overwhelmingly shelling (raw); only the Element Attack gem survives (expert pack).
   if (weaponKind === "gunlance") return false;
   if (
@@ -65,6 +78,23 @@ export function wantsElementSkills(
     return false;
   }
   return true;
+}
+
+/**
+ * Status (poison / paralysis / sleep / blast) skills apply to every weapon but
+ * Gunlance, whose damage is shelling (raw) — same rule as elements.
+ */
+export function wantsStatusSkills(
+  objective: ObjectiveKey,
+  weaponKind: WeaponKind = "bow",
+): objective is StatusKey {
+  return isStatusKey(objective) && weaponKind !== "gunlance";
+}
+
+function isElementKey(
+  objective: ObjectiveKey,
+): objective is Exclude<ElementKey, "raw"> {
+  return objective !== "raw" && !isStatusKey(objective);
 }
 
 /**
@@ -113,7 +143,7 @@ function applyFloorsToTargets(
  */
 export function effectivePriorityRows(
   weaponKind: WeaponKind,
-  element: ElementKey,
+  element: ObjectiveKey,
   gogmaFocus: GogmaFocus,
   hbgSpecialAmmo?: HbgSpecialAmmo,
 ): PriorityDisplayRow[] {
@@ -188,6 +218,21 @@ export function effectivePriorityRows(
       });
     }
   }
+  if (wantsStatusSkills(element, weaponKind)) {
+    for (const t of statusSkillOverlay(element, weaponKind)) {
+      bump(t.skillName, t.weight, "core", {
+        replace: true,
+        usefulLevel: t.usefulLevel,
+      });
+    }
+    // Status replaces the element on the weapon: no Critical Element / Attack.
+    for (const name of [
+      ...STATUS_DROPPED_SKILL_NAMES,
+      ...statusExtraDroppedSkills(weaponKind),
+    ]) {
+      map.delete(name);
+    }
+  }
   if (
     weaponKind === "heavy-bowgun" &&
     hbgSpecialAmmo &&
@@ -221,7 +266,7 @@ export function effectivePriorityRows(
 
 export function targetsForElement(
   catalog: EquipmentCatalog,
-  element: ElementKey,
+  element: ObjectiveKey,
   weaponKind: WeaponKind = "bow",
   gogmaFocus?: GogmaFocus,
   hbgSpecialAmmo?: HbgSpecialAmmo,
@@ -252,7 +297,7 @@ export function targetsForElement(
 
   const eleAttack = weaponExpertPackFor(weaponKind)?.elementAttack;
   if (
-    element !== "raw" &&
+    isElementKey(element) &&
     (includeElement || eleAttack?.withoutElementSkills === true)
   ) {
     push(ELEMENT_SKILL_NAMES[element], eleAttack?.weight ?? 3, {
@@ -295,6 +340,24 @@ export function targetsForElement(
         replace: true,
         ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
       });
+    }
+  }
+
+  if (wantsStatusSkills(element, weaponKind)) {
+    for (const t of statusSkillOverlay(element, weaponKind)) {
+      push(t.skillName, t.weight, {
+        replace: true,
+        usefulLevel: t.usefulLevel,
+      });
+    }
+    // Status replaces the element on the weapon: no Critical Element / Attack.
+    const dropped = new Set(
+      [...STATUS_DROPPED_SKILL_NAMES, ...statusExtraDroppedSkills(weaponKind)]
+        .map((name) => findSkillIdByName(catalog, name))
+        .filter((id): id is number => id !== undefined),
+    );
+    for (let i = targets.length - 1; i >= 0; i--) {
+      if (dropped.has(targets[i]!.skillId)) targets.splice(i, 1);
     }
   }
 

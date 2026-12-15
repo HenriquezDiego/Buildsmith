@@ -54,6 +54,20 @@ export {
   hbgSpecialAmmoOverlay,
 } from "./meta/hbg-special-ammo.js";
 export type { HbgSpecialAmmo } from "./meta/hbg-special-ammo.js";
+export {
+  isStatusKey,
+  STATUS_ATTACK_SKILL,
+  STATUS_ATTRIBUTION,
+  STATUS_DROPPED_SKILL_NAMES,
+  STATUS_FUNCTIONALITY_SKILL,
+  STATUS_KEYS,
+  statusExtraDroppedSkills,
+  statusSkillOverlay,
+} from "./meta/status-objective.js";
+export type {
+  StatusKey,
+  StatusSkillTarget,
+} from "./meta/status-objective.js";
 export { rangedCustomizationPicks } from "./meta/ranged-customization.js";
 export type {
   RangedCustomizationPick,

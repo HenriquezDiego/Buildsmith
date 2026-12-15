@@ -28,7 +28,7 @@ import {
   findSkillIdByName,
   targetsForElement,
   wantsElementSkills,
-  type ElementKey,
+  type ObjectiveKey,
 } from "../lib/objectives";
 import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
 import {
@@ -58,7 +58,7 @@ export type BuildMode = "ideal" | "reachable" | "pinned";
 export const useBuilderStore = defineStore("builder", () => {
   const weaponKind = ref<WeaponKind>("bow");
   const objectiveMode = ref<ObjectiveMode>("element");
-  const element = ref<ElementKey>("fire");
+  const element = ref<ObjectiveKey>("fire");
   /** Gogma Tarred Device Focus — drives weapon row + ammo/coating overlay. */
   const gogmaFocus = ref<GogmaFocus>("element");
   /** HBG Ignition Mode primary special — Wyvernblast / Heart / Piercer / none. */
