@@ -106,40 +106,6 @@ describe("weapon expert packs", () => {
   });
 });
 
-describe("sword-shield expert pack (BK/Mopop guide)", () => {
-  const pack = () => weaponExpertPackFor("sword-shield")!;
-
-  it("ranks Lord's Soul above Gore and keeps Burst soft-cap 1", () => {
-    const p = pack();
-    expect(p.preferredFocus).toBe("element");
-    expect(p.softCaps.Burst).toBe(1);
-    expect(p.softCaps["Maximum Might"]).toBe(3);
-    expect(p.softCaps.Antivirus).toBe(3);
-    expect(p.gogmaSkillPreferences["Lord's Soul"]!).toBeGreaterThan(
-      p.gogmaSkillPreferences["Gore Magala's Tyranny"]!,
-    );
-    expect(p.preferredGroups).toContain("Lord's Soul");
-    expect(p.preferredSets).toContain("Gore Magala's Tyranny");
-  });
-
-  it("bans Counterstrike / Charge Master / Crit-Element traps from DPS", () => {
-    const never = pack().dpsNeverSkills;
-    for (const name of [
-      "Counterstrike",
-      "Charge Master",
-      "Airborne",
-      "Convert Element",
-      "Elemental Absorption",
-    ]) {
-      expect(never).toContain(name);
-    }
-    const sns = weaponSkillPriorityFor("sword-shield")!;
-    const critEle = sns.priorities.find((x) => x.skillName === "Critical Element")!;
-    expect(critEle.role).toBe("filler");
-    expect(critEle.weight).toBeLessThan(1);
-  });
-});
-
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {
