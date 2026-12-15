@@ -6,14 +6,17 @@ import { optimizeBuild } from "./optimize.js";
 describe("idealCharmFromTargets", () => {
   const catalog = makeTestCatalog();
 
-  it("picks top weighted non-set skills and assumed slots", () => {
+  it("picks top weighted non-set skills and assumed armor slots (②①)", () => {
     const charm = idealCharmFromTargets(catalog, [
       { skillId: 72, weight: 3 },
       { skillId: 3, weight: 2.5 },
       { skillId: 100, weight: 9 },
     ]);
-    expect(charm.slots).toEqual([]);
-    expect(IDEAL_CHARM_SLOTS).toEqual([]);
+    expect(IDEAL_CHARM_SLOTS).toEqual([2, 1]);
+    expect(charm.slots).toEqual([
+      { size: 2, kind: "armor" },
+      { size: 1, kind: "armor" },
+    ]);
     expect(charm.skills).toHaveLength(2);
     expect(charm.skills.map((g) => g.skillId)).toEqual([72, 3]);
     expect(charm.skills.every((g) => g.level >= 1)).toBe(true);

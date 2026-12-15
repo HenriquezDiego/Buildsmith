@@ -12,11 +12,14 @@ import {
 import type { SkillTarget } from "./types.js";
 
 /**
- * Ideal synthetic charm defaults to **no** decoration holes.
- * Slot layouts depend on rarity (R5 ③ vs R8 ①W+①A…) and must be pinned
- * explicitly in “what I have” — inventing ②① here produced fake god-rolls.
+ * Ideal-mode assumed armor decoration holes (community, NO VERIFICADO).
+ *
+ * Game8 lists R5/R7 **③**, but we cap at **②①** (R6 best layout): several
+ * players never see a ③ in practice, so ideal stays at size-2 max.
+ * R8 is ①W+①A+①A (different tradeoff). “What I have” uses pinned slots.
+ * Source: https://game8.co/games/Monster-Hunter-Wilds/archives/539844
  */
-export const IDEAL_CHARM_SLOTS: DecorationSlots = [];
+export const IDEAL_CHARM_SLOTS: DecorationSlots = [2, 1];
 
 function asArmorCharmSlots(
   slots: readonly number[],
