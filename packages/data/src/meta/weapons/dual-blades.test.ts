@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { DUAL_BLADES } from "./dual-blades.js";
 
 /** Dual Blades expectations (Wilds Dual Blades Guide v1.041, FAQ §7.6). */
 
@@ -10,10 +9,8 @@ const pack = () => weaponExpertPackFor("dual-blades")!;
 const by = (name: string) =>
   priority().priorities.find((x) => x.skillName === name)!;
 
-describe("dual blades lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(DUAL_BLADES.priority);
-    expect(pack()).toBe(DUAL_BLADES.pack);
+describe("dual blades sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(/Dual Blades Guide|Eternal Cusp/);
   });
 });

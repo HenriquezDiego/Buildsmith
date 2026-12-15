@@ -8,15 +8,21 @@ import { SWORD_SHIELD } from "./sword-shield.js";
 import type { WeaponMeta } from "./types.js";
 
 /**
- * Weapons already moved to one file each (`meta/weapons/<weapon>.ts`).
- * A weapon lives either here or in the legacy lists of
- * `weapon-priorities.ts` / `weapon-expert-packs.ts`, never in both — the
- * legacy modules throw on a duplicate.
+ * Every weapon, one file each (`meta/weapons/<weapon>.ts`). The order is the
+ * expertization queue and must match `WEAPON_EXPERT_ORDER`.
  *
- * Migration order follows the expertization queue; add the import + entry
- * and delete the weapon's legacy blocks in the same commit.
+ * To add a weapon: create its file with `defineWeaponMeta`, add it to
+ * `WEAPON_EXPERT_ORDER` and to this list.
  */
-export const WEAPON_METAS: readonly WeaponMeta[] = [BOW, LIGHT_BOWGUN, HEAVY_BOWGUN, GUNLANCE, LONG_SWORD, DUAL_BLADES, SWORD_SHIELD];
+export const WEAPON_METAS: readonly WeaponMeta[] = [
+  BOW,
+  LIGHT_BOWGUN,
+  HEAVY_BOWGUN,
+  GUNLANCE,
+  LONG_SWORD,
+  DUAL_BLADES,
+  SWORD_SHIELD,
+];
 
 export function weaponMetaFor(
   weaponKind: WeaponMeta["weaponKind"],

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { LONG_SWORD } from "./long-sword.js";
 
 /** Long Sword expectations (Wilds Longsword Guide by timmy & Mikalya, §2.1 / §3). */
 
@@ -10,10 +9,8 @@ const pack = () => weaponExpertPackFor("long-sword")!;
 const by = (name: string) =>
   priority().priorities.find((x) => x.skillName === name)!;
 
-describe("long sword lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(LONG_SWORD.priority);
-    expect(pack()).toBe(LONG_SWORD.pack);
+describe("long sword sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(
       /Longsword Guide|1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM/,
     );

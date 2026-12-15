@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { SWORD_SHIELD } from "./sword-shield.js";
 
 /** Sword & Shield expectations (BK / Mopop SnS Guide v1.4.3, §2.1). */
 
@@ -10,10 +9,8 @@ const pack = () => weaponExpertPackFor("sword-shield")!;
 const by = (name: string) =>
   priority().priorities.find((x) => x.skillName === name)!;
 
-describe("sword & shield lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(SWORD_SHIELD.priority);
-    expect(pack()).toBe(SWORD_SHIELD.pack);
+describe("sword & shield sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(
       /Sword and Shield|Kyrie Verd|1AUrozQQ77v71PAN/,
     );

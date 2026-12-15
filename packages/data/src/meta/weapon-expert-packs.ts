@@ -4,9 +4,9 @@ import { WEAPON_METAS } from "./weapons/index.js";
 /**
  * Expert meta packs per enabled weapon (ADR 0009).
  *
- * Order = expertization queue. HBG already has the deepest overlays;
- * Bow is first because it is the default UI path and TU4 Gogmazios meta
- * shifted set preference to Gogmapocalypse.
+ * The data lives in `meta/weapons/<weapon>.ts`; this module defines the pack
+ * type and serves the packs. Order = expertization queue (Bow first because
+ * it is the default UI path).
  *
  * All packs are NO_VERIFICADO community consensus — not game files.
  */
@@ -83,26 +83,8 @@ export type WeaponExpertPack = {
   notes: string;
 };
 
-const LEGACY_PACKS: readonly WeaponExpertPack[] = [
-];
-
-for (const meta of WEAPON_METAS) {
-  if (LEGACY_PACKS.some((p) => p.weaponKind === meta.weaponKind)) {
-    throw new Error(
-      `${meta.weaponKind} pack is defined in meta/weapons/ and in weapon-expert-packs.ts; delete the legacy block`,
-    );
-  }
-}
-
-/** Migrated and legacy packs together, always in expertization order. */
-const PACKS: readonly WeaponExpertPack[] = [
-  ...WEAPON_METAS.map((m) => m.pack),
-  ...LEGACY_PACKS,
-].sort(
-  (a, b) =>
-    WEAPON_EXPERT_ORDER.indexOf(a.weaponKind) -
-    WEAPON_EXPERT_ORDER.indexOf(b.weaponKind),
-);
+/** Every weapon's pack, in expertization order (`WEAPON_METAS` order). */
+const PACKS: readonly WeaponExpertPack[] = WEAPON_METAS.map((m) => m.pack);
 
 const BY_KIND = new Map(
   PACKS.map((p) => [p.weaponKind, p] as const),

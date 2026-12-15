@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { HEAVY_BOWGUN } from "./heavy-bowgun.js";
 
 /** Heavy Bowgun expectations (MHGH HBG Guide v1.4.5 §1.1, Mobalytics TU4). */
 
@@ -12,10 +11,8 @@ const by = (name: string) =>
 const has = (name: string) =>
   priority().priorities.some((x) => x.skillName === name);
 
-describe("heavy bowgun lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(HEAVY_BOWGUN.priority);
-    expect(pack()).toBe(HEAVY_BOWGUN.pack);
+describe("heavy bowgun sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(
       /Heavy Bowgun|17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8/,
     );

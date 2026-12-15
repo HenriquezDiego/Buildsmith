@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { GUNLANCE } from "./gunlance.js";
 
 /** Gunlance expectations (Priam GL Meta, Mobalytics / Game8 / HunterSaga TU4). */
 
@@ -12,10 +11,8 @@ const by = (name: string) =>
 const has = (name: string) =>
   priority().priorities.some((x) => x.skillName === name);
 
-describe("gunlance lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(GUNLANCE.priority);
-    expect(pack()).toBe(GUNLANCE.pack);
+describe("gunlance sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(/Priam|Gunlance Meta/);
   });
 });

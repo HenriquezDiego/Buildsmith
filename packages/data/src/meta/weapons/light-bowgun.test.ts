@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { weaponExpertPackFor } from "../weapon-expert-packs.js";
 import { weaponSkillPriorityFor } from "../weapon-priorities.js";
-import { LIGHT_BOWGUN } from "./light-bowgun.js";
 
 /** Light Bowgun expectations (MHGH LBG Guide v1.4.5 §1.1, Mobalytics TU4). */
 
@@ -10,10 +9,8 @@ const pack = () => weaponExpertPackFor("light-bowgun")!;
 const by = (name: string) =>
   priority().priorities.find((x) => x.skillName === name)!;
 
-describe("light bowgun lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(LIGHT_BOWGUN.priority);
-    expect(pack()).toBe(LIGHT_BOWGUN.pack);
+describe("light bowgun sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(
       /Light Bowgun|1Mm7rOM0V7VLsOHlXW5zO8uD5ht5rhlVeVNLn3cdDXy8/,
     );

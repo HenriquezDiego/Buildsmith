@@ -1,32 +1,15 @@
 import type { WeaponSkillPriority } from "./schema.js";
-import { WeaponSkillPrioritySchema } from "./schema.js";
 import { WEAPON_METAS } from "./weapons/index.js";
 
 /**
  * Baseline skill priorities per enabled weapon (ADR 0009).
  * Community-guide consensus for TU4 — NO VERIFICADO vs game files.
  * Weights decrease with rank for the skill-beam optimizer (ADR 0006).
+ *
+ * The data lives in `meta/weapons/<weapon>.ts`; this module only serves it.
  */
-const RAW: WeaponSkillPriority[] = [
-];
-
-const LEGACY: WeaponSkillPriority[] = RAW.map((p) =>
-  WeaponSkillPrioritySchema.parse(p),
-);
-
-for (const meta of WEAPON_METAS) {
-  if (LEGACY.some((p) => p.weaponKind === meta.weaponKind)) {
-    throw new Error(
-      `${meta.weaponKind} priorities are defined in meta/weapons/ and in weapon-priorities.ts; delete the legacy block`,
-    );
-  }
-}
-
-/** One-file-per-weapon entries first, then weapons not migrated yet. */
-export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = [
-  ...WEAPON_METAS.map((m) => m.priority),
-  ...LEGACY,
-];
+export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] =
+  WEAPON_METAS.map((m) => m.priority);
 
 export function weaponSkillPriorityFor(
   weaponKind: WeaponSkillPriority["weaponKind"],

@@ -4,7 +4,6 @@ import {
   targetsFromWeaponPriority,
   weaponSkillPriorityFor,
 } from "../weapon-priorities.js";
-import { BOW } from "./bow.js";
 
 /** Bow-specific expectations (MHGH Bow Compendium TU4 + Mobalytics TU4). */
 
@@ -26,10 +25,8 @@ function effectiveWeights(opts: { element: boolean }): Map<string, number> {
   return map;
 }
 
-describe("bow lives in its own file", () => {
-  it("is served by the public lookups", () => {
-    expect(priority()).toBe(BOW.priority);
-    expect(pack()).toBe(BOW.pack);
+describe("bow sources", () => {
+  it("cites the guide it was built from", () => {
     expect(priority().attribution.source).toMatch(
       /Bow Compendium|1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE/,
     );

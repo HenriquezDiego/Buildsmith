@@ -4,25 +4,22 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   WEAPON_EXPERT_ORDER,
-  allWeaponExpertPacks,
   weaponExpertPackFor,
 } from "../weapon-expert-packs.js";
-import {
-  WEAPON_SKILL_PRIORITIES,
-  weaponSkillPriorityFor,
-} from "../weapon-priorities.js";
+import { weaponSkillPriorityFor } from "../weapon-priorities.js";
 import { WEAPON_METAS, weaponMetaFor } from "./index.js";
 
 /**
- * Invariants every weapon must satisfy, whether it already lives in
- * `meta/weapons/<weapon>.ts` or still in the legacy lists. Weapon-specific
- * expectations (weights, sources) belong next to each weapon's file.
+ * Invariants every weapon must satisfy. Weapon-specific expectations
+ * (weights, sources) belong next to each weapon's file.
  */
 
 describe("one-file-per-weapon registry", () => {
   it("registers each weapon once and keeps priority, pack and kind in sync", () => {
     const kinds = WEAPON_METAS.map((m) => m.weaponKind);
     expect(new Set(kinds).size).toBe(kinds.length);
+    // One registry, one order: the expertization queue.
+    expect(kinds).toEqual([...WEAPON_EXPERT_ORDER]);
     for (const meta of WEAPON_METAS) {
       expect(meta.priority.weaponKind, meta.weaponKind).toBe(meta.weaponKind);
       expect(meta.pack.weaponKind, meta.weaponKind).toBe(meta.weaponKind);
@@ -38,11 +35,22 @@ describe.each(WEAPON_EXPERT_ORDER)("%s priorities", (kind) => {
   const priority = () => weaponSkillPriorityFor(kind)!;
   const pack = () => weaponExpertPackFor(kind)!;
 
-  it("has a priority list and an expert pack", () => {
-    expect(priority()).toBeDefined();
-    expect(pack()).toBeDefined();
-    expect(priority().weaponKind).toBe(kind);
-    expect(pack().weaponKind).toBe(kind);
+  it("is attributed to community consensus for TU4", () => {
+    const { attribution } = priority();
+    expect(attribution.tag).toBe("NO_VERIFICADO");
+    expect(attribution.source.length).toBeGreaterThan(8);
+    expect(attribution.patch).toMatch(/^TU4/);
+  });
+
+  it("ranks Agitator above Attack Boost", () => {
+    const by = (name: string) =>
+      priority().priorities.find((x) => x.skillName === name);
+    const agitator = by("Agitator");
+    const attack = by("Attack Boost");
+    expect(agitator).toBeDefined();
+    expect(attack).toBeDefined();
+    expect(agitator!.rank).toBeLessThan(attack!.rank);
+    expect(agitator!.weight).toBeGreaterThan(attack!.weight);
   });
 
   it("numbers ranks 1..n without gaps and never lists a skill twice", () => {
@@ -69,16 +77,6 @@ describe.each(WEAPON_EXPERT_ORDER)("%s priorities", (kind) => {
         expect(row.usefulLevel, skill).toBeGreaterThanOrEqual(min);
       }
     }
-  });
-});
-
-describe("every weapon is listed once", () => {
-  it("has exactly the enabled weapons, no duplicates", () => {
-    const kinds = WEAPON_SKILL_PRIORITIES.map((p) => p.weaponKind).sort();
-    expect(kinds).toEqual([...WEAPON_EXPERT_ORDER].sort());
-    expect(allWeaponExpertPacks().map((p) => p.weaponKind)).toEqual([
-      ...WEAPON_EXPERT_ORDER,
-    ]);
   });
 });
 
