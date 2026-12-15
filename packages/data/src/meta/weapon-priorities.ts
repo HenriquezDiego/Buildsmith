@@ -1,5 +1,6 @@
 import type { WeaponSkillPriority } from "./schema.js";
 import { WeaponSkillPrioritySchema } from "./schema.js";
+import { WEAPON_METAS } from "./weapons/index.js";
 
 /**
  * Baseline skill priorities per enabled weapon (ADR 0009).
@@ -434,41 +435,6 @@ const RAW: WeaponSkillPriority[] = [
       },
       {
         rank: 8,
-        skillName: "Peak Performance",
-        weight: 2.25,
-        role: "core",
-        usefulLevel: 5,
-      },
-      {
-        rank: 9,
-        skillName: "Resentment",
-        weight: 2.15,
-        role: "core",
-        usefulLevel: 5,
-      },
-      {
-        rank: 10,
-        skillName: "Handicraft",
-        weight: 1.7,
-        role: "weapon",
-        usefulLevel: 1,
-      },
-      {
-        rank: 11,
-        skillName: "Flayer",
-        weight: 1.4,
-        role: "core",
-        usefulLevel: 1,
-      },
-      {
-        rank: 12,
-        skillName: "Guard",
-        weight: 1.2,
-        role: "comfort",
-        usefulLevel: 3,
-      },
-      {
-        rank: 13,
         skillName: "Earplugs",
         // Earplugs 2 negates weak roars (all but 4 monsters) so Wyrmstake Full
         // Blast / Wyvern's Fire are not interrupted; r/Gunlance + Mobalytics TU4
@@ -476,6 +442,41 @@ const RAW: WeaponSkillPriority[] = [
         weight: 2.3,
         role: "core",
         usefulLevel: 2,
+      },
+      {
+        rank: 9,
+        skillName: "Peak Performance",
+        weight: 2.25,
+        role: "core",
+        usefulLevel: 5,
+      },
+      {
+        rank: 10,
+        skillName: "Resentment",
+        weight: 2.15,
+        role: "core",
+        usefulLevel: 5,
+      },
+      {
+        rank: 11,
+        skillName: "Handicraft",
+        weight: 1.7,
+        role: "weapon",
+        usefulLevel: 1,
+      },
+      {
+        rank: 12,
+        skillName: "Flayer",
+        weight: 1.4,
+        role: "core",
+        usefulLevel: 1,
+      },
+      {
+        rank: 13,
+        skillName: "Guard",
+        weight: 1.2,
+        role: "comfort",
+        usefulLevel: 3,
       },
     ],
     attribution: {
@@ -810,9 +811,23 @@ const RAW: WeaponSkillPriority[] = [
   },
 ];
 
-export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = RAW.map((p) =>
+const LEGACY: WeaponSkillPriority[] = RAW.map((p) =>
   WeaponSkillPrioritySchema.parse(p),
 );
+
+for (const meta of WEAPON_METAS) {
+  if (LEGACY.some((p) => p.weaponKind === meta.weaponKind)) {
+    throw new Error(
+      `${meta.weaponKind} priorities are defined in meta/weapons/ and in weapon-priorities.ts; delete the legacy block`,
+    );
+  }
+}
+
+/** One-file-per-weapon entries first, then weapons not migrated yet. */
+export const WEAPON_SKILL_PRIORITIES: WeaponSkillPriority[] = [
+  ...WEAPON_METAS.map((m) => m.priority),
+  ...LEGACY,
+];
 
 export function weaponSkillPriorityFor(
   weaponKind: WeaponSkillPriority["weaponKind"],

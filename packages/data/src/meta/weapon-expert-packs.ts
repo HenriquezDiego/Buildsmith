@@ -1,4 +1,5 @@
 import type { WeaponKind } from "@buildsmith/engine";
+import { WEAPON_METAS } from "./weapons/index.js";
 
 /**
  * Expert meta packs per enabled weapon (ADR 0009).
@@ -82,7 +83,7 @@ export type WeaponExpertPack = {
   notes: string;
 };
 
-const PACKS: readonly WeaponExpertPack[] = [
+const LEGACY_PACKS: readonly WeaponExpertPack[] = [
   {
     weaponKind: "bow",
     // Mobalytics Calamitous Angel = Attack Focus (close-range). Pierce = Element Focus (also strong TU4).
@@ -708,6 +709,24 @@ const PACKS: readonly WeaponExpertPack[] = [
       "BK/Mopop SnS Guide §2.1: Lord's Soul #1 group; Gore+Antivirus package; Burst soft-cap 1; Crit Element / Coalescence / Counterstrike / Charge Master are not DPS picks. Element Focus slightly > Attack Focus for MT affinity. Kyrie Verd gems: Crit Boost + Master's Touch + Offensive Guard (or Ele Attack / Handicraft).",
   },
 ];
+
+for (const meta of WEAPON_METAS) {
+  if (LEGACY_PACKS.some((p) => p.weaponKind === meta.weaponKind)) {
+    throw new Error(
+      `${meta.weaponKind} pack is defined in meta/weapons/ and in weapon-expert-packs.ts; delete the legacy block`,
+    );
+  }
+}
+
+/** Migrated and legacy packs together, always in expertization order. */
+const PACKS: readonly WeaponExpertPack[] = [
+  ...WEAPON_METAS.map((m) => m.pack),
+  ...LEGACY_PACKS,
+].sort(
+  (a, b) =>
+    WEAPON_EXPERT_ORDER.indexOf(a.weaponKind) -
+    WEAPON_EXPERT_ORDER.indexOf(b.weaponKind),
+);
 
 const BY_KIND = new Map(
   PACKS.map((p) => [p.weaponKind, p] as const),
