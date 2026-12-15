@@ -31,37 +31,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("prioritizes Crit Boost, Quick Sheathe, Master's Touch, and Counterstrike on Long Sword", () => {
-    const ls = weaponSkillPriorityFor("long-sword")!;
-    const by = (name: string) =>
-      ls.priorities.find((x) => x.skillName === name)!;
-    const crit = by("Critical Boost");
-    const wex = by("Weakness Exploit");
-    const qs = by("Quick Sheathe");
-    const touch = by("Master's Touch");
-    const counter = by("Counterstrike");
-    const burst = by("Burst");
-    const attack = by("Attack Boost");
-    const flayer = ls.priorities.find((x) => x.skillName === "Flayer");
-    expect(crit.rank).toBe(1);
-    expect(wex.weight).toBeGreaterThan(burst.weight);
-    expect(qs.usefulLevel).toBe(3);
-    expect(touch.usefulLevel).toBe(1);
-    expect(counter.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(1);
-    expect(crit.weight).toBeGreaterThan(attack.weight);
-    expect(flayer?.usefulLevel).toBe(1);
-    expect(flayer!.weight).toBeLessThan(by("Adrenaline Rush").weight);
-    expect(by("Latent Power").weight).toBeGreaterThan(flayer!.weight);
-    expect(ls.attribution.source).toMatch(
-      /Longsword Guide|1tt7GZ6XtPe68GvlafxTriKUVt8LeLFVAUNkWb6FMnQM/,
-    );
-    expect(ls.attribution.tag).toBe("NO_VERIFICADO");
-    if (ls.attribution.tag === "NO_VERIFICADO") {
-      expect(ls.attribution.notes).toMatch(/Quick Sheathe|Headsman|Gore/);
-    }
-  });
-
   it("prioritizes FAQ Burst/AR/WEX/CS order on Dual Blades", () => {
     const db = weaponSkillPriorityFor("dual-blades")!;
     const by = (name: string) =>

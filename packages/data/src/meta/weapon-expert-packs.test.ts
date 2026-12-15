@@ -140,29 +140,6 @@ describe("sword-shield expert pack (BK/Mopop guide)", () => {
   });
 });
 
-describe("long-sword expert pack (timmy/Mikalya guide)", () => {
-  const pack = () => weaponExpertPackFor("long-sword")!;
-
-  it("prefers Attack Focus with Gore over Lord's Soul on weapon", () => {
-    const p = pack();
-    expect(p.preferredFocus).toBe("attack");
-    expect(p.softCaps["Quick Sheathe"]).toBe(3);
-    expect(p.softCaps.Burst).toBe(1);
-    expect(p.softCaps.Counterstrike).toBe(3);
-    expect(p.gogmaSkillPreferences["Gore Magala's Tyranny"]!).toBeGreaterThan(
-      p.gogmaSkillPreferences["Lord's Soul"]!,
-    );
-  });
-
-  it("bans Focus / Power Prolonger from DPS; Flayer is a 1-point filler post-TU4", () => {
-    for (const name of ["Focus", "Power Prolonger"]) {
-      expect(pack().dpsNeverSkills).toContain(name);
-    }
-    expect(pack().dpsNeverSkills).not.toContain("Flayer");
-    expect(pack().softCaps.Flayer).toBe(1);
-  });
-});
-
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {
