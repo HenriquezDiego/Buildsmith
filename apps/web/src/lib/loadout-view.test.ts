@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { EquipmentCatalog } from "@buildsmith/engine";
-import { orderPieceDecorations } from "./loadout-view";
+import type { EquipmentCatalog, ScoredBuild } from "@buildsmith/engine";
+import { buildEquipmentRows, orderPieceDecorations } from "./loadout-view";
 
 function miniCatalog(): EquipmentCatalog {
   return {
@@ -92,5 +92,46 @@ describe("orderPieceDecorations", () => {
     expect(ordered.filled).toEqual([10, 30]);
     expect(ordered.comfortFilled).toEqual([false, true]);
     expect(ordered.jewels.map((j) => !!j.comfort)).toEqual([false, true]);
+  });
+});
+
+describe("buildEquipmentRows transcendence marker", () => {
+  function catalogWithArmor(): EquipmentCatalog {
+    const base = miniCatalog();
+    return {
+      ...base,
+      weapons: new Map([
+        [1, { id: 1, name: "Blade", kind: "gunlance", rarity: 8, slots: [3], skills: [] }],
+      ]) as unknown as EquipmentCatalog["weapons"],
+      armor: new Map([
+        // R6 upgrades the first two positions; R8 is left unchanged.
+        [10, { id: 10, name: "Helm R6", kind: "head", rarity: 6, slots: [1, 1], skills: [] }],
+        [11, { id: 11, name: "Mail R8", kind: "chest", rarity: 8, slots: [3], skills: [] }],
+      ]) as unknown as EquipmentCatalog["armor"],
+    };
+  }
+
+  const scored = {
+    build: {
+      weaponId: 1,
+      armor: { head: 10, chest: 11 },
+      weaponDecorationIds: [],
+      armorDecorationIds: {},
+    },
+  } as unknown as ScoredBuild;
+
+  it("marks only pieces whose slots were upgraded when transcendence is assumed", () => {
+    const rows = buildEquipmentRows(scored, catalogWithArmor(), {
+      assumeTranscendence: true,
+    });
+    const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+    expect(byKey.head?.transcended).toBe(true);
+    expect(byKey.chest?.transcended).toBeUndefined();
+    expect(byKey.weapon?.transcended).toBeUndefined();
+  });
+
+  it("marks nothing when transcendence is not assumed", () => {
+    const rows = buildEquipmentRows(scored, catalogWithArmor());
+    expect(rows.some((r) => r.transcended)).toBe(false);
   });
 });

@@ -25,14 +25,15 @@ describe("augmentTargetsWithPins", () => {
     expect(out.find((t) => t.skillId === 72)?.weight).toBe(2.55);
   });
 
-  it("adds a light target for pinned charm skills missing from the profile", () => {
+  it("does not turn pinned charm skills missing from the profile into targets", () => {
     const out = augmentTargetsWithPins(
       (n) => byName[n],
       (id) => skills[id],
       [{ skillId: 72, weight: 2 }],
       { charm: { skills: [{ skillId: 1, level: 3 }] } },
     );
-    expect(out.find((t) => t.skillId === 1)?.weight).toBe(2);
+    // Skill 1 is on the talisman but not prioritised: nothing should chase it.
+    expect(out.find((t) => t.skillId === 1)).toBeUndefined();
     expect(out.find((t) => t.skillId === 72)?.weight).toBe(2);
   });
 

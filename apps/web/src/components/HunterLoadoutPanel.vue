@@ -264,7 +264,11 @@ const gogmaOdds = computed(() => {
                     class="truncate text-[15px] leading-snug text-bone-50"
                     :style="rarityNameStyle(row.rarity)"
                   >
-                    {{ row.name }}
+                    {{ row.name }}<span
+                      v-if="row.transcended"
+                      class="ml-0.5 font-semibold text-gold-400"
+                      :title="$t('loadout.transcended')"
+                    >+</span>
                     <span
                       v-if="row.rarity !== undefined"
                       class="ml-1 text-[10px] font-medium tracking-wide opacity-80"

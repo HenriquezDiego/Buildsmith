@@ -193,8 +193,9 @@ function setGroupPieceScore(
     }
     const pref = meta.preferences[def.name];
     if (pref !== undefined && pref > 0) {
-      // Meta seed: Arkvulcan γ Lord's Soul / Hunger should beat clean WEX2 heads.
-      s += Math.min(2.5, pref * 0.2);
+      // Soft seed so preferred carriers stay in the beam — not a veto over
+      // the piece's own skills and gem slots. Full unlock is scored later.
+      s += Math.min(1.2, pref * 0.1);
       continue;
     }
     if (isExcludedSetGroupName(def.name, meta.excludeNameSubstrings)) {

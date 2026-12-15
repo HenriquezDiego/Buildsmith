@@ -10,6 +10,7 @@
   },
   "loadout": {
     "rarity": "Rareza {n}",
+    "transcended": "Trascendida: slots mejorados (asumido)",
     "tiers": "Nivel de build",
     "equipment": "Equipo",
     "skills": "Skills",

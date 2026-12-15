@@ -55,11 +55,16 @@ describe("gunlance expert pack", () => {
     });
   });
 
-  it("prefers Nu Udra + Gogma + Lord's Soul and a shelling reference build", () => {
+  it("prefers Ebony + Nu Udra + Gogma + Lord's Soul and shelling refs", () => {
     const p = pack();
     expect(p.preferredSets).toEqual(
-      expect.arrayContaining(["Nu Udra's Mutiny", "Gogmapocalypse"]),
+      expect.arrayContaining([
+        "Ebony Odogaron's Power",
+        "Nu Udra's Mutiny",
+        "Gogmapocalypse",
+      ]),
     );
+    expect(p.gogmaSkillPreferences["Ebony Odogaron's Power"]).toBe(12);
     expect(p.preferredGroups).toContain("Lord's Soul");
     const ref = p.referenceBuilds.find((r) => r.id === "gl-shelling")!;
     expect(ref.mustInclude).toEqual(
@@ -68,5 +73,6 @@ describe("gunlance expert pack", () => {
     expect(ref.mustExclude).toEqual(
       expect.arrayContaining(["Critical Element", "Coalescence"]),
     );
+    expect(p.referenceBuilds.some((r) => r.id === "gl-ebony-burst")).toBe(true);
   });
 });

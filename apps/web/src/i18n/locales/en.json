@@ -10,6 +10,7 @@
   },
   "loadout": {
     "rarity": "Rarity {n}",
+    "transcended": "Transcended: slots upgraded (assumed)",
     "tiers": "Build tier",
     "equipment": "Equipment",
     "skills": "Skills",

@@ -105,17 +105,18 @@ export const GUNLANCE = defineWeaponMeta({
       consultedAt: "2026-12-14",
       patch: "TU4",
       notes:
-        "Cross-check 2026-12 (Mobalytics TU4, Game8, nixzxin, QuestDuo): Artillery3 + Load Shells2 + OG3 + Burst5 + Agitator + CS3 + Attack Boost 4–5. Normal (Attack Focus) vs Wide (Element Focus) is near-even and playstyle-dependent (Wide for charged shells / Wyvern's Fire spam). TU4 best weapon = Auguring Omen (Gogma). Shelling is raw — no Crit Element / Coalescence; with an element selected only the Element Attack 1 gem is added (Mobalytics: Guardian/Elem over Guardian/Handicraft). Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Armor path Udra γ + Gogmazios α with Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power.",
+        "Cross-check 2026-12 (Mobalytics TU4, Game8, nixzxin, QuestDuo): Artillery3 + Load Shells2 + OG3 + Burst5 + Agitator + CS3 + Attack Boost 4–5. Normal (Attack Focus) vs Wide (Element Focus) is near-even and playstyle-dependent (Wide for charged shells / Wyvern's Fire spam). TU4 best weapon = Auguring Omen (Gogma). Shelling is raw — no Crit Element / Coalescence; with an element selected only the Element Attack 1 gem is added (Mobalytics: Guardian/Elem over Guardian/Handicraft). Attack Focus→Normal, Affinity→Long, Element Focus→Wide. Typical gems Artillery3 + Load Shells2 + Handicraft. Game8 endgame = G. Ebony (Burst Boost II) + Dahaad γ + Lord's Soul; Mobalytics also stacks Lord's Soul + Nu Udra's Mutiny + Ebony Odogaron's Power on Gogma.",
     },
   },
   pack: {
     weaponKind: "gunlance",
     preferredFocus: "attack",
     gogmaSkillPreferences: {
+      // Burst Boost from Ebony is the GL TU4 staple (Game8 4pc / weapon roll).
+      "Ebony Odogaron's Power": 12,
       "Nu Udra's Mutiny": 12,
       Gogmapocalypse: 11,
       "Lord's Soul": 11,
-      "Ebony Odogaron's Power": 8,
       "Festival Spirit": 0.01,
     },
     excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
@@ -138,7 +139,11 @@ export const GUNLANCE = defineWeaponMeta({
     // TU4 buffed GL element / Wyrmstake crits; Mobalytics: Guardian/Elem over Guardian/Handicraft
     // is slightly more damage. Crit Element / Coalescence stay out (shelling is raw).
     elementAttack: { weight: 1.75, usefulLevel: 1, withoutElementSkills: true },
-    preferredSets: ["Nu Udra's Mutiny", "Gogmapocalypse"],
+    preferredSets: [
+      "Ebony Odogaron's Power",
+      "Nu Udra's Mutiny",
+      "Gogmapocalypse",
+    ],
     preferredGroups: ["Lord's Soul"],
     referenceBuilds: [
       {
@@ -151,6 +156,18 @@ export const GUNLANCE = defineWeaponMeta({
           "Burst",
           "Agitator",
           "Attack Boost",
+          "Counterstrike",
+        ],
+        mustExclude: ["Critical Element", "Coalescence"],
+      },
+      {
+        id: "gl-ebony-burst",
+        label: "Ebony Burst Boost — G. Ebony + Dahaad γ / Lord's Soul (Game8 TU4)",
+        mustInclude: [
+          "Artillery",
+          "Load Shells",
+          "Burst",
+          "Agitator",
           "Counterstrike",
         ],
         mustExclude: ["Critical Element", "Coalescence"],

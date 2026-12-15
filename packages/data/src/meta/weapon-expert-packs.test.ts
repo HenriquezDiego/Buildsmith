@@ -71,13 +71,31 @@ describe("weapon expert packs", () => {
     }
   });
 
-  it("merges weapon Gogma prefs over base without dropping unrelated keys", () => {
+  it("keeps only preferred / pack-overridden Gogma prefs per weapon", () => {
     const merged = mergeGogmaSkillPreferences(
-      { "Lord's Soul": 12, "Some Other Set": 3 },
+      {
+        "Lord's Soul": 12,
+        "Lord's Fury": 5,
+        "Some Other Set": 3,
+        Gogmapocalypse: 12,
+      },
+      "gunlance",
+    );
+    // Pack wants Lord's Soul + Nu Udra / Gogma / Ebony — not Lord's Fury.
+    expect(merged["Lord's Soul"]).toBe(11);
+    expect(merged.Gogmapocalypse).toBe(11);
+    expect(merged["Nu Udra's Mutiny"]).toBe(12);
+    expect(merged["Ebony Odogaron's Power"]).toBe(12);
+    expect(merged["Lord's Fury"]).toBeUndefined();
+    expect(merged["Some Other Set"]).toBeUndefined();
+  });
+
+  it("pack weights win over base for the same skill name", () => {
+    const merged = mergeGogmaSkillPreferences(
+      { "Lord's Soul": 12, Gogmapocalypse: 12 },
       "bow",
     );
     expect(merged.Gogmapocalypse).toBeGreaterThan(merged["Gore Magala's Tyranny"]!);
-    expect(merged["Some Other Set"]).toBe(3);
     expect(merged["Lord's Soul"]).toBeDefined();
   });
 

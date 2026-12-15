@@ -44,7 +44,8 @@ export type PinTargetAugment = {
 };
 
 /**
- * Merge pinned charm + Gogma synergies into optimizer targets.
+ * Merge Gogma synergies into optimizer targets. Pinned charm skills keep the
+ * weight the priority list gives them; they never add targets of their own.
  *
  * Does **not** weight the set/group skill IDs themselves as armor-piece
  * targets — that made every slot go mono-Gore. Set/group activation is
@@ -77,15 +78,10 @@ export function augmentTargetsWithPins(
     out.push({ skillId, weight });
   };
 
-  // Pinned charm skills: keep meta weights. Remaining need is handled by
-  // baseline-aware armor scoring in the optimizer (not by inflating weight).
-  if (pins.charm) {
-    for (const g of pins.charm.skills) {
-      if (out.some((t) => t.skillId === g.skillId)) continue;
-      // Skill absent from the profile — light target so leftover levels matter.
-      out.push({ skillId: g.skillId, weight: 2 });
-    }
-  }
+  // Pinned charm skills already count toward the build as secured levels
+  // (baseline-aware armor scoring). Ones the priority list does not mention
+  // (Defense Boost, Free Meal…) are NOT targets: the optimizer must not spend
+  // jewels or armor chasing more of a skill the user never prioritised.
 
   // Complementary skills for the rolled Gogma pair (Antivirus for Gore, etc.).
   if (pins.gogma) {

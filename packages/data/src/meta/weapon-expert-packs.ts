@@ -102,7 +102,12 @@ export function allWeaponExpertPacks(): readonly WeaponExpertPack[] {
 
 /**
  * Merge global Gogma RNG preferences with the weapon expert pack.
- * Pack weights win on collision; Festival/carve stay crushed.
+ *
+ * Only base prefs the weapon cares about survive: `preferredSets`,
+ * `preferredGroups`, and any key the pack overrides in
+ * `gogmaSkillPreferences`. That way a Game8 ★ group like Lord's Fury does
+ * not seed Gunlance armor when the pack only wants Lord's Soul — piece
+ * skills and gem slots decide instead. Pack weights win on collision.
  */
 export function mergeGogmaSkillPreferences(
   base: Readonly<Record<string, number>>,
@@ -110,7 +115,16 @@ export function mergeGogmaSkillPreferences(
 ): Record<string, number> {
   const pack = weaponExpertPackFor(weaponKind);
   if (!pack) return { ...base };
-  return { ...base, ...pack.gogmaSkillPreferences };
+  const keep = new Set<string>([
+    ...pack.preferredSets,
+    ...pack.preferredGroups,
+    ...Object.keys(pack.gogmaSkillPreferences),
+  ]);
+  const filtered: Record<string, number> = {};
+  for (const [name, weight] of Object.entries(base)) {
+    if (keep.has(name)) filtered[name] = weight;
+  }
+  return { ...filtered, ...pack.gogmaSkillPreferences };
 }
 
 export function gogmaExcludeNameSubstringsFor(

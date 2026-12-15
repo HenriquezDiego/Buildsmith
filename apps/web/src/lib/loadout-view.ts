@@ -47,6 +47,8 @@ export type SlotView = {
   name: string;
   /** mhdb rarity (weapon/armor); absent for charms. */
   rarity?: number;
+  /** True when "assume transcendence" upgraded this piece's slots (game shows a "+"). */
+  transcended?: boolean;
   /** Hole sizes, largest → smallest (game order). */
   slots: number[];
   /** Parallel to slots — deco id in that hole, or undefined if empty. */
@@ -276,6 +278,10 @@ export function buildEquipmentRows(
       assume && piece
         ? predictTranscendenceSlots(baseSlots, piece.rarity, rule)
         : baseSlots;
+    const transcended =
+      assume &&
+      piece !== undefined &&
+      slots.join(",") !== baseSlots.join(",");
     const filledIds = id !== undefined ? decoIdsFor(b, slot) : [];
     const ordered = orderPieceDecorations(
       slots,
@@ -293,6 +299,7 @@ export function buildEquipmentRows(
           ? localizedName(locale, "armor", id, pieceEnglish)
           : pieceEnglish,
       ...(piece?.rarity !== undefined ? { rarity: piece.rarity } : {}),
+      ...(transcended ? { transcended: true } : {}),
       slots: ordered.slots,
       filled: ordered.filled,
       comfortFilled: ordered.comfortFilled,
