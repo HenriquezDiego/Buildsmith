@@ -140,32 +140,6 @@ describe("sword-shield expert pack (BK/Mopop guide)", () => {
   });
 });
 
-describe("light-bowgun expert pack (MHGH guide)", () => {
-  const pack = () => weaponExpertPackFor("light-bowgun")!;
-
-  it("prefers Element Focus with Gore + Gogmapocalypse", () => {
-    const p = pack();
-    expect(p.preferredFocus).toBe("element");
-    expect(p.softCaps.Burst).toBe(1);
-    expect(p.softCaps.Coalescence).toBe(3);
-    expect(p.softCaps["Critical Element"]).toBe(3);
-    expect(p.softCaps["Tetrad Shot"]).toBe(1);
-    expect(p.softCaps.Focus).toBe(3);
-    expect(p.gogmaSkillPreferences["Gore Magala's Tyranny"]!).toBeGreaterThan(
-      p.gogmaSkillPreferences["Lord's Soul"]!,
-    );
-    expect(p.preferredSets).toEqual(
-      expect.arrayContaining(["Gore Magala's Tyranny", "Gogmapocalypse"]),
-    );
-  });
-
-  it("keeps Constitution / Counterstrike / Artillery out of DPS", () => {
-    for (const name of ["Constitution", "Counterstrike", "Artillery"]) {
-      expect(pack().dpsNeverSkills).toContain(name);
-    }
-  });
-});
-
 describe("heavy-bowgun expert pack (MHGH guide)", () => {
   const pack = () => weaponExpertPackFor("heavy-bowgun")!;
 

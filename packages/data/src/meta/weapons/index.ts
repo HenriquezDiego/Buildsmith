@@ -1,4 +1,5 @@
 import { BOW } from "./bow.js";
+import { LIGHT_BOWGUN } from "./light-bowgun.js";
 import type { WeaponMeta } from "./types.js";
 
 /**
@@ -10,7 +11,7 @@ import type { WeaponMeta } from "./types.js";
  * Migration order follows the expertization queue; add the import + entry
  * and delete the weapon's legacy blocks in the same commit.
  */
-export const WEAPON_METAS: readonly WeaponMeta[] = [BOW];
+export const WEAPON_METAS: readonly WeaponMeta[] = [BOW, LIGHT_BOWGUN];
 
 export function weaponMetaFor(
   weaponKind: WeaponMeta["weaponKind"],

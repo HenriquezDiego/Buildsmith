@@ -31,43 +31,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("prioritizes Coalescence/Crit Element package and RF loop skills on LBG", () => {
-    const lbg = weaponSkillPriorityFor("light-bowgun")!;
-    const by = (name: string) =>
-      lbg.priorities.find((x) => x.skillName === name)!;
-    const coal = by("Coalescence");
-    const critEle = by("Critical Element");
-    const agitator = by("Agitator");
-    const maxMight = by("Maximum Might");
-    const burst = by("Burst");
-    const opening = by("Opening Shot");
-    const focus = by("Focus");
-    const ballistics = by("Ballistics");
-    const tetrad = by("Tetrad Shot");
-    const attack = by("Attack Boost");
-    const counter = by("Counterstrike");
-    expect(coal.role).toBe("element");
-    expect(coal.usefulLevel).toBe(3);
-    expect(critEle.usefulLevel).toBe(3);
-    expect(coal.weight).toBeGreaterThan(agitator.weight);
-    expect(maxMight.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(1);
-    expect(opening.usefulLevel).toBe(3);
-    expect(focus.usefulLevel).toBe(3);
-    expect(ballistics.usefulLevel).toBe(3);
-    expect(tetrad.usefulLevel).toBe(1);
-    expect(opening.weight).toBeGreaterThan(attack.weight);
-    expect(opening.weight).toBeGreaterThan(focus.weight);
-    expect(tetrad.weight).toBeGreaterThan(focus.weight);
-    expect(by("Peak Performance").weight).toBeGreaterThan(by("Weakness Exploit").weight);
-    expect(by("Adrenaline Rush").usefulLevel).toBe(2);
-    expect(counter.role).toBe("filler");
-    expect(counter.weight).toBeLessThan(1);
-    expect(lbg.attribution.source).toMatch(
-      /Light Bowgun|1Mm7rOM0V7VLsOHlXW5zO8uD5ht5rhlVeVNLn3cdDXy8/,
-    );
-  });
-
   it("aligns HBG TU4 universal DPS (Agitator/Peak first; ignition only via overlay)", () => {
     const hbg = weaponSkillPriorityFor("heavy-bowgun")!;
     const by = (name: string) =>
