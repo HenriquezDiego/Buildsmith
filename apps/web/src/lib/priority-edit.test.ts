@@ -6,7 +6,7 @@ import {
   clampLevel,
   createCustomList,
   essentialDeviations,
-  moveRow,
+  moveToColumn,
   parseCustomList,
   removeRow,
   setRowLevel,
@@ -49,10 +49,17 @@ const base = () =>
     { skillId: 5, weight: 2, usefulLevel: 3 },
   ]);
 
+const roles = new Map([
+  ["Artillery", "weapon"],
+  ["Load Shells", "weapon"],
+  ["Burst", "core"],
+  ["Agitator", "core"],
+]);
+
 describe("weights by position", () => {
   it("keeps the same set of numbers when a skill moves", () => {
     const list = base();
-    const moved = moveRow(list, 3, 0);
+    const moved = moveToColumn(list, "Agitator", "weapon", 0, roles);
     const weights = moved.rows.map((_, i) => weightAt(moved.slots, i));
     expect(weights).toEqual([3, 2.6, 2.4, 2]);
     expect(moved.rows.map((r) => r.skillName)).toEqual([
@@ -68,6 +75,50 @@ describe("weights by position", () => {
     expect(weightAt(slots, 2)).toBe(0.4);
     expect(weightAt(slots, 3)).toBe(0.3);
     expect(weightAt(slots, 40)).toBe(0.1);
+  });
+});
+
+describe("columns", () => {
+  it("reorders inside a column by moving relative to its neighbours", () => {
+    // Core is [Burst, Agitator]; drop Agitator first in Core.
+    const moved = moveToColumn(base(), "Agitator", "core", 0, roles);
+    expect(moved.rows.map((r) => r.skillName)).toEqual([
+      "Artillery",
+      "Load Shells",
+      "Agitator",
+      "Burst",
+    ]);
+    expect(moved.rows.find((r) => r.skillName === "Agitator")?.role).toBe("core");
+  });
+
+  it("moves across columns and changes the role", () => {
+    // Burst (core) dropped at the top of Weapon: before Artillery.
+    const moved = moveToColumn(base(), "Burst", "weapon", 0, roles);
+    expect(moved.rows.map((r) => r.skillName)).toEqual([
+      "Burst",
+      "Artillery",
+      "Load Shells",
+      "Agitator",
+    ]);
+    expect(moved.rows[0]?.role).toBe("weapon");
+  });
+
+  it("drops after the column's last skill, or at the end for an empty column", () => {
+    const end = moveToColumn(base(), "Artillery", "core", 99, roles);
+    expect(end.rows.map((r) => r.skillName)).toEqual([
+      "Load Shells",
+      "Burst",
+      "Agitator",
+      "Artillery",
+    ]);
+    const empty = moveToColumn(base(), "Burst", "comfort", 0, roles);
+    expect(empty.rows.at(-1)?.skillName).toBe("Burst");
+    expect(empty.rows.at(-1)?.role).toBe("comfort");
+  });
+
+  it("keeps the same set of weights after any move", () => {
+    const moved = moveToColumn(base(), "Burst", "weapon", 1, roles);
+    expect(moved.slots).toEqual(base().slots);
   });
 });
 
@@ -93,7 +144,11 @@ describe("add / remove", () => {
     const removed = removeRow(base(), "Burst");
     expect(removed.rows.some((r) => r.skillName === "Burst")).toBe(false);
     const added = addRow(catalog, removed, "Burst");
-    expect(added.rows.at(-1)).toEqual({ skillName: "Burst", level: 5 });
+    expect(added.rows.at(-1)).toEqual({
+      skillName: "Burst",
+      level: 5,
+      role: "filler",
+    });
     expect(addRow(catalog, added, "Burst")).toBe(added);
   });
 

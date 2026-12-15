@@ -12,7 +12,31 @@ export type CustomPriorityRow = {
   skillName: string;
   /** Target level, always within [1, max rank of the skill]. */
   level: number;
+  /**
+   * Display column the user moved the skill to (Core, Weapon…). When absent
+   * the skill stays in the community baseline's column. Only grouping — the
+   * weight still comes from the global position.
+   */
+  role?: string;
 };
+
+/** Column order of the skill-priority grid. */
+export const PRIORITY_ROLES = [
+  "core",
+  "weapon",
+  "element",
+  "comfort",
+  "filler",
+] as const;
+export type PriorityRole = (typeof PRIORITY_ROLES)[number];
+
+/** Column a row is shown in: its own role, else the baseline's, else Core. */
+export function columnRole(
+  row: CustomPriorityRow,
+  baseRoles: ReadonlyMap<string, string>,
+): string {
+  return row.role ?? baseRoles.get(row.skillName) ?? "core";
+}
 
 export type CustomPriorityList = {
   rows: CustomPriorityRow[];
@@ -70,23 +94,32 @@ export function createCustomList(
   return { rows, slots: sorted.map((t) => t.weight) };
 }
 
-export function moveRow(
+/**
+ * Move a skill to `targetIndex` inside column `targetRole` (index counted
+ * without the moved skill). The global order — which sets the weights — puts
+ * it right before the skill now at that spot, or after the column's last skill.
+ */
+export function moveToColumn(
   list: CustomPriorityList,
-  from: number,
-  to: number,
+  skillName: string,
+  targetRole: string,
+  targetIndex: number,
+  baseRoles: ReadonlyMap<string, string>,
 ): CustomPriorityList {
-  if (
-    from === to ||
-    from < 0 ||
-    to < 0 ||
-    from >= list.rows.length ||
-    to >= list.rows.length
-  ) {
-    return list;
+  const moving = list.rows.find((r) => r.skillName === skillName);
+  if (!moving) return list;
+  const rest = list.rows.filter((r) => r.skillName !== skillName);
+  const column = rest.filter((r) => columnRole(r, baseRoles) === targetRole);
+  const index = Math.min(Math.max(targetIndex, 0), column.length);
+
+  let insertAt = rest.length;
+  if (index < column.length) {
+    insertAt = rest.indexOf(column[index]!);
+  } else if (column.length > 0) {
+    insertAt = rest.indexOf(column[column.length - 1]!) + 1;
   }
-  const rows = [...list.rows];
-  const [row] = rows.splice(from, 1);
-  rows.splice(to, 0, row!);
+  const rows = [...rest];
+  rows.splice(insertAt, 0, { ...moving, role: targetRole });
   return { rows, slots: list.slots };
 }
 
@@ -105,12 +138,13 @@ export function addRow(
   catalog: EquipmentCatalog,
   list: CustomPriorityList,
   skillName: string,
+  role: string = "filler",
 ): CustomPriorityList {
   if (list.rows.some((r) => r.skillName === skillName)) return list;
   const max = maxLevelByName(catalog, skillName);
   if (max === undefined) return list;
   return {
-    rows: [...list.rows, { skillName, level: clampLevel(max, max) }],
+    rows: [...list.rows, { skillName, level: clampLevel(max, max), role }],
     slots: list.slots,
   };
 }
@@ -220,9 +254,13 @@ export function parseCustomList(raw: unknown): CustomPriorityList | null {
   const okRows: CustomPriorityRow[] = [];
   for (const r of rows) {
     if (!r || typeof r !== "object") return null;
-    const { skillName, level } = r as Record<string, unknown>;
+    const { skillName, level, role } = r as Record<string, unknown>;
     if (typeof skillName !== "string" || typeof level !== "number") return null;
-    okRows.push({ skillName, level: Math.max(1, Math.round(level)) });
+    okRows.push({
+      skillName,
+      level: Math.max(1, Math.round(level)),
+      ...(typeof role === "string" ? { role } : {}),
+    });
   }
   const okSlots = slots.filter(
     (s): s is number => typeof s === "number" && Number.isFinite(s),

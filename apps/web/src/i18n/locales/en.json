@@ -43,7 +43,7 @@
   },
   "priority": {
     "advancedSwitch": "Advanced configuration",
-    "advancedHint": "Drag skills (or use the arrows) to change their priority; the order sets the weight, you never type numbers. Levels go from 1 up to the skill's real maximum. You can remove skills and add others.",
+    "advancedHint": "Drag skills within or between columns (or use the arrows) to change their priority; the order sets the weight, you never type numbers. The rank number shows the overall order. Levels go from 1 up to the skill's real maximum. You can remove skills and add others (they start in Filler).",
     "deviationTitle": "Heads up: you changed skills the community treats as essential for this weapon. You can keep your choice.",
     "deviationRemoved": "{skill} was removed.",
     "deviationLowered": "{skill} is below the community level ({level}).",

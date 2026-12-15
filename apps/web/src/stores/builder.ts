@@ -35,14 +35,16 @@ import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
 import {
   addRow,
   createCustomList,
+  columnRole,
   essentialDeviations,
-  moveRow,
+  moveToColumn,
   parseCustomList,
   priorityKey,
   removeRow,
   setRowLevel,
   targetsFromCustomList,
   type CustomPriorityList,
+  type CustomPriorityRow,
 } from "../lib/priority-edit";
 import {
   CHARM_PIN_MAX_SKILLS,
@@ -153,16 +155,23 @@ export const useBuilderStore = defineStore("builder", () => {
     (): CustomPriorityList | null =>
       customLists.value[priorityStorageKey.value] ?? null,
   );
+  const baselineRows = computed(() =>
+    effectivePriorityRows(
+      weaponKind.value,
+      element.value,
+      gogmaFocus.value,
+      weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : undefined,
+    ),
+  );
+  /** Column each baseline skill is shown in (Core, Weapon, Comfort…). */
+  const baselineRoles = computed(
+    () => new Map(baselineRows.value.map((r) => [r.skillName, r.role])),
+  );
   /** Skills the community treats as essential for this objective (notices only). */
   const essentialSkillNames = computed(
     () =>
       new Set(
-        effectivePriorityRows(
-          weaponKind.value,
-          element.value,
-          gogmaFocus.value,
-          weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : undefined,
-        )
+        baselineRows.value
           .filter(
             (r) =>
               r.minLevel !== undefined ||
@@ -172,6 +181,19 @@ export const useBuilderStore = defineStore("builder", () => {
           .map((r) => r.skillName),
       ),
   );
+  /** Editable rows grouped by column, each with its global rank. */
+  const priorityColumns = computed(() => {
+    const list = activeCustomList.value;
+    const out = new Map<string, Array<{ row: CustomPriorityRow; rank: number }>>();
+    if (!list) return out;
+    list.rows.forEach((row, i) => {
+      const role = columnRole(row, baselineRoles.value);
+      const col = out.get(role) ?? [];
+      col.push({ row, rank: i + 1 });
+      out.set(role, col);
+    });
+    return out;
+  });
   const priorityDeviations = computed(() => {
     const list = activeCustomList.value;
     const base = baselineList.value;
@@ -220,8 +242,15 @@ export const useBuilderStore = defineStore("builder", () => {
     persistPriority();
   }
 
-  function moveCustomRow(from: number, to: number): void {
-    editCustomList((l) => moveRow(l, from, to));
+  /** Drop `skillName` at `index` of column `role` (drag-and-drop and arrows). */
+  function moveCustomRowToColumn(
+    skillName: string,
+    role: string,
+    index: number,
+  ): void {
+    editCustomList((l) =>
+      moveToColumn(l, skillName, role, index, baselineRoles.value),
+    );
   }
   function removeCustomRow(skillName: string): void {
     editCustomList((l) => removeRow(l, skillName));
@@ -235,16 +264,6 @@ export const useBuilderStore = defineStore("builder", () => {
     const cat = useCatalogStore().catalog;
     if (!cat) return;
     editCustomList((l) => setRowLevel(cat, l, skillName, level));
-  }
-  /** Replace the whole order (used by drag-and-drop). */
-  function reorderCustomRows(skillNames: readonly string[]): void {
-    editCustomList((l) => {
-      const byName = new Map(l.rows.map((r) => [r.skillName, r]));
-      const rows = skillNames
-        .map((n) => byName.get(n))
-        .filter((r): r is NonNullable<typeof r> => r !== undefined);
-      return { rows, slots: l.slots };
-    });
   }
   function restoreCustomList(): void {
     const next = { ...customLists.value };
@@ -617,11 +636,11 @@ export const useBuilderStore = defineStore("builder", () => {
     activeCustomList,
     priorityDeviations,
     setAdvancedPriority,
-    moveCustomRow,
+    priorityColumns,
+    moveCustomRowToColumn,
     removeCustomRow,
     addCustomRow,
     setCustomLevel,
-    reorderCustomRows,
     restoreCustomList,
     buildMode,
     pinCharmSkills,

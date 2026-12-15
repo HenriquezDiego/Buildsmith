@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { VueDraggable } from "vue-draggable-plus";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 import { findSkillIdByName } from "../lib/objectives";
 import { addableSkillNames, maxLevelByName } from "../lib/priority-edit";
-import type { CustomPriorityRow } from "../lib/priority-edit";
+import { PRIORITY_ROLES } from "../lib/priority-edit";
 import type { GameUiLocale } from "../lib/locale-names";
 import GameIcon from "./icons/GameIcon.vue";
+import PriorityColumn from "./PriorityColumn.vue";
 
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
@@ -23,18 +23,8 @@ function skillLabel(englishName: string): string {
   return catalog.skillLabel("es" as GameUiLocale, id, englishName);
 }
 
-/** Two-way bridge for the drag-and-drop list (order is the only thing it edits). */
-const rows = computed<CustomPriorityRow[]>({
-  get: () => builder.activeCustomList?.rows ?? [],
-  set: (next) => builder.reorderCustomRows(next.map((r) => r.skillName)),
-});
-
 function maxLevel(name: string): number {
   return catalog.catalog ? (maxLevelByName(catalog.catalog, name) ?? 1) : 1;
-}
-
-function move(index: number, delta: number): void {
-  builder.moveCustomRow(index, index + delta);
 }
 
 const query = ref("");
@@ -58,6 +48,17 @@ function add(name: string): void {
 }
 
 const deviations = computed(() => builder.priorityDeviations);
+
+/** Columns to show: every one with skills, plus Filler as an always-open drop zone. */
+const columns = computed(() =>
+  PRIORITY_ROLES.filter(
+    (role) => role === "filler" || builder.priorityColumns.has(role),
+  ).map((role) => ({
+    role,
+    entries: builder.priorityColumns.get(role) ?? [],
+  })),
+);
+const isEmpty = computed(() => (builder.activeCustomList?.rows.length ?? 0) === 0);
 </script>
 
 <template>
@@ -104,79 +105,33 @@ const deviations = computed(() => builder.priorityDeviations);
         </template>
       </p>
 
-      <VueDraggable
-        v-model="rows"
-        tag="ol"
-        :animation="150"
-        handle=".priority-drag-handle"
-        class="space-y-1"
+      <div
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        role="list"
       >
-        <li
-          v-for="(row, i) in rows"
-          :key="row.skillName"
-          class="flex items-center gap-1.5 border border-ink-700/70 bg-ink-950/60 px-1.5 py-1 text-xs text-bone-100"
+        <div
+          v-for="col in columns"
+          :key="col.role"
+          class="min-w-0 space-y-1.5"
+          role="group"
+          :aria-label="$t(`bow.skillPriorityRole.${col.role}`)"
         >
-          <span
-            class="priority-drag-handle cursor-grab select-none px-1 text-bone-300"
-            :title="$t('priority.dragHint')"
-            aria-hidden="true"
-          >⋮⋮</span>
-          <span class="w-5 shrink-0 tabular-nums text-gold-500">{{ i + 1 }}.</span>
-          <GameIcon
-            name="skill-utility"
-            :skill-name="row.skillName"
-            :size="16"
+          <h4
+            class="border-b border-ink-700/80 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gold-400/90"
+          >
+            {{ $t(`bow.skillPriorityRole.${col.role}`) }}
+          </h4>
+          <PriorityColumn
+            :role="col.role"
+            :entries="col.entries"
+            :skill-label="skillLabel"
+            :max-level="maxLevel"
           />
-          <span class="min-w-0 flex-1 truncate">{{ skillLabel(row.skillName) }}</span>
-
-          <span class="flex items-center gap-1">
-            <button
-              type="button"
-              class="h-6 w-6 border border-ink-700/80 text-bone-100 disabled:opacity-30"
-              :disabled="row.level <= 1"
-              :aria-label="$t('priority.levelDown', { skill: skillLabel(row.skillName) })"
-              @click="builder.setCustomLevel(row.skillName, row.level - 1)"
-            >−</button>
-            <span
-              class="w-12 text-center tabular-nums text-ember-400"
-              :title="$t('priority.levelHint', { max: maxLevel(row.skillName) })"
-            >{{ row.level }}/{{ maxLevel(row.skillName) }}</span>
-            <button
-              type="button"
-              class="h-6 w-6 border border-ink-700/80 text-bone-100 disabled:opacity-30"
-              :disabled="row.level >= maxLevel(row.skillName)"
-              :aria-label="$t('priority.levelUp', { skill: skillLabel(row.skillName) })"
-              @click="builder.setCustomLevel(row.skillName, row.level + 1)"
-            >+</button>
-          </span>
-
-          <span class="flex items-center gap-1">
-            <button
-              type="button"
-              class="h-6 w-6 border border-ink-700/80 text-bone-100 disabled:opacity-30"
-              :disabled="i === 0"
-              :aria-label="$t('priority.moveUp', { skill: skillLabel(row.skillName) })"
-              @click="move(i, -1)"
-            >↑</button>
-            <button
-              type="button"
-              class="h-6 w-6 border border-ink-700/80 text-bone-100 disabled:opacity-30"
-              :disabled="i === rows.length - 1"
-              :aria-label="$t('priority.moveDown', { skill: skillLabel(row.skillName) })"
-              @click="move(i, 1)"
-            >↓</button>
-            <button
-              type="button"
-              class="h-6 w-6 border border-ember-500/50 text-ember-400"
-              :aria-label="$t('priority.remove', { skill: skillLabel(row.skillName) })"
-              @click="builder.removeCustomRow(row.skillName)"
-            >×</button>
-          </span>
-        </li>
-      </VueDraggable>
+        </div>
+      </div>
 
       <p
-        v-if="rows.length === 0"
+        v-if="isEmpty"
         class="text-xs text-bone-300"
       >
         {{ $t("priority.empty") }}
