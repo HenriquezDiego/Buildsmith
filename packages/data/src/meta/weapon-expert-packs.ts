@@ -85,69 +85,6 @@ export type WeaponExpertPack = {
 
 const LEGACY_PACKS: readonly WeaponExpertPack[] = [
   {
-    weaponKind: "dual-blades",
-    preferredFocus: "element",
-    gogmaSkillPreferences: {
-      // §2.1 TU4.1: Gore + Lord's Soul are the tight meta pair; Gogmapocalypse for Gog P3.
-      "Gore Magala's Tyranny": 14,
-      "Lord's Soul": 13,
-      Gogmapocalypse: 10,
-      "Ebony Odogaron's Power": 8,
-      "Rathalos's Flare": 6,
-      "Festival Spirit": 0.01,
-    },
-    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
-    dpsNeverSkills: [
-      "Carving Master",
-      // FAQ: Evade Extender often overshoots DB positioning.
-      "Evade Extender",
-      // §1.3: Max Might ~10% uptime without Second Wind — not default DPS.
-      "Maximum Might",
-    ],
-    softCaps: {
-      Burst: 5,
-      Antivirus: 3,
-      "Master's Touch": 1,
-      "Power Prolonger": 3,
-      Focus: 3,
-      Counterstrike: 3,
-      "Adrenaline Rush": 5,
-      Constitution: 3,
-      "Critical Element": 3,
-    },
-    preferredSets: ["Gore Magala's Tyranny", "Gogmapocalypse"],
-    preferredGroups: ["Lord's Soul"],
-    referenceBuilds: [
-      {
-        id: "db-ele",
-        label:
-          "Element Focus Eternal Cusp — FAQ Burst/AR/WEX/CS + Crit Element",
-        mustInclude: [
-          "Critical Boost",
-          "Burst",
-          "Master's Touch",
-          "Adrenaline Rush",
-          "Weakness Exploit",
-          "Counterstrike",
-          "Critical Element",
-          "Critical Eye",
-          "Antivirus",
-        ],
-        mustExclude: ["Maximum Might", "Evade Extender"],
-      },
-    ],
-    sources: [
-      "https://docs.google.com/document/d/1X68k4cL2Lo9R4nqsbpTsFvA6Z74L1RafAteXKiWguxc",
-      "https://mobalytics.gg/mhw/builds/endgame-dual-blades-meta",
-      "https://nixzxin.com/builds/gallery/db-ele",
-      "https://www.icy-veins.com/monster-hunter-wilds/dual-blades-high-rank-builds",
-    ],
-    consultedAt: "2026-12-11",
-    patch: "TU4",
-    notes:
-      "Eternal Cusp Element Focus (§2.1). FAQ §7.6: Burst1→AR1→WEX→CS1→Burst2–5→Agitator→CS3→AR2–5. Burst always maxed. Gore+Lord's Soul+Antivirus. Crit Eye 3 talisman is meta (§2.3). Focus/Power Prolonger are Demon Gauge comfort only.",
-  },
-  {
     weaponKind: "sword-shield",
     preferredFocus: "element",
     gogmaSkillPreferences: {
