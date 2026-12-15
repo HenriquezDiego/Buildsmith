@@ -6,6 +6,14 @@
     "githubProfile": "GitHub",
     "madeBy": "Hecho por"
   },
+  "share": {
+    "copy": "Compartir",
+    "copied": "Enlace copiado",
+    "failed": "No se pudo copiar. El enlace quedó en la barra de dirección.",
+    "invalid": "Ese enlace no es válido. Se cargó tu configuración.",
+    "opened": "Build compartida. El enlace fija arma, objetivo y pins; el equipo se calcula de nuevo.",
+    "dataMismatch": "Este enlace se creó con datos mhdb {shared}. Los tuyos son {current}, así que el equipo puede diferir."
+  },
   "loadout": {
     "rarity": "Rareza {n}",
     "tiers": "Nivel de build",

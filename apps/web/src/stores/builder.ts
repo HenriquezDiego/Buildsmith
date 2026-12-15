@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import {
   CHARM_RNG_PROFILE,
   GOGMA_RNG_PROFILE,
@@ -41,6 +41,7 @@ import {
   type CharmSkillPin,
   type CharmSlotPin,
 } from "../lib/charm-pins";
+import type { SharedBuild } from "../lib/share-build";
 import {
   bumpOptimizeGeneration,
   currentOptimizeGeneration,
@@ -156,6 +157,56 @@ export const useBuilderStore = defineStore("builder", () => {
 
     pinGogmaSetId.value = normalizeSkillId(stored.gogmaSetSkillId);
     pinGogmaGroupId.value = normalizeSkillId(stored.gogmaGroupSkillId);
+  }
+
+  function shareSnapshot(dataVersion: string | null): SharedBuild {
+    return {
+      weapon: weaponKind.value,
+      element: element.value,
+      focus: gogmaFocus.value,
+      hbg: hbgSpecialAmmo.value,
+      mode: buildMode.value,
+      charmSkills: pinCharmSkills.value.flatMap((skill, index) =>
+        skill.skillId === null
+          ? []
+          : [{ index, skillId: skill.skillId, level: skill.level }],
+      ),
+      charmSlots: pinCharmSlots.value.flatMap((slot, index) =>
+        slot.size > 0 ? [{ index, size: slot.size, kind: slot.kind }] : [],
+      ),
+      gogmaSetId: pinGogmaSetId.value,
+      gogmaGroupId: pinGogmaGroupId.value,
+      ...(dataVersion ? { dataVersion } : {}),
+    };
+  }
+
+  /**
+   * Replace the current setup with a shared link. Does not write local pins.
+   * Waits a tick so the stale-result watcher settles before a new optimize.
+   */
+  async function applySharedBuild(shared: SharedBuild): Promise<void> {
+    weaponKind.value = shared.weapon;
+    element.value = shared.element;
+    gogmaFocus.value = shared.focus;
+    hbgSpecialAmmo.value = shared.hbg;
+    buildMode.value = shared.mode;
+
+    const skills = emptyCharmSkillPins();
+    for (const skill of shared.charmSkills) {
+      skills[skill.index] = { skillId: skill.skillId, level: skill.level };
+    }
+    pinCharmSkills.value = skills;
+
+    const slots = emptyCharmSlots();
+    for (const slot of shared.charmSlots) {
+      slots[slot.index] = { size: slot.size, kind: slot.kind };
+    }
+    pinCharmSlots.value = slots;
+
+    pinGogmaSetId.value = shared.gogmaSetId;
+    pinGogmaGroupId.value = shared.gogmaGroupId;
+    normalizeCharmPinsInPlace();
+    await nextTick();
   }
 
   function persistPins(): void {
@@ -443,6 +494,8 @@ export const useBuilderStore = defineStore("builder", () => {
     farmFirst,
     bestBuild,
     loadPinsFromStorage,
+    shareSnapshot,
+    applySharedBuild,
     persistPins,
     clearCharmPins,
     clearCharmSlotsOnly,

@@ -6,6 +6,14 @@
     "githubProfile": "GitHub",
     "madeBy": "Built by"
   },
+  "share": {
+    "copy": "Share",
+    "copied": "Link copied",
+    "failed": "Couldn't copy. The link is in the address bar.",
+    "invalid": "That link is invalid. Your saved setup was loaded.",
+    "opened": "Shared build. The link locks weapon, objective, and pins; the set is calculated again.",
+    "dataMismatch": "This link was made with mhdb data {shared}. Yours is {current}, so the set may differ."
+  },
   "loadout": {
     "rarity": "Rarity {n}",
     "tiers": "Build tier",

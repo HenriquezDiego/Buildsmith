@@ -1,17 +1,39 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { DAMAGE_SCORE_ENABLED } from "@buildsmith/engine";
 import FarmFirstList from "../components/FarmFirstList.vue";
 import HunterLoadoutPanel from "../components/HunterLoadoutPanel.vue";
 import ObjectivePanel from "../components/ObjectivePanel.vue";
 import { writeStoredLocale, type GameUiLocale } from "../lib/locale-names";
+import {
+  decodeShareBuild,
+  encodeShareBuild,
+  SHARE_QUERY_KEY,
+} from "../lib/share-build";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
 const { t, locale } = useI18n();
+const route = useRoute();
+const router = useRouter();
 const catalog = useCatalogStore();
 const builder = useBuilderStore();
+
+const shareInvalid = ref(false);
+const openedFromShare = ref(false);
+const sharedDataVersion = ref<string | null>(null);
+const copyState = ref<"idle" | "copied" | "failed">("idle");
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+
+const dataMismatch = computed(
+  () =>
+    openedFromShare.value &&
+    sharedDataVersion.value !== null &&
+    catalog.mhdbVersion !== null &&
+    sharedDataVersion.value !== catalog.mhdbVersion,
+);
 
 const loadoutMeta = computed(() => {
   if (builder.buildMode === "ideal") {
@@ -40,14 +62,49 @@ const loadoutMeta = computed(() => {
 
 onMounted(async () => {
   builder.loadPinsFromStorage();
+  const token = route.query[SHARE_QUERY_KEY];
+  const shared = typeof token === "string" ? decodeShareBuild(token) : null;
   try {
     await catalog.ensureLoaded();
-    // Default mode is ideal — calculate one case only.
+    if (typeof token === "string") {
+      if (shared) {
+        await builder.applySharedBuild(shared);
+        openedFromShare.value = true;
+        sharedDataVersion.value = shared.dataVersion ?? null;
+      } else {
+        shareInvalid.value = true;
+      }
+    }
     await builder.runOptimize();
   } catch {
     // catalog.error / builder.runError
   }
 });
+
+onUnmounted(() => {
+  if (copyTimer) clearTimeout(copyTimer);
+});
+
+function flashCopy(state: "copied" | "failed"): void {
+  copyState.value = state;
+  if (copyTimer) clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    copyState.value = "idle";
+  }, 2200);
+}
+
+async function copyShareLink(): Promise<void> {
+  const token = encodeShareBuild(builder.shareSnapshot(catalog.mhdbVersion));
+  const url = new URL(window.location.href);
+  url.searchParams.set(SHARE_QUERY_KEY, token);
+  await router.replace({ name: "home", query: { [SHARE_QUERY_KEY]: token } });
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    flashCopy("copied");
+  } catch {
+    flashCopy("failed");
+  }
+}
 
 function toggleLocale(): void {
   const next: GameUiLocale = locale.value === "es" ? "en" : "es";
@@ -88,14 +145,57 @@ function toggleLocale(): void {
         {{ catalog.mhdbVersion }}
         <span v-if="catalog.fromCache">(cache)</span>
       </p>
-      <button
-        type="button"
-        class="border border-gold-600/40 px-3 py-1 text-xs tracking-widest text-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
-        @click="toggleLocale"
-      >
-        {{ locale === "es" ? "EN" : "ES" }}
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="border border-gold-600/40 px-3 py-1 text-xs tracking-widest text-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+          @click="copyShareLink"
+        >
+          {{ copyState === "copied" ? t("share.copied") : t("share.copy") }}
+        </button>
+        <button
+          type="button"
+          class="border border-gold-600/40 px-3 py-1 text-xs tracking-widest text-gold-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+          @click="toggleLocale"
+        >
+          {{ locale === "es" ? "EN" : "ES" }}
+        </button>
+      </div>
     </div>
+
+    <p
+      v-if="copyState === 'failed'"
+      class="text-xs text-ember-400"
+      role="status"
+    >
+      {{ t("share.failed") }}
+    </p>
+    <p
+      v-if="shareInvalid"
+      class="border border-ember-500/35 bg-ink-900/70 px-3 py-2 text-sm text-ember-400"
+      role="alert"
+    >
+      {{ t("share.invalid") }}
+    </p>
+    <p
+      v-else-if="dataMismatch"
+      class="border border-gold-600/40 bg-ink-900/70 px-3 py-2 text-sm text-bone-100"
+      role="status"
+    >
+      {{
+        t("share.dataMismatch", {
+          shared: sharedDataVersion,
+          current: catalog.mhdbVersion,
+        })
+      }}
+    </p>
+    <p
+      v-else-if="openedFromShare"
+      class="border border-gold-600/40 bg-ink-900/70 px-3 py-2 text-sm text-bone-100"
+      role="status"
+    >
+      {{ t("share.opened") }}
+    </p>
 
     <div class="space-y-2 text-sm text-bone-300">
       <p
