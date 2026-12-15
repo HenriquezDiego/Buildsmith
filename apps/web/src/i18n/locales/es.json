@@ -1,5 +1,7 @@
 {
   "home": {
+    "unmetTitle": "Ninguna build pudo alcanzar todas las skills obligatorias. Esta es la más cercana que se encontró:",
+    "unmetItem": "{skill}: {got} de {required} requeridos.",
     "headline": "Planificador endgame",
     "damageDeferred": "El cálculo de daño esperado está desactivado hasta tener motion values verificados.",
     "rngNotice": "Los perfiles de rareza RNG comunitarios se muestran como NO VERIFICADO.",
@@ -43,10 +45,14 @@
   },
   "priority": {
     "advancedSwitch": "Configuración avanzada",
-    "advancedHint": "Arrastra las skills dentro de una columna o entre columnas (o usa las flechas) para cambiar su prioridad; el orden define el peso, no escribes números. El número de cada fila es el orden general. Los niveles van de 1 hasta el máximo real de la skill. Puedes quitar skills y añadir otras (empiezan en Filler).",
+    "advancedHint": "Arrastra las skills dentro de una columna o entre columnas (o usa las flechas) para cambiar su prioridad; el orden define el peso, no escribes números. El número de cada fila es el orden general. Los niveles van de 1 hasta el máximo real de la skill. Puedes quitar skills y añadir otras (empiezan en Filler). Las skills marcadas como Obligatoria son un mínimo estricto: el calculador alcanza ese nivel primero y luego optimiza el resto.",
     "deviationTitle": "Aviso: cambiaste skills que la comunidad considera esenciales para esta arma. Puedes mantener tu decisión.",
     "deviationRemoved": "Se quitó {skill}.",
     "deviationLowered": "{skill} está por debajo del nivel de la comunidad ({level}).",
+    "deviationRelaxed": "{skill} ya no es obligatoria (la comunidad nunca baja de su nivel).",
+    "required": "Obligatoria",
+    "requiredOn": "Obligatoria ≥{level}",
+    "requiredHint": "Marcar como obligatoria: el calculador siempre llevará al menos {level} puntos de esta skill (cambia el nivel con − / +). Si ninguna build puede, se acerca lo máximo posible.",
     "dragHint": "Arrastra para reordenar",
     "levelHint": "Nivel máximo: {max}",
     "levelDown": "Bajar nivel de {skill}",

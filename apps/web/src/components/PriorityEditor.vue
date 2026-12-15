@@ -100,7 +100,9 @@ const isEmpty = computed(() => (builder.activeCustomList?.rows.length ?? 0) === 
           {{
             d.kind === "removed"
               ? $t("priority.deviationRemoved", { skill: skillLabel(d.skillName) })
-              : $t("priority.deviationLowered", { skill: skillLabel(d.skillName), level: d.baseLevel })
+              : d.kind === "relaxed"
+                ? $t("priority.deviationRelaxed", { skill: skillLabel(d.skillName) })
+                : $t("priority.deviationLowered", { skill: skillLabel(d.skillName), level: d.baseLevel })
           }}
         </template>
       </p>

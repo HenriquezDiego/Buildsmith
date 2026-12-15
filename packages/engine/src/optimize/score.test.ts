@@ -20,6 +20,29 @@ describe("minLevel floor", () => {
   });
 });
 
+describe("minLevel floor on a low-ranked skill", () => {
+  it("still outweighs a top-ranked skill when the user requires it", () => {
+    const skills = (level: number) => [
+      { skillId: 1, level, kind: "weapon" as const },
+      { skillId: 2, level: 5, kind: "armor" as const },
+    ];
+    const targets = [
+      { skillId: 1, weight: 0.2, usefulLevel: 3, minLevel: 3 },
+      { skillId: 2, weight: 3.4 },
+    ];
+    // Giving up the required level 3 for another point of the top skill loses.
+    const requiredMet = scoreSkills(skills(3), targets);
+    const requiredMissed = scoreSkills(
+      [
+        { skillId: 1, level: 2, kind: "weapon" as const },
+        { skillId: 2, level: 6, kind: "armor" as const },
+      ],
+      targets,
+    );
+    expect(requiredMet).toBeGreaterThan(requiredMissed);
+  });
+});
+
 describe("soft-cap skill scoring", () => {
   it("scores full weight only up to usefulLevel", () => {
     expect(scoreSkillLevels(3, 2.4, 3)).toBeCloseTo(7.2);

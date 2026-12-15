@@ -11,6 +11,17 @@ const EXCESS_WEIGHT_FACTOR = 0.05;
 export const FLOOR_SHORTFALL_FACTOR = 8;
 
 /**
+ * A required skill must win even when the user ranked it low, so the penalty
+ * never uses a weight below this (a low rank only orders the rest of the list).
+ */
+export const FLOOR_MIN_PENALTY_WEIGHT = 1;
+
+/** Score lost per missing level below a target's `minLevel`. */
+export function floorPenaltyPerLevel(weight: number): number {
+  return Math.max(weight, FLOOR_MIN_PENALTY_WEIGHT) * FLOOR_SHORTFALL_FACTOR;
+}
+
+/**
  * Score one skill's effective levels against a target (soft-cap aware).
  */
 export function scoreSkillLevels(
@@ -52,7 +63,7 @@ export function scoreSkills(
     const level = row?.level ?? 0;
     total += scoreSkillLevels(level, t.weight, t.usefulLevel);
     if (t.minLevel !== undefined && level < t.minLevel) {
-      total -= (t.minLevel - level) * t.weight * FLOOR_SHORTFALL_FACTOR;
+      total -= (t.minLevel - level) * floorPenaltyPerLevel(t.weight);
     }
   }
   return total;

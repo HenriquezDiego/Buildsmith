@@ -18,7 +18,21 @@ export type CustomPriorityRow = {
    * weight still comes from the global position.
    */
   role?: string;
+  /**
+   * The build must reach `level` of this skill. Explicit user choice; when
+   * absent, a weapon-pack floor applies only while the level equals the floor
+   * (lists saved before this option existed).
+   */
+  required?: boolean;
 };
+
+/** Whether the optimizer must reach this row's level (user choice or pack floor). */
+export function isRequired(
+  row: CustomPriorityRow,
+  floors: Readonly<Record<string, number>> = {},
+): boolean {
+  return row.required ?? floors[row.skillName] === row.level;
+}
 
 /** Column order of the skill-priority grid. */
 export const PRIORITY_ROLES = [
@@ -154,13 +168,31 @@ export function setRowLevel(
   list: CustomPriorityList,
   skillName: string,
   level: number,
+  floors: Readonly<Record<string, number>> = {},
 ): CustomPriorityList {
   const max = maxLevelByName(catalog, skillName);
   if (max === undefined) return list;
   const next = clampLevel(level, max);
   return {
     rows: list.rows.map((r) =>
-      r.skillName === skillName ? { ...r, level: next } : r,
+      // A required skill stays required at the new level.
+      r.skillName === skillName
+        ? { ...r, level: next, ...(isRequired(r, floors) ? { required: true } : {}) }
+        : r,
+    ),
+    slots: list.slots,
+  };
+}
+
+/** Mark / unmark a skill as required at its current level. */
+export function setRowRequired(
+  list: CustomPriorityList,
+  skillName: string,
+  required: boolean,
+): CustomPriorityList {
+  return {
+    rows: list.rows.map((r) =>
+      r.skillName === skillName ? { ...r, required } : r,
     ),
     slots: list.slots,
   };
@@ -168,7 +200,7 @@ export function setRowLevel(
 
 /**
  * Optimizer targets from the user's list. The user's level is the soft cap;
- * a pack floor survives only while the skill sits exactly at that floor level.
+ * required rows (see {@link isRequired}) also become a hard floor at that level.
  */
 export function targetsFromCustomList(
   catalog: EquipmentCatalog,
@@ -184,7 +216,7 @@ export function targetsFromCustomList(
       weight: weightAt(list.slots, index),
       usefulLevel: row.level,
     };
-    if (floors[row.skillName] === row.level) target.minLevel = row.level;
+    if (isRequired(row, floors)) target.minLevel = row.level;
     targets.push(target);
   });
   return targets;
@@ -192,7 +224,7 @@ export function targetsFromCustomList(
 
 export type PriorityDeviation = {
   skillName: string;
-  kind: "removed" | "lowered";
+  kind: "removed" | "lowered" | "relaxed";
   /** Level the community baseline uses (for "lowered"). */
   baseLevel?: number;
 };
@@ -205,6 +237,7 @@ export function essentialDeviations(
   list: CustomPriorityList,
   base: CustomPriorityList,
   essential: ReadonlySet<string>,
+  floors: Readonly<Record<string, number>> = {},
 ): PriorityDeviation[] {
   const out: PriorityDeviation[] = [];
   for (const row of base.rows) {
@@ -218,6 +251,9 @@ export function essentialDeviations(
         kind: "lowered",
         baseLevel: row.level,
       });
+    } else if (floors[row.skillName] !== undefined && !isRequired(now, floors)) {
+      // Community says "never below this", the user made it optional.
+      out.push({ skillName: row.skillName, kind: "relaxed" });
     }
   }
   return out;
@@ -254,12 +290,13 @@ export function parseCustomList(raw: unknown): CustomPriorityList | null {
   const okRows: CustomPriorityRow[] = [];
   for (const r of rows) {
     if (!r || typeof r !== "object") return null;
-    const { skillName, level, role } = r as Record<string, unknown>;
+    const { skillName, level, role, required } = r as Record<string, unknown>;
     if (typeof skillName !== "string" || typeof level !== "number") return null;
     okRows.push({
       skillName,
       level: Math.max(1, Math.round(level)),
       ...(typeof role === "string" ? { role } : {}),
+      ...(typeof required === "boolean" ? { required } : {}),
     });
   }
   const okSlots = slots.filter(

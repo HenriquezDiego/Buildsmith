@@ -6,6 +6,7 @@ import FarmFirstList from "../components/FarmFirstList.vue";
 import HunterLoadoutPanel from "../components/HunterLoadoutPanel.vue";
 import ObjectivePanel from "../components/ObjectivePanel.vue";
 import { writeStoredLocale, type GameUiLocale } from "../lib/locale-names";
+import { findSkillIdByName } from "../lib/objectives";
 import { useBuilderStore } from "../stores/builder";
 import { useCatalogStore } from "../stores/catalog";
 
@@ -37,6 +38,13 @@ const loadoutMeta = computed(() => {
     emptyHint: t("bow.pinnedEmpty"),
   };
 });
+
+function skillLabel(englishName: string): string {
+  if (locale.value !== "es" || !catalog.catalog) return englishName;
+  const id = findSkillIdByName(catalog.catalog, englishName);
+  if (id === undefined) return englishName;
+  return catalog.skillLabel("es" as GameUiLocale, id, englishName);
+}
 
 onMounted(async () => {
   builder.loadPinsFromStorage();
@@ -141,6 +149,21 @@ function toggleLocale(): void {
     </p>
 
     <ObjectivePanel />
+
+    <p
+      v-if="builder.unmetRequirements.length"
+      class="rounded-sm border border-ember-500/50 bg-ember-500/10 px-3 py-2 text-sm text-ember-400"
+      role="alert"
+    >
+      <span class="font-semibold">{{ t("home.unmetTitle") }}</span>
+      <template
+        v-for="u in builder.unmetRequirements"
+        :key="u.skillName"
+      >
+        <br>
+        {{ t("home.unmetItem", { skill: skillLabel(u.skillName), got: u.got, required: u.required }) }}
+      </template>
+    </p>
 
     <HunterLoadoutPanel
       :title="loadoutMeta.title"

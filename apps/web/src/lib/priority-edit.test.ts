@@ -6,10 +6,12 @@ import {
   clampLevel,
   createCustomList,
   essentialDeviations,
+  isRequired,
   moveToColumn,
   parseCustomList,
   removeRow,
   setRowLevel,
+  setRowRequired,
   targetsFromCustomList,
   weightAt,
 } from "./priority-edit";
@@ -176,6 +178,47 @@ describe("targets from the custom list", () => {
     expect(art?.usefulLevel).toBe(2);
   });
 
+  it("makes any skill a hard floor at its level when marked required", () => {
+    const list = setRowRequired(
+      setRowLevel(catalog, base(), "Burst", 4),
+      "Burst",
+      true,
+    );
+    const burst = targetsFromCustomList(catalog, list).find((t) => t.skillId === 3);
+    expect(burst).toMatchObject({ minLevel: 4, usefulLevel: 4 });
+    // not required -> no floor
+    const off = setRowRequired(list, "Burst", false);
+    expect(
+      targetsFromCustomList(catalog, off).find((t) => t.skillId === 3)?.minLevel,
+    ).toBeUndefined();
+  });
+
+  it("a required skill follows the level the user picks", () => {
+    const required = setRowRequired(base(), "Agitator", true);
+    const raised = setRowLevel(catalog, required, "Agitator", 5);
+    expect(
+      targetsFromCustomList(catalog, raised).find((t) => t.skillId === 5)?.minLevel,
+    ).toBe(5);
+    // a pack floor stays required after changing its level too
+    const floors = { Artillery: 3 };
+    const lowered = setRowLevel(catalog, base(), "Artillery", 2, floors);
+    expect(isRequired(lowered.rows[0]!, floors)).toBe(true);
+    expect(
+      targetsFromCustomList(catalog, lowered, floors).find((t) => t.skillId === 1)
+        ?.minLevel,
+    ).toBe(2);
+    // ...unless the user turns it off
+    const off = setRowRequired(lowered, "Artillery", false);
+    expect(isRequired(off.rows[0]!, floors)).toBe(false);
+  });
+
+  it("keeps required through moves and storage", () => {
+    const list = setRowRequired(base(), "Agitator", true);
+    const moved = moveToColumn(list, "Agitator", "weapon", 0, roles);
+    expect(moved.rows[0]).toMatchObject({ skillName: "Agitator", required: true });
+    expect(parseCustomList(JSON.parse(JSON.stringify(moved)))).toEqual(moved);
+  });
+
   it("round-trips the default targets unchanged", () => {
     const real = targetsForElement(catalog, "raw", "gunlance", "attack");
     const list = createCustomList(catalog, real);
@@ -197,6 +240,16 @@ describe("notices", () => {
       { skillName: "Burst", kind: "lowered", baseLevel: 5 },
     ]);
     expect(essentialDeviations(base(), base(), essential)).toEqual([]);
+  });
+
+  it("notes when a community floor was made optional", () => {
+    const floors = { Artillery: 3 };
+    const essential = new Set(["Artillery"]);
+    const relaxed = setRowRequired(base(), "Artillery", false);
+    expect(essentialDeviations(relaxed, base(), essential, floors)).toEqual([
+      { skillName: "Artillery", kind: "relaxed" },
+    ]);
+    expect(essentialDeviations(base(), base(), essential, floors)).toEqual([]);
   });
 });
 

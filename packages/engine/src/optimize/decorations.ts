@@ -8,7 +8,7 @@ import type {
   SkillGrant,
 } from "../domain/types.js";
 import { ARMOR_SLOTS } from "../domain/types.js";
-import { FLOOR_SHORTFALL_FACTOR, marginalSkillScore } from "./score.js";
+import { floorPenaltyPerLevel, marginalSkillScore } from "./score.js";
 import type { SkillTarget } from "./types.js";
 
 export type OpenDecoSlot = {
@@ -154,7 +154,7 @@ export function marginalTargetValue(
       // outrank anything else, even a small jewel in a large hole.
       if (t.minLevel !== undefined && cur < t.minLevel) {
         const toFloor = Math.min(added, t.minLevel - cur);
-        s += toFloor * t.weight * FLOOR_SHORTFALL_FACTOR;
+        s += toFloor * floorPenaltyPerLevel(t.weight);
       }
     }
   }

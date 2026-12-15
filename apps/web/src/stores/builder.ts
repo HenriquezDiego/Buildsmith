@@ -37,11 +37,13 @@ import {
   createCustomList,
   columnRole,
   essentialDeviations,
+  isRequired,
   moveToColumn,
   parseCustomList,
   priorityKey,
   removeRow,
   setRowLevel,
+  setRowRequired,
   targetsFromCustomList,
   type CustomPriorityList,
   type CustomPriorityRow,
@@ -167,6 +169,15 @@ export const useBuilderStore = defineStore("builder", () => {
   const baselineRoles = computed(
     () => new Map(baselineRows.value.map((r) => [r.skillName, r.role])),
   );
+  /** Hard floors from the weapon expert pack (Gunlance Artillery 3, …). */
+  const packFloors = computed(
+    (): Record<string, number> =>
+      weaponExpertPackFor(weaponKind.value)?.minLevels ?? {},
+  );
+  /** Whether the optimizer must reach this row's level. */
+  function isRowRequired(row: CustomPriorityRow): boolean {
+    return isRequired(row, packFloors.value);
+  }
   /** Skills the community treats as essential for this objective (notices only). */
   const essentialSkillNames = computed(
     () =>
@@ -198,7 +209,12 @@ export const useBuilderStore = defineStore("builder", () => {
     const list = activeCustomList.value;
     const base = baselineList.value;
     if (!advancedPriority.value || !list || !base) return [];
-    return essentialDeviations(list, base, essentialSkillNames.value);
+    return essentialDeviations(
+      list,
+      base,
+      essentialSkillNames.value,
+      packFloors.value,
+    );
   });
 
   function persistPriority(): void {
@@ -263,7 +279,12 @@ export const useBuilderStore = defineStore("builder", () => {
   function setCustomLevel(skillName: string, level: number): void {
     const cat = useCatalogStore().catalog;
     if (!cat) return;
-    editCustomList((l) => setRowLevel(cat, l, skillName, level));
+    editCustomList((l) =>
+      setRowLevel(cat, l, skillName, level, packFloors.value),
+    );
+  }
+  function setCustomRequired(skillName: string, required: boolean): void {
+    editCustomList((l) => setRowRequired(l, skillName, required));
   }
   function restoreCustomList(): void {
     const next = { ...customLists.value };
@@ -429,8 +450,7 @@ export const useBuilderStore = defineStore("builder", () => {
     if (!cat) return [];
     const custom = advancedPriority.value ? activeCustomList.value : null;
     if (custom) {
-      const floors = weaponExpertPackFor(weaponKind.value)?.minLevels ?? {};
-      const targets = targetsFromCustomList(cat, custom, floors);
+      const targets = targetsFromCustomList(cat, custom, packFloors.value);
       if (targets.length > 0) return targets;
     }
     return baselineTargets();
@@ -602,6 +622,28 @@ export const useBuilderStore = defineStore("builder", () => {
     (): ScoredBuild | undefined => result.value?.builds[0],
   );
 
+  /**
+   * Required skills (user choice or weapon floor) the best build could not
+   * reach — it is the closest one found, so say so instead of staying silent.
+   */
+  const unmetRequirements = computed(
+    (): Array<{ skillName: string; required: number; got: number }> => {
+      const build = bestBuild.value;
+      const cat = useCatalogStore().catalog;
+      if (!build || !cat) return [];
+      const out: Array<{ skillName: string; required: number; got: number }> = [];
+      for (const t of resolveTargets()) {
+        if (t.minLevel === undefined) continue;
+        const got = build.skills.find((s) => s.skillId === t.skillId)?.level ?? 0;
+        const name = cat.skills.get(t.skillId)?.name;
+        if (got < t.minLevel && name) {
+          out.push({ skillName: name, required: t.minLevel, got });
+        }
+      }
+      return out;
+    },
+  );
+
   // Clear stale loadout when objectives / pins change; invalidate in-flight runs.
   // Does NOT auto-run optimize — user must click Calcular.
   watch(
@@ -641,6 +683,8 @@ export const useBuilderStore = defineStore("builder", () => {
     removeCustomRow,
     addCustomRow,
     setCustomLevel,
+    setCustomRequired,
+    isRowRequired,
     restoreCustomList,
     buildMode,
     pinCharmSkills,
@@ -658,6 +702,7 @@ export const useBuilderStore = defineStore("builder", () => {
     hasPins,
     farmFirst,
     bestBuild,
+    unmetRequirements,
     loadPinsFromStorage,
     persistPins,
     clearCharmPins,

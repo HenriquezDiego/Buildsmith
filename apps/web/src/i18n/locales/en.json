@@ -1,5 +1,7 @@
 {
   "home": {
+    "unmetTitle": "No build could reach every required skill. This is the closest one found:",
+    "unmetItem": "{skill}: {got} of {required} required.",
     "headline": "Endgame planner",
     "damageDeferred": "Expected-damage scoring is disabled until verified motion values exist.",
     "rngNotice": "Community RNG rarity profiles are shown as UNVERIFIED (NO VERIFICADO).",
@@ -43,10 +45,14 @@
   },
   "priority": {
     "advancedSwitch": "Advanced configuration",
-    "advancedHint": "Drag skills within or between columns (or use the arrows) to change their priority; the order sets the weight, you never type numbers. The rank number shows the overall order. Levels go from 1 up to the skill's real maximum. You can remove skills and add others (they start in Filler).",
+    "advancedHint": "Drag skills within or between columns (or use the arrows) to change their priority; the order sets the weight, you never type numbers. The rank number shows the overall order. Levels go from 1 up to the skill's real maximum. You can remove skills and add others (they start in Filler). Skills marked Required are a hard minimum: the calculator reaches that level first and then optimizes the rest.",
     "deviationTitle": "Heads up: you changed skills the community treats as essential for this weapon. You can keep your choice.",
     "deviationRemoved": "{skill} was removed.",
     "deviationLowered": "{skill} is below the community level ({level}).",
+    "deviationRelaxed": "{skill} is no longer required (the community never goes below its level).",
+    "required": "Required",
+    "requiredOn": "Required ≥{level}",
+    "requiredHint": "Mark as required: the calculator will always reach at least {level} points of this skill (change the level with − / +). If no build can, it gets as close as possible.",
     "dragHint": "Drag to reorder",
     "levelHint": "Maximum level: {max}",
     "levelDown": "Lower level of {skill}",

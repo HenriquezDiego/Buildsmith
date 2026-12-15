@@ -76,7 +76,7 @@ function nudge(index: number, delta: number, skillName: string): void {
           ×
         </button>
       </div>
-      <div class="flex items-center justify-between gap-1 pl-6">
+      <div class="flex flex-wrap items-center justify-between gap-1 pl-6">
         <span class="flex items-center gap-1">
           <button
             type="button"
@@ -96,6 +96,24 @@ function nudge(index: number, delta: number, skillName: string): void {
             :aria-label="$t('priority.levelUp', { skill: skillLabel(entry.row.skillName) })"
             @click="builder.setCustomLevel(entry.row.skillName, entry.row.level + 1)"
           >+</button>
+          <button
+            type="button"
+            class="h-5 border px-1.5 text-[10px] uppercase tracking-wide"
+            :class="
+              builder.isRowRequired(entry.row)
+                ? 'border-gold-500 bg-gold-500/15 text-gold-500'
+                : 'border-ink-700/80 text-bone-300'
+            "
+            :aria-pressed="builder.isRowRequired(entry.row)"
+            :title="$t('priority.requiredHint', { level: entry.row.level })"
+            @click="builder.setCustomRequired(entry.row.skillName, !builder.isRowRequired(entry.row))"
+          >
+            {{
+              builder.isRowRequired(entry.row)
+                ? $t("priority.requiredOn", { level: entry.row.level })
+                : $t("priority.required")
+            }}
+          </button>
         </span>
         <span class="flex items-center gap-1">
           <button
