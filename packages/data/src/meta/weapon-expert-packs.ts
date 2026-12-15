@@ -85,66 +85,6 @@ export type WeaponExpertPack = {
 
 const LEGACY_PACKS: readonly WeaponExpertPack[] = [
   {
-    weaponKind: "gunlance",
-    preferredFocus: "attack",
-    gogmaSkillPreferences: {
-      "Nu Udra's Mutiny": 12,
-      Gogmapocalypse: 11,
-      "Lord's Soul": 11,
-      "Ebony Odogaron's Power": 8,
-      "Festival Spirit": 0.01,
-    },
-    excludeNameSubstrings: ["festival", "seasonal", "event", "carving"],
-    dpsNeverSkills: [
-      "Critical Element",
-      "Coalescence",
-      "Carving Master",
-      "Constitution",
-    ],
-    // Every TU4 GL guide lists Artillery 3 + Load Shells 2 as the floor
-    // (max ranks 3 / 2); both are mandatory for Gunlance in this update.
-    minLevels: { Artillery: 3, "Load Shells": 2 },
-    softCaps: {
-      Artillery: 3,
-      "Load Shells": 2,
-      "Offensive Guard": 3,
-      Burst: 5,
-      "Attack Boost": 5,
-    },
-    // TU4 buffed GL element / Wyrmstake crits; Mobalytics: Guardian/Elem over Guardian/Handicraft
-    // is slightly more damage. Crit Element / Coalescence stay out (shelling is raw).
-    elementAttack: { weight: 1.75, usefulLevel: 1, withoutElementSkills: true },
-    preferredSets: ["Nu Udra's Mutiny", "Gogmapocalypse"],
-    preferredGroups: ["Lord's Soul"],
-    referenceBuilds: [
-      {
-        id: "gl-shelling",
-        label: "Shelling path — Artillery / Load Shells / OG + Burst5 / Agitator / Attack Boost",
-        mustInclude: [
-          "Artillery",
-          "Load Shells",
-          "Offensive Guard",
-          "Burst",
-          "Agitator",
-          "Attack Boost",
-          "Counterstrike",
-        ],
-        mustExclude: ["Critical Element", "Coalescence"],
-      },
-    ],
-    sources: [
-      "Priam GL Meta TU4",
-      "https://mobalytics.gg/mhw/builds/endgame-gunlance-meta",
-      "https://game8.co/games/Monster-Hunter-Wilds/archives/503030",
-      "https://nixzxin.com/builds/gallery/gl",
-      "https://questduo.com/monster-hunter-wilds/monster-hunter-wilds-best-gunlance-builds/",
-    ],
-    consultedAt: "2026-12-11",
-    patch: "TU4",
-    notes:
-      "Shelling is raw — no Crit Element / Coalescence; an element only adds the Element Attack 1 gem (Guardian/Elem). Attack→Normal, Affinity→Long, Element Focus→Wide shelling.",
-  },
-  {
     weaponKind: "long-sword",
     preferredFocus: "attack",
     gogmaSkillPreferences: {

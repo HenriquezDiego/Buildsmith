@@ -31,21 +31,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {
-    const gl = weaponSkillPriorityFor("gunlance")!;
-    const artillery = gl.priorities.find((x) => x.skillName === "Artillery")!;
-    const load = gl.priorities.find((x) => x.skillName === "Load Shells")!;
-    const og = gl.priorities.find((x) => x.skillName === "Offensive Guard")!;
-    const attack = gl.priorities.find((x) => x.skillName === "Attack Boost")!;
-    const burst = gl.priorities.find((x) => x.skillName === "Burst")!;
-    expect(artillery.rank).toBe(1);
-    expect(load.usefulLevel).toBe(2);
-    expect(og.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(5);
-    expect(artillery.weight).toBeGreaterThan(attack.weight);
-    expect(gl.attribution.source).toMatch(/Priam|Gunlance Meta/);
-  });
-
   it("prioritizes Crit Boost, Quick Sheathe, Master's Touch, and Counterstrike on Long Sword", () => {
     const ls = weaponSkillPriorityFor("long-sword")!;
     const by = (name: string) =>
