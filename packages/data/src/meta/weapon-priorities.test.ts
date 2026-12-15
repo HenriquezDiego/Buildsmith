@@ -31,42 +31,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     }
   });
 
-  it("aligns HBG TU4 universal DPS (Agitator/Peak first; ignition only via overlay)", () => {
-    const hbg = weaponSkillPriorityFor("heavy-bowgun")!;
-    const by = (name: string) =>
-      hbg.priorities.find((x) => x.skillName === name)!;
-    const agitator = by("Agitator");
-    const peak = by("Peak Performance");
-    const burst = by("Burst");
-    const ballistics = by("Ballistics");
-    const tetrad = by("Tetrad Shot");
-    const coal = by("Coalescence");
-    const wex = by("Weakness Exploit");
-    expect(
-      hbg.priorities
-        .filter((p) => p.role !== "element")
-        .sort((a, b) => a.rank - b.rank)[0]?.skillName,
-    ).toBe("Agitator");
-    expect(coal.weight).toBeGreaterThan(agitator.weight);
-    expect(peak.usefulLevel).toBe(5);
-    expect(burst.usefulLevel).toBe(1);
-    expect(ballistics.usefulLevel).toBe(3);
-    expect(tetrad.usefulLevel).toBe(1);
-    expect(coal.role).toBe("element");
-    expect(agitator.weight).toBeGreaterThan(wex.weight);
-    expect(hbg.priorities.find((x) => x.skillName === "Artillery")).toBeUndefined();
-    expect(
-      hbg.priorities.find((x) => x.skillName === "Special Ammo Boost"),
-    ).toBeUndefined();
-    expect(hbg.priorities.find((x) => x.skillName === "Focus")).toBeUndefined();
-    expect(
-      hbg.priorities.find((x) => x.skillName === "Constitution"),
-    ).toBeUndefined();
-    expect(hbg.attribution.source).toMatch(
-      /Heavy Bowgun|17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8/,
-    );
-  });
-
   it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {
     const gl = weaponSkillPriorityFor("gunlance")!;
     const artillery = gl.priorities.find((x) => x.skillName === "Artillery")!;

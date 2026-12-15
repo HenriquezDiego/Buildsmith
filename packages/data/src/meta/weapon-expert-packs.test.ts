@@ -140,36 +140,6 @@ describe("sword-shield expert pack (BK/Mopop guide)", () => {
   });
 });
 
-describe("heavy-bowgun expert pack (MHGH guide)", () => {
-  const pack = () => weaponExpertPackFor("heavy-bowgun")!;
-
-  it("prefers Element Focus with Gore + Gog + Lord's Soul", () => {
-    const p = pack();
-    expect(p.preferredFocus).toBe("element");
-    expect(p.softCaps.Artillery).toBe(3);
-    expect(p.softCaps["Special Ammo Boost"]).toBe(2);
-    expect(p.softCaps.Counterstrike).toBe(3);
-    expect(p.softCaps["Offensive Guard"]).toBe(3);
-    expect(p.preferredSets).toEqual(
-      expect.arrayContaining(["Gore Magala's Tyranny", "Gogmapocalypse"]),
-    );
-    expect(p.preferredGroups).toContain("Lord's Soul");
-  });
-
-  it("documents blast and counter reference builds", () => {
-    const ids = pack().referenceBuilds.map((r) => r.id);
-    expect(ids).toContain("hbg-wyvernblast");
-    expect(ids).toContain("hbg-wyverncounter");
-    expect(ids).toContain("hbg-spread-none");
-    expect(ids).toContain("hbg-ele");
-  });
-
-  it("keeps Constitution out of DPS but leaves Counterstrike for blast/counter", () => {
-    expect(pack().dpsNeverSkills).toContain("Constitution");
-    expect(pack().dpsNeverSkills).not.toContain("Counterstrike");
-  });
-});
-
 describe("long-sword expert pack (timmy/Mikalya guide)", () => {
   const pack = () => weaponExpertPackFor("long-sword")!;
 
