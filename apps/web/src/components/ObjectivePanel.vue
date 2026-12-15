@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { GogmaFocus, WeaponKind } from "@buildsmith/engine";
 import {
@@ -26,6 +26,9 @@ import PriorityEditor from "./PriorityEditor.vue";
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
 const { locale } = useI18n();
+
+/** Skill priority starts collapsed to keep the page compact. */
+const priorityOpen = ref(false);
 
 /** Meta packs use English names; resolve Spanish labels via mhdb id. */
 function skillLabel(englishName: string): string {
@@ -361,88 +364,102 @@ function setBuildMode(mode: BuildMode): void {
       </p>
     </div>
 
-    <!-- Skill priority (baseline columns, or the advanced editor) -->
-    <div
+    <!-- Skill priority (baseline columns, or the advanced editor), collapsed by default -->
+    <details
       v-if="builder.skillPriority"
-      class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3"
+      class="group border border-ink-700/80 bg-ink-950/40"
+      :open="priorityOpen"
+      @toggle="priorityOpen = ($event.target as HTMLDetailsElement).open"
     >
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 class="font-display text-sm tracking-wide text-gold-400 uppercase">
+      <summary
+        class="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-2 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ember-500 [&::-webkit-details-marker]:hidden"
+      >
+        <h3 class="flex items-center gap-2 font-display text-sm tracking-wide text-gold-400 uppercase">
+          <span
+            class="inline-block text-[10px] text-bone-300 transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          >▶</span>
           {{ $t("bow.skillPriorityTitle") }}
         </h3>
         <span class="text-[10px] uppercase tracking-widest text-ember-500">
+          <span
+            v-if="builder.advancedPriority"
+            class="mr-1 text-gold-400"
+          >{{ $t("priority.advancedSwitch") }} ·</span>
           {{ $t("bow.unverified") }}
           <span
             v-if="builder.skillPriority.attribution.patch"
             class="text-bone-300"
           >· {{ builder.skillPriority.attribution.patch }}</span>
         </span>
-      </div>
-      <p class="text-xs text-bone-300">
-        {{ $t("bow.skillPriorityHint") }}
-      </p>
-      <p
-        v-if="builder.weaponKind === 'bow'"
-        class="rounded-sm border border-ember-500/35 bg-ember-500/10 px-2 py-1.5 text-[11px] leading-snug text-ember-400/95"
-        role="note"
-      >
-        {{ $t("bow.staminaFoodNote") }}
-      </p>
-      <PriorityEditor />
-      <div
-        v-if="!builder.advancedPriority"
-        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        role="list"
-        :aria-label="$t('bow.skillPriorityTitle')"
-      >
-        <div
-          v-for="group in prioritiesByRole"
-          :key="group.role"
-          class="min-w-0 space-y-1.5"
-          role="group"
-          :aria-label="$t(`bow.skillPriorityRole.${group.role}`)"
+      </summary>
+      <div class="space-y-2 px-3 pb-3">
+        <p class="text-xs text-bone-300">
+          {{ $t("bow.skillPriorityHint") }}
+        </p>
+        <p
+          v-if="builder.weaponKind === 'bow'"
+          class="rounded-sm border border-ember-500/35 bg-ember-500/10 px-2 py-1.5 text-[11px] leading-snug text-ember-400/95"
+          role="note"
         >
-          <h4
-            class="border-b border-ink-700/80 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gold-400/90"
+          {{ $t("bow.staminaFoodNote") }}
+        </p>
+        <PriorityEditor />
+        <div
+          v-if="!builder.advancedPriority"
+          class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          role="list"
+          :aria-label="$t('bow.skillPriorityTitle')"
+        >
+          <div
+            v-for="group in prioritiesByRole"
+            :key="group.role"
+            class="min-w-0 space-y-1.5"
+            role="group"
+            :aria-label="$t(`bow.skillPriorityRole.${group.role}`)"
           >
-            {{ $t(`bow.skillPriorityRole.${group.role}`) }}
-          </h4>
-          <ul class="space-y-1 text-xs text-bone-100">
-            <li
-              v-for="row in group.rows"
-              :key="`${row.rank}-${row.skillName}`"
-              class="flex items-center gap-1.5 py-0.5"
+            <h4
+              class="border-b border-ink-700/80 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gold-400/90"
             >
-              <span class="w-5 shrink-0 tabular-nums text-gold-500">
-                {{ row.rank }}.
-              </span>
-              <GameIcon
-                name="skill-utility"
-                :skill-name="row.skillName"
-                :size="16"
-              />
-              <span class="min-w-0 flex-1 truncate">
-                {{ skillLabel(row.skillName) }}
-                <span
-                  v-if="row.usefulLevel !== undefined || row.minLevel !== undefined"
-                  class="text-ember-500/90"
-                >
-                  · <template v-if="row.minLevel !== undefined">≥{{ row.minLevel }}</template><template v-else>≤{{ row.usefulLevel }}</template><template
-                    v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
-                  > · BBLo</template>
-                </span>
-              </span>
-              <span
-                class="shrink-0 pl-1 tabular-nums text-bone-300"
-                :title="$t('bow.skillPriorityWeightHint')"
+              {{ $t(`bow.skillPriorityRole.${group.role}`) }}
+            </h4>
+            <ul class="space-y-1 text-xs text-bone-100">
+              <li
+                v-for="row in group.rows"
+                :key="`${row.rank}-${row.skillName}`"
+                class="flex items-center gap-1.5 py-0.5"
               >
-                {{ row.weight }}
-              </span>
-            </li>
-          </ul>
+                <span class="w-5 shrink-0 tabular-nums text-gold-500">
+                  {{ row.rank }}.
+                </span>
+                <GameIcon
+                  name="skill-utility"
+                  :skill-name="row.skillName"
+                  :size="16"
+                />
+                <span class="min-w-0 flex-1 truncate">
+                  {{ skillLabel(row.skillName) }}
+                  <span
+                    v-if="row.usefulLevel !== undefined || row.minLevel !== undefined"
+                    class="text-ember-500/90"
+                  >
+                    · <template v-if="row.minLevel !== undefined">≥{{ row.minLevel }}</template><template v-else>≤{{ row.usefulLevel }}</template><template
+                      v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
+                    > · BBLo</template>
+                  </span>
+                </span>
+                <span
+                  class="shrink-0 pl-1 tabular-nums text-bone-300"
+                  :title="$t('bow.skillPriorityWeightHint')"
+                >
+                  {{ row.weight }}
+                </span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
-    </div>
+    </details>
 
     <!-- Pins only for "Con lo que tengo", before calculate -->
     <PinsPanel v-if="builder.buildMode === 'pinned'" />
