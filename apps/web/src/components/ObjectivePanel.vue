@@ -21,6 +21,7 @@ import {
 import type { GameUiLocale } from "../lib/locale-names";
 import GameIcon, { weaponIconName } from "./icons/GameIcon.vue";
 import PinsPanel from "./PinsPanel.vue";
+import PriorityEditor from "./PriorityEditor.vue";
 
 const builder = useBuilderStore();
 const catalog = useCatalogStore();
@@ -360,7 +361,7 @@ function setBuildMode(mode: BuildMode): void {
       </p>
     </div>
 
-    <!-- Skill priority (read-only context) -->
+    <!-- Skill priority (baseline columns, or the advanced editor) -->
     <div
       v-if="builder.skillPriority"
       class="space-y-2 border border-ink-700/80 bg-ink-950/40 p-3"
@@ -387,7 +388,9 @@ function setBuildMode(mode: BuildMode): void {
       >
         {{ $t("bow.staminaFoodNote") }}
       </p>
+      <PriorityEditor />
       <div
+        v-if="!builder.advancedPriority"
         class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
         role="list"
         :aria-label="$t('bow.skillPriorityTitle')"

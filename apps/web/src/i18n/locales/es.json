@@ -41,6 +41,24 @@
     "skillScore": "Score skills",
     "statsNote": "Ataque/elemento del arma (mhdb). Sin modificadores de skills ni DPS."
   },
+  "priority": {
+    "advancedSwitch": "Configuración avanzada",
+    "advancedHint": "Arrastra las skills (o usa las flechas) para cambiar su prioridad; el orden define el peso, no escribes números. Los niveles van de 1 hasta el máximo real de la skill. Puedes quitar skills y añadir otras.",
+    "deviationTitle": "Aviso: cambiaste skills que la comunidad considera esenciales para esta arma. Puedes mantener tu decisión.",
+    "deviationRemoved": "Se quitó {skill}.",
+    "deviationLowered": "{skill} está por debajo del nivel de la comunidad ({level}).",
+    "dragHint": "Arrastra para reordenar",
+    "levelHint": "Nivel máximo: {max}",
+    "levelDown": "Bajar nivel de {skill}",
+    "levelUp": "Subir nivel de {skill}",
+    "moveUp": "Subir {skill}",
+    "moveDown": "Bajar {skill}",
+    "remove": "Quitar {skill}",
+    "empty": "No quedan skills. Añade una abajo o restaura los valores base.",
+    "addPlaceholder": "Añadir una skill…",
+    "addAction": "Añadir",
+    "restore": "Restaurar valores de la comunidad"
+  },
   "bow": {
     "objectiveTitle": "Arma y objetivo",
     "weapon": "Arma",

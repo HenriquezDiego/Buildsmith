@@ -25,12 +25,25 @@ import {
   type WeaponKind,
 } from "@buildsmith/engine";
 import {
+  effectivePriorityRows,
   findSkillIdByName,
   targetsForElement,
   wantsElementSkills,
   type ObjectiveKey,
 } from "../lib/objectives";
 import { readStoredPins, writeStoredPins } from "../lib/catalog-cache";
+import {
+  addRow,
+  createCustomList,
+  essentialDeviations,
+  moveRow,
+  parseCustomList,
+  priorityKey,
+  removeRow,
+  setRowLevel,
+  targetsFromCustomList,
+  type CustomPriorityList,
+} from "../lib/priority-edit";
 import {
   CHARM_PIN_MAX_SKILLS,
   CHARM_PIN_MAX_SLOTS,
@@ -49,6 +62,32 @@ import {
 } from "../workers/optimize-client";
 import { useCatalogStore } from "./catalog";
 
+const PRIORITY_STORAGE_KEY = "buildsmith.priority.custom";
+
+function readStoredPriority(): {
+  advanced: boolean;
+  lists: Record<string, CustomPriorityList>;
+} {
+  const empty = { advanced: false, lists: {} };
+  try {
+    if (typeof localStorage === "undefined") return empty;
+    const raw = localStorage.getItem(PRIORITY_STORAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as {
+      advanced?: unknown;
+      lists?: Record<string, unknown>;
+    };
+    const lists: Record<string, CustomPriorityList> = {};
+    for (const [key, value] of Object.entries(parsed.lists ?? {})) {
+      const list = parseCustomList(value);
+      if (list) lists[key] = list;
+    }
+    return { advanced: parsed.advanced === true, lists };
+  } catch {
+    return empty;
+  }
+}
+
 /** Objective is element-only in the primary flow (ADR flow redesign). */
 export type ObjectiveMode = "element";
 
@@ -65,6 +104,14 @@ export const useBuilderStore = defineStore("builder", () => {
   /** Default none — ignition package is opt-in (Artillery/SAB/Focus). */
   const hbgSpecialAmmo = ref<HbgSpecialAmmo>("none");
   const buildMode = ref<BuildMode>("ideal");
+
+  // Advanced skill priority: the user's edited list replaces the baseline
+  // targets while the switch is on (lists are kept per weapon + objective).
+  const storedPriority = readStoredPriority();
+  const advancedPriority = ref(storedPriority.advanced);
+  const customLists = ref<Record<string, CustomPriorityList>>(
+    storedPriority.lists,
+  );
 
   /** Up to 3 RNG talisman skills (1st = weapon skill, Lv ≤3). */
   const pinCharmSkills = ref<CharmSkillPin[]>(emptyCharmSkillPins());
@@ -84,6 +131,133 @@ export const useBuilderStore = defineStore("builder", () => {
   const skillPriority = computed(() =>
     weaponSkillPriorityFor(weaponKind.value as MetaProfile["weaponKind"]),
   );
+
+  const hbgSpecialKey = computed(() =>
+    weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : "-",
+  );
+  const priorityStorageKey = computed(() =>
+    priorityKey(
+      weaponKind.value,
+      element.value,
+      gogmaFocus.value,
+      hbgSpecialKey.value,
+    ),
+  );
+  /** Community baseline as an editable list (what "Restore" returns to). */
+  const baselineList = computed((): CustomPriorityList | null => {
+    const cat = useCatalogStore().catalog;
+    if (!cat) return null;
+    return createCustomList(cat, baselineTargets());
+  });
+  const activeCustomList = computed(
+    (): CustomPriorityList | null =>
+      customLists.value[priorityStorageKey.value] ?? null,
+  );
+  /** Skills the community treats as essential for this objective (notices only). */
+  const essentialSkillNames = computed(
+    () =>
+      new Set(
+        effectivePriorityRows(
+          weaponKind.value,
+          element.value,
+          gogmaFocus.value,
+          weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : undefined,
+        )
+          .filter(
+            (r) =>
+              r.minLevel !== undefined ||
+              r.role === "core" ||
+              r.role === "weapon",
+          )
+          .map((r) => r.skillName),
+      ),
+  );
+  const priorityDeviations = computed(() => {
+    const list = activeCustomList.value;
+    const base = baselineList.value;
+    if (!advancedPriority.value || !list || !base) return [];
+    return essentialDeviations(list, base, essentialSkillNames.value);
+  });
+
+  function persistPriority(): void {
+    try {
+      localStorage.setItem(
+        PRIORITY_STORAGE_KEY,
+        JSON.stringify({
+          advanced: advancedPriority.value,
+          lists: customLists.value,
+        }),
+      );
+    } catch {
+      /* storage unavailable — edits still work for this session */
+    }
+  }
+
+  /** Make sure the current objective has a list to edit (seeded from baseline). */
+  function ensureCustomList(): void {
+    if (!advancedPriority.value) return;
+    if (customLists.value[priorityStorageKey.value]) return;
+    const base = baselineList.value;
+    if (!base) return;
+    customLists.value = { ...customLists.value, [priorityStorageKey.value]: base };
+  }
+
+  function setAdvancedPriority(on: boolean): void {
+    advancedPriority.value = on;
+    ensureCustomList();
+    persistPriority();
+  }
+
+  function editCustomList(
+    edit: (list: CustomPriorityList) => CustomPriorityList,
+  ): void {
+    const current = activeCustomList.value ?? baselineList.value;
+    if (!current) return;
+    customLists.value = {
+      ...customLists.value,
+      [priorityStorageKey.value]: edit(current),
+    };
+    persistPriority();
+  }
+
+  function moveCustomRow(from: number, to: number): void {
+    editCustomList((l) => moveRow(l, from, to));
+  }
+  function removeCustomRow(skillName: string): void {
+    editCustomList((l) => removeRow(l, skillName));
+  }
+  function addCustomRow(skillName: string): void {
+    const cat = useCatalogStore().catalog;
+    if (!cat) return;
+    editCustomList((l) => addRow(cat, l, skillName));
+  }
+  function setCustomLevel(skillName: string, level: number): void {
+    const cat = useCatalogStore().catalog;
+    if (!cat) return;
+    editCustomList((l) => setRowLevel(cat, l, skillName, level));
+  }
+  /** Replace the whole order (used by drag-and-drop). */
+  function reorderCustomRows(skillNames: readonly string[]): void {
+    editCustomList((l) => {
+      const byName = new Map(l.rows.map((r) => [r.skillName, r]));
+      const rows = skillNames
+        .map((n) => byName.get(n))
+        .filter((r): r is NonNullable<typeof r> => r !== undefined);
+      return { rows, slots: l.slots };
+    });
+  }
+  function restoreCustomList(): void {
+    const next = { ...customLists.value };
+    delete next[priorityStorageKey.value];
+    customLists.value = next;
+    ensureCustomList();
+    persistPriority();
+  }
+
+  // Seed the list when the switch is on and the objective / catalog changes.
+  watch([advancedPriority, priorityStorageKey, baselineList], ensureCustomList, {
+    immediate: true,
+  });
 
   const hasCharmPin = computed(
     () =>
@@ -219,9 +393,8 @@ export const useBuilderStore = defineStore("builder", () => {
     return pins;
   }
 
-  function resolveTargets() {
-    const catalogStore = useCatalogStore();
-    const cat = catalogStore.catalog;
+  function baselineTargets() {
+    const cat = useCatalogStore().catalog;
     if (!cat) return [];
     return targetsForElement(
       cat,
@@ -230,6 +403,18 @@ export const useBuilderStore = defineStore("builder", () => {
       gogmaFocus.value,
       weaponKind.value === "heavy-bowgun" ? hbgSpecialAmmo.value : undefined,
     );
+  }
+
+  function resolveTargets() {
+    const cat = useCatalogStore().catalog;
+    if (!cat) return [];
+    const custom = advancedPriority.value ? activeCustomList.value : null;
+    if (custom) {
+      const floors = weaponExpertPackFor(weaponKind.value)?.minLevels ?? {};
+      const targets = targetsFromCustomList(cat, custom, floors);
+      if (targets.length > 0) return targets;
+    }
+    return baselineTargets();
   }
 
   function buildBaseRequest(
@@ -406,6 +591,8 @@ export const useBuilderStore = defineStore("builder", () => {
       element,
       gogmaFocus,
       hbgSpecialAmmo,
+      advancedPriority,
+      customLists,
       assumeTranscendence,
       pinCharmSkills,
       pinCharmSlots,
@@ -426,6 +613,16 @@ export const useBuilderStore = defineStore("builder", () => {
     element,
     gogmaFocus,
     hbgSpecialAmmo,
+    advancedPriority,
+    activeCustomList,
+    priorityDeviations,
+    setAdvancedPriority,
+    moveCustomRow,
+    removeCustomRow,
+    addCustomRow,
+    setCustomLevel,
+    reorderCustomRows,
+    restoreCustomList,
     buildMode,
     pinCharmSkills,
     pinCharmSlots,

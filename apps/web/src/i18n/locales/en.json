@@ -41,6 +41,24 @@
     "skillScore": "Skill score",
     "statsNote": "Weapon attack/element from mhdb. No skill modifiers or DPS."
   },
+  "priority": {
+    "advancedSwitch": "Advanced configuration",
+    "advancedHint": "Drag skills (or use the arrows) to change their priority; the order sets the weight, you never type numbers. Levels go from 1 up to the skill's real maximum. You can remove skills and add others.",
+    "deviationTitle": "Heads up: you changed skills the community treats as essential for this weapon. You can keep your choice.",
+    "deviationRemoved": "{skill} was removed.",
+    "deviationLowered": "{skill} is below the community level ({level}).",
+    "dragHint": "Drag to reorder",
+    "levelHint": "Maximum level: {max}",
+    "levelDown": "Lower level of {skill}",
+    "levelUp": "Raise level of {skill}",
+    "moveUp": "Move {skill} up",
+    "moveDown": "Move {skill} down",
+    "remove": "Remove {skill}",
+    "empty": "No skills left. Add one below or restore the defaults.",
+    "addPlaceholder": "Add a skill…",
+    "addAction": "Add",
+    "restore": "Restore community defaults"
+  },
   "bow": {
     "objectiveTitle": "Weapon & objective",
     "weapon": "Weapon",

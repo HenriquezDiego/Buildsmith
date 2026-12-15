@@ -250,3 +250,15 @@ describe("wantsElementSkills", () => {
     expect(wantsElementSkills("raw", "sword-shield", "element")).toBe(false);
   });
 });
+
+describe("Gunlance Earplugs", () => {
+  it("is a core Earplugs 2 target by default, just under Counterstrike", () => {
+    const rows = effectivePriorityRows("gunlance", "raw", "attack");
+    const ep = rows.find((r) => r.skillName === "Earplugs");
+    const cs = rows.find((r) => r.skillName === "Counterstrike");
+    expect(ep?.usefulLevel).toBe(2);
+    expect(ep?.role).toBe("core");
+    expect(ep!.weight).toBeLessThan(cs!.weight);
+    expect(ep!.weight).toBeGreaterThanOrEqual(2);
+  });
+});

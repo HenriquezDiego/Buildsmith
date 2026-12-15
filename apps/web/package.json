@@ -15,10 +15,12 @@
     "@buildsmith/engine": "workspace:*",
     "pinia": "^3.0.1",
     "vue": "^3.5.13",
+    "vue-draggable-plus": "^0.6.1",
     "vue-i18n": "^11.1.2",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
+    "@types/sortablejs": "^1.15.9",
     "@unocss/reset": "^66.0.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "unocss": "^66.0.0",

@@ -470,8 +470,11 @@ const RAW: WeaponSkillPriority[] = [
       {
         rank: 13,
         skillName: "Earplugs",
-        weight: 1.05,
-        role: "comfort",
+        // Earplugs 2 negates weak roars (all but 4 monsters) so Wyrmstake Full
+        // Blast / Wyvern's Fire are not interrupted; r/Gunlance + Mobalytics TU4
+        // rank it level with Counterstrike 3. Weight sits just under CS (2.4).
+        weight: 2.3,
+        role: "core",
         usefulLevel: 2,
       },
     ],
