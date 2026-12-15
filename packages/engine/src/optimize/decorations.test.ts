@@ -45,6 +45,38 @@ describe("packDecorationsForBuild", () => {
     expect(levels.get(72)).toBe(5);
   });
 
+  it("spends a big hole on a small jewel to reach a hard floor", () => {
+    // Charm already gives Attack Boost 2; the floor is 3. A size-3 jewel with
+    // Critical Eye 3 is worth more raw, but the floor must win.
+    const withBig = makeTestCatalog();
+    withBig.decorations.set(90, {
+      id: 90,
+      name: "Big Critical Eye Jewel [3]",
+      slot: 3,
+      kind: "weapon" as const,
+      skills: [{ skillId: 3, level: 3 }],
+    });
+    const run = (minLevel?: number) => {
+      const levels = baseSkillLevels([{ skillId: 72, level: 2 }], withBig);
+      return packDecorationsForBuild(
+        [{ owner: "weapon", size: 3, kind: "weapon" }],
+        levels,
+        withBig,
+        [
+          {
+            skillId: 72,
+            weight: 3,
+            usefulLevel: 3,
+            ...(minLevel !== undefined ? { minLevel } : {}),
+          },
+          { skillId: 3, weight: 2.5, usefulLevel: 3 },
+        ],
+      ).weaponDecorationIds;
+    };
+    expect(run()).toEqual([90]);
+    expect(run(3)).toEqual([50]);
+  });
+
   it("soft-fills armor holes when targets are weapon-only", () => {
     const levels = baseSkillLevels([], catalog);
     const packed = packDecorationsForBuild(

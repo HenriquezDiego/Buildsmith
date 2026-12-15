@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { marginalSkillScore, scoreSkillLevels, scoreSkills } from "./score.js";
 
+describe("minLevel floor", () => {
+  const target = { skillId: 1, weight: 3.2, usefulLevel: 3, minLevel: 3 };
+  const at = (level: number) =>
+    scoreSkills([{ skillId: 1, level, kind: "weapon" }], [target]);
+
+  it("penalizes builds below the floor far more than any extra skill is worth", () => {
+    expect(at(3)).toBeGreaterThan(at(2) + 20);
+    expect(at(2)).toBeGreaterThan(at(1));
+  });
+
+  it("does not change the score once the floor is met", () => {
+    const noFloor = scoreSkills(
+      [{ skillId: 1, level: 3, kind: "weapon" }],
+      [{ skillId: 1, weight: 3.2, usefulLevel: 3 }],
+    );
+    expect(at(3)).toBeCloseTo(noFloor);
+  });
+});
+
 describe("soft-cap skill scoring", () => {
   it("scores full weight only up to usefulLevel", () => {
     expect(scoreSkillLevels(3, 2.4, 3)).toBeCloseTo(7.2);

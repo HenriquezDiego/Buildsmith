@@ -67,6 +67,11 @@ export type WeaponExpertPack = {
     weight: number;
     usefulLevel?: number;
   }>;
+  /**
+   * Hard floors (skill → minimum level). Builds below a floor are heavily
+   * penalized by the optimizer and the UI shows "≥N" instead of "≤N".
+   */
+  minLevels?: Readonly<Record<string, number>>;
   /** Preferred set/group skill names for notes + audits. */
   preferredSets: readonly string[];
   preferredGroups: readonly string[];
@@ -430,6 +435,9 @@ const PACKS: readonly WeaponExpertPack[] = [
       "Carving Master",
       "Constitution",
     ],
+    // Every TU4 GL guide lists Artillery 3 + Load Shells 2 as the floor
+    // (max ranks 3 / 2); both are mandatory for Gunlance in this update.
+    minLevels: { Artillery: 3, "Load Shells": 2 },
     softCaps: {
       Artillery: 3,
       "Load Shells": 2,

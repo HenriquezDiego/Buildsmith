@@ -75,6 +75,8 @@ export type ResolvedSkillTarget = {
   skillId: number;
   weight: number;
   usefulLevel?: number;
+  /** Hard floor from the weapon expert pack (e.g. Gunlance Artillery 3). */
+  minLevel?: number;
 };
 
 /** UI priority row after Focus + HBG special overlays are merged in. */
@@ -84,7 +86,26 @@ export type PriorityDisplayRow = {
   weight: number;
   role: string;
   usefulLevel?: number;
+  minLevel?: number;
 };
+
+/** Stamp the weapon pack's hard floors onto resolved targets (by skill id). */
+function applyFloorsToTargets(
+  catalog: EquipmentCatalog,
+  weaponKind: WeaponKind,
+  targets: ResolvedSkillTarget[],
+): ResolvedSkillTarget[] {
+  const floors = weaponExpertPackFor(weaponKind)?.minLevels;
+  if (!floors) return targets;
+  for (const [name, min] of Object.entries(floors)) {
+    const id = findSkillIdByName(catalog, name);
+    const t = targets.find((x) => x.skillId === id);
+    if (!t) continue;
+    t.minLevel = min;
+    if (t.usefulLevel !== undefined && t.usefulLevel < min) t.usefulLevel = min;
+  }
+  return targets;
+}
 
 /**
  * Baseline priorities + Gogma Focus ammo overlay + HBG ignition overlay,
@@ -177,6 +198,17 @@ export function effectivePriorityRows(
         replace: true,
         ...(t.usefulLevel !== undefined ? { usefulLevel: t.usefulLevel } : {}),
       });
+    }
+  }
+
+  for (const [name, min] of Object.entries(
+    weaponExpertPackFor(weaponKind)?.minLevels ?? {},
+  )) {
+    const row = map.get(name);
+    if (!row) continue;
+    row.minLevel = min;
+    if (row.usefulLevel !== undefined && row.usefulLevel < min) {
+      row.usefulLevel = min;
     }
   }
 
@@ -274,7 +306,7 @@ export function targetsForElement(
       });
     }
   }
-  return targets;
+  return applyFloorsToTargets(catalog, weaponKind, targets);
 }
 
 export function targetsFromMetaProfile(
@@ -289,7 +321,7 @@ export function targetsFromMetaProfile(
     if (t.usefulLevel !== undefined) row.usefulLevel = t.usefulLevel;
     targets.push(row);
   }
-  return targets;
+  return applyFloorsToTargets(catalog, profile.weaponKind, targets);
 }
 
 /** Prefer the monster's highest elemental weakness star rating. */

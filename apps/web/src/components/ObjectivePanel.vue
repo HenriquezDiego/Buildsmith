@@ -395,10 +395,10 @@ function setBuildMode(mode: BuildMode): void {
               <span class="min-w-0 flex-1 truncate">
                 {{ skillLabel(row.skillName) }}
                 <span
-                  v-if="row.usefulLevel !== undefined"
+                  v-if="row.usefulLevel !== undefined || row.minLevel !== undefined"
                   class="text-ember-500/90"
                 >
-                  · ≤{{ row.usefulLevel }}<template
+                  · <template v-if="row.minLevel !== undefined">≥{{ row.minLevel }}</template><template v-else>≤{{ row.usefulLevel }}</template><template
                     v-if="row.skillName === 'Constitution' && builder.weaponKind === 'bow' && row.usefulLevel === 3"
                   > · BBLo</template>
                 </span>

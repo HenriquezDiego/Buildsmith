@@ -23,6 +23,11 @@ export type SkillTarget = {
    * Omit to score all levels up to the skill max.
    */
   usefulLevel?: number;
+  /**
+   * Floor the build should reach (e.g. Gunlance Artillery 3). Builds that fall
+   * short are penalized so heavily that any build meeting the floor ranks first.
+   */
+  minLevel?: number;
 };
 
 export type OptimizeMode = "ideal" | "pinned";

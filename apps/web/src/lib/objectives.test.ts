@@ -49,6 +49,53 @@ describe("targetsForElement", () => {
   });
 });
 
+describe("Gunlance Artillery", () => {
+  // Every TU4 GL guide (Icy Veins, Mobalytics, HunterSaga, Priam) lists
+  // Artillery 3 as the floor; it is the top-weighted target on every focus.
+  const catalog = catalogWithSkills([
+    "Artillery",
+    "Load Shells",
+    "Offensive Guard",
+    "Burst",
+    "Attack Boost",
+    "Water Attack",
+  ]);
+
+  it("marks Artillery 3 as a hard floor (shown as ≥3, never ≤3)", () => {
+    const targets = targetsForElement(catalog, "raw", "gunlance", "attack");
+    expect(targets.find((t) => t.skillId === 1)).toMatchObject({
+      usefulLevel: 3,
+      minLevel: 3,
+    });
+    const row = effectivePriorityRows("gunlance", "raw", "attack").find(
+      (r) => r.skillName === "Artillery",
+    );
+    expect(row).toMatchObject({ usefulLevel: 3, minLevel: 3 });
+    const load = targetsForElement(catalog, "raw", "gunlance", "attack").find(
+      (t) => t.skillId === 2,
+    );
+    expect(load).toMatchObject({ usefulLevel: 2, minLevel: 2 });
+    // Other weapons get no floor on Artillery.
+    expect(
+      effectivePriorityRows("heavy-bowgun", "raw", "attack", "wyvernblast").find(
+        (r) => r.skillName === "Artillery",
+      )?.minLevel,
+    ).toBeUndefined();
+  });
+
+  it("always targets Artillery 3 as the heaviest skill", () => {
+    for (const element of ["raw", "water"] as const) {
+      for (const focus of ["attack", "affinity", "element"] as const) {
+        const targets = targetsForElement(catalog, element, "gunlance", focus);
+        const artillery = targets.find((t) => t.skillId === 1)!;
+        expect(artillery.usefulLevel).toBe(3);
+        const heaviest = Math.max(...targets.map((t) => t.weight));
+        expect(artillery.weight).toBe(heaviest);
+      }
+    }
+  });
+});
+
 describe("effectivePriorityRows", () => {
   it("injects Artillery/SAB/Focus and demotes Crit Boost for Wyvernblast", () => {
     const rows = effectivePriorityRows(

@@ -54,6 +54,7 @@ export type PinSkillTarget = {
   skillId: number;
   weight: number;
   usefulLevel?: number;
+  minLevel?: number;
 };
 
 export function augmentTargetsWithPins(

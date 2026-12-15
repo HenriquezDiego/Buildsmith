@@ -8,7 +8,7 @@ import type {
   SkillGrant,
 } from "../domain/types.js";
 import { ARMOR_SLOTS } from "../domain/types.js";
-import { marginalSkillScore } from "./score.js";
+import { FLOOR_SHORTFALL_FACTOR, marginalSkillScore } from "./score.js";
 import type { SkillTarget } from "./types.js";
 
 export type OpenDecoSlot = {
@@ -150,6 +150,12 @@ export function marginalTargetValue(
     const added = Math.min(g.level, stop - cur);
     if (added > 0) {
       s += marginalSkillScore(cur, added, t.weight, t.usefulLevel);
+      // Levels that close the gap to a hard floor (e.g. Gunlance Artillery 3)
+      // outrank anything else, even a small jewel in a large hole.
+      if (t.minLevel !== undefined && cur < t.minLevel) {
+        const toFloor = Math.min(added, t.minLevel - cur);
+        s += toFloor * t.weight * FLOOR_SHORTFALL_FACTOR;
+      }
     }
   }
   return s;
@@ -302,9 +308,15 @@ function pickBestDeco(
     grants: readonly SkillGrant[],
     levels: ReadonlyMap<number, number>,
   ) => number,
+  /** Jewels that close the gap to a hard floor beat exact-size fits. */
+  closesFloor?: (
+    grants: readonly SkillGrant[],
+    levels: ReadonlyMap<number, number>,
+  ) => boolean,
 ): { id: number; score: number; slot: number } | null {
   let bestExact: { id: number; score: number; slot: number } | null = null;
   let bestUnder: { id: number; score: number; slot: number } | null = null;
+  let bestFloor: { id: number; score: number; slot: number } | null = null;
 
   for (const deco of pool) {
     if (deco.kind !== hole.kind) continue;
@@ -312,13 +324,37 @@ function pickBestDeco(
     const value = scoreFn(deco.skills, levels);
     if (value <= 0) continue;
     const row = { id: deco.id, score: value, slot: deco.slot };
+    if (closesFloor?.(deco.skills, levels)) {
+      // Close as much of the gap as fits (cap-safe), then waste fewer slots.
+      if (
+        !bestFloor ||
+        value > bestFloor.score ||
+        (value === bestFloor.score && row.slot < bestFloor.slot)
+      ) {
+        bestFloor = row;
+      }
+    }
     if (deco.slot === hole.size) {
       if (!bestExact || value > bestExact.score) bestExact = row;
     } else if (!bestUnder || value > bestUnder.score) {
       bestUnder = row;
     }
   }
-  return bestExact ?? bestUnder;
+  return bestFloor ?? bestExact ?? bestUnder;
+}
+
+/** True when the jewel adds levels to a target still below its `minLevel`. */
+function closesFloorGap(
+  grants: readonly SkillGrant[],
+  levels: ReadonlyMap<number, number>,
+  targets: readonly SkillTarget[],
+): boolean {
+  for (const g of grants) {
+    const t = targets.find((x) => x.skillId === g.skillId);
+    if (!t || t.minLevel === undefined) continue;
+    if (g.level > 0 && (levels.get(g.skillId) ?? 0) < t.minLevel) return true;
+  }
+  return false;
 }
 
 /**
@@ -393,6 +429,7 @@ export function packDecorationsForBuild(
       pool,
       levels,
       (grants, lv) => marginalTargetValue(grants, lv, targets, catalog),
+      (grants, lv) => closesFloorGap(grants, lv, targets),
     );
     stillOpen.shift();
     if (!pick) {

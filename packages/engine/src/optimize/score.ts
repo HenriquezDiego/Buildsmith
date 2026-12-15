@@ -5,6 +5,12 @@ import type { SkillTarget } from "./types.js";
 const EXCESS_WEIGHT_FACTOR = 0.05;
 
 /**
+ * Penalty per missing level below a target's `minLevel`, as a multiple of its
+ * weight. Large enough that no other trade-off outweighs reaching the floor.
+ */
+export const FLOOR_SHORTFALL_FACTOR = 8;
+
+/**
  * Score one skill's effective levels against a target (soft-cap aware).
  */
 export function scoreSkillLevels(
@@ -43,11 +49,11 @@ export function scoreSkills(
   let total = 0;
   for (const t of targets) {
     const row = skills.find((s) => s.skillId === t.skillId);
-    total += scoreSkillLevels(
-      row?.level ?? 0,
-      t.weight,
-      t.usefulLevel,
-    );
+    const level = row?.level ?? 0;
+    total += scoreSkillLevels(level, t.weight, t.usefulLevel);
+    if (t.minLevel !== undefined && level < t.minLevel) {
+      total -= (t.minLevel - level) * t.weight * FLOOR_SHORTFALL_FACTOR;
+    }
   }
   return total;
 }
