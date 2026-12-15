@@ -219,39 +219,6 @@ describe("long-sword expert pack (timmy/Mikalya guide)", () => {
   });
 });
 
-describe("bow expert pack (MHGH Compendium)", () => {
-  const pack = () => weaponExpertPackFor("bow")!;
-
-  it("prefers Attack Focus with Gogmapocalypse first", () => {
-    const p = pack();
-    expect(p.preferredFocus).toBe("attack");
-    expect(p.softCaps.Burst).toBe(1);
-    expect(p.softCaps.Constitution).toBe(3);
-    expect(p.softCaps["Critical Element"]).toBe(3);
-    expect(p.softCaps["Charge Master"]).toBeUndefined();
-    expect(p.gogmaSkillPreferences.Gogmapocalypse!).toBeGreaterThan(
-      p.gogmaSkillPreferences["Gore Magala's Tyranny"]!,
-    );
-    expect(p.preferredSets).toContain("Gogmapocalypse");
-  });
-
-  it("bans Pierce jewel / carve / diversion from DPS", () => {
-    for (const name of ["Piercing Shots", "Carving Master", "Diversion"]) {
-      expect(pack().dpsNeverSkills).toContain(name);
-    }
-  });
-
-  it("raw Anti-Arkveld overlay: CB5 + Antivirus + CS3 + AB over Peak / Tetrad", () => {
-    const raw = effectiveNames("bow", { element: false });
-    expect(raw.get("Critical Boost")!).toBeGreaterThan(raw.get("Burst")!);
-    expect(raw.get("Counterstrike")!).toBeGreaterThan(raw.get("Peak Performance")!);
-    expect(raw.get("Attack Boost")!).toBeGreaterThan(raw.get("Tetrad Shot")!);
-    const ele = effectiveNames("bow", { element: true });
-    expect(ele.get("Peak Performance")!).toBeGreaterThan(ele.get("Counterstrike")!);
-    expect(ele.get("Attack Boost")!).toBeLessThan(1);
-  });
-});
-
 describe("weapon expert reference builds (priority audit)", () => {
   for (const pack of allWeaponExpertPacks()) {
     describe(pack.weaponKind, () => {

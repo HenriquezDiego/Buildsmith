@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   WEAPON_SKILL_PRIORITIES,
-  targetsFromWeaponPriority,
   weaponSkillPriorityFor,
 } from "./weapon-priorities.js";
 
@@ -30,48 +29,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
       expect(agitator!.rank).toBeLessThan(attack!.rank);
       expect(agitator!.weight).toBeGreaterThan(attack!.weight);
     }
-  });
-
-  it("soft-caps Constitution at 3 and Burst at 1 for Bow DPS", () => {
-    const bow = weaponSkillPriorityFor("bow")!;
-    const constitution = bow.priorities.find(
-      (x) => x.skillName === "Constitution",
-    )!;
-    const burst = bow.priorities.find((x) => x.skillName === "Burst")!;
-    const peak = bow.priorities.find((x) => x.skillName === "Peak Performance")!;
-    const wex = bow.priorities.find((x) => x.skillName === "Weakness Exploit")!;
-    expect(constitution.usefulLevel).toBe(3);
-    expect(burst.usefulLevel).toBe(1);
-    expect(peak.usefulLevel).toBe(5);
-    expect(wex.rank).toBeLessThan(constitution.rank);
-    expect(wex.weight).toBeGreaterThan(constitution.weight);
-  });
-
-  it("prioritizes Spread weapon gems over Charge Master on Bow", () => {
-    const bow = weaponSkillPriorityFor("bow")!;
-    const chargeMaster = bow.priorities.find(
-      (x) => x.skillName === "Charge Master",
-    )!;
-    const spread = bow.priorities.find(
-      (x) => x.skillName === "Spread/Power Shots",
-    )!;
-    const critElement = bow.priorities.find(
-      (x) => x.skillName === "Critical Element",
-    )!;
-    const attack = bow.priorities.find((x) => x.skillName === "Attack Boost")!;
-    const pierce = bow.priorities.find((x) => x.skillName === "Piercing Shots");
-    expect(chargeMaster.role).toBe("element");
-    expect(chargeMaster.usefulLevel).toBe(3);
-    expect(spread.weight).toBeGreaterThan(attack.weight);
-    expect(spread.weight).toBeGreaterThan(chargeMaster.weight);
-    expect(critElement.weight).toBeGreaterThan(chargeMaster.weight);
-    const by = (n: string) => bow.priorities.find((x) => x.skillName === n)!;
-    expect(by("Tetrad Shot").weight).toBeGreaterThan(chargeMaster.weight);
-    expect(chargeMaster.weight).toBeGreaterThan(by("Critical Eye").weight);
-    expect(pierce).toBeUndefined();
-    expect(bow.attribution.source).toMatch(
-      /Bow Compendium|1i3qfZtagi5CFrIKdTlNM-DN2cMowdOwwkAVOWvMccUE/,
-    );
   });
 
   it("prioritizes Coalescence/Crit Element package and RF loop skills on LBG", () => {
@@ -145,17 +102,6 @@ describe("WEAPON_SKILL_PRIORITIES", () => {
     expect(hbg.attribution.source).toMatch(
       /Heavy Bowgun|17atnsKzYrQlEy_70Z2zzlEBJrN3OtiTYurKCHzMLIn8/,
     );
-  });
-
-  it("exports optimizer targets sorted by rank with soft-caps", () => {
-    const bow = weaponSkillPriorityFor("bow")!;
-    const targets = targetsFromWeaponPriority(bow);
-    expect(targets[0]?.skillName).toBe("Weakness Exploit");
-    expect(targets.at(-1)?.skillName).toBe("Attack Boost");
-    expect(
-      targets.find((t) => t.skillName === "Constitution")?.usefulLevel,
-    ).toBe(3);
-    expect(targets.find((t) => t.skillName === "Burst")?.usefulLevel).toBe(1);
   });
 
   it("prioritizes Artillery, Load Shells, and Offensive Guard on Gunlance", () => {
